@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: '0 4 * * 0'
   workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Comma-separated app IDs to build (or "all")'
+        required: false
+        default: 'all'
 
 concurrency:
   group: build-ipad-apps
@@ -18,78 +23,99 @@ permissions:
   contents: write
 
 jobs:
-  build-ipa:
-    name: Build ${{ matrix.app_name }} (.ipa)
+  build-ipas:
+    name: Build iPadOS .ipa Suite
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        include:
-          - { id: photocraft,  app_name: PhotoCraft,  bundle_id: com.craftsuite.photocraft }
-          - { id: wordcraft,   app_name: WordCraft,   bundle_id: com.craftsuite.wordcraft }
-          - { id: pdfcraft,    app_name: PdfCraft,    bundle_id: com.craftsuite.pdfcraft }
-          - { id: vectorcraft, app_name: VectorCraft, bundle_id: com.craftsuite.vectorcraft }
-          - { id: designcraft, app_name: DesignCraft, bundle_id: com.craftsuite.designcraft }
-          - { id: lightcraft,  app_name: LightCraft,  bundle_id: com.craftsuite.lightcraft }
-          - { id: filmcraft,   app_name: FilmCraft,   bundle_id: com.craftsuite.filmcraft }
-          - { id: effectcraft, app_name: EffectCraft, bundle_id: com.craftsuite.effectcraft }
-          - { id: figcraft,    app_name: FigCraft,    bundle_id: com.craftsuite.figcraft }
-          - { id: gridcraft,   app_name: GridCraft,   bundle_id: com.craftsuite.gridcraft }
-          - { id: deckcraft,   app_name: DeckCraft,   bundle_id: com.craftsuite.deckcraft }
-          - { id: soundcraft,  app_name: SoundCraft,  bundle_id: com.craftsuite.soundcraft }
-          - { id: cadcraft,    app_name: CADCraft,    bundle_id: com.craftsuite.cadcraft }
-
+    timeout-minutes: 45
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Fetch WebAssembly Bundle (storytold/${{ matrix.id }})
+      - name: Install Build Dependencies (XcodeGen & Pillow)
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          pip3 install --quiet --break-system-packages Pillow
+
+      - name: Build & Upload All Selected .ipa Packages
         env:
           GH_TOKEN: ${{ github.token }}
+          APPS_FILTER: ${{ github.event.inputs.apps || 'all' }}
         run: |
-          set -e
-          rm -rf ios-wrapper/www
-          mkdir -p ios-wrapper/www
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/dist-ipas"
 
-          REPO="storytold/${{ matrix.id }}"
-          ASSET_NAME=$(gh release view --repo "$REPO" --json assets --jq '.assets[].name' | grep -iE 'web.*\.zip$' | head -n 1)
-          if [ -z "$ASSET_NAME" ]; then
-            echo "::error::No web zip release asset found for $REPO"
-            exit 1
+          if ! gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release create v1.0.0 --title "ArtCraft Suite for iPadOS (All 13 Apps)" --notes "Complete 13-app iPadOS .ipa suite and live Web App Hub." || true
           fi
-          echo "Downloading $ASSET_NAME from $REPO..."
-          gh release download --repo "$REPO" --pattern "$ASSET_NAME" --dir /tmp/web-release
-          mkdir -p /tmp/web-extracted
-          unzip -q "/tmp/web-release/$ASSET_NAME" -d /tmp/web-extracted
-          INDEX_FILE=$(find /tmp/web-extracted -name "index.html" | head -n 1)
-          if [ -z "$INDEX_FILE" ]; then
-            echo "::error::No index.html found inside $ASSET_NAME"
-            exit 1
-          fi
-          BUNDLE_DIR=$(dirname "$INDEX_FILE")
-          cp -R "$BUNDLE_DIR"/. ios-wrapper/www/
 
-          if [ -d "ios-wrapper/www/app" ] && [ -d "ios-wrapper/www/snippets" ]; then
-            cp -R ios-wrapper/www/snippets ios-wrapper/www/app/snippets
-          fi
-          rm -f ios-wrapper/www/.htaccess ios-wrapper/www/_headers ios-wrapper/www/sw.js ios-wrapper/www/service-worker.js
-          # Strip redundant .gz/.br copies when the uncompressed file exists (saves ~56 MB in LightCraft)
-          find ios-wrapper/www -type f \( -name '*.gz' -o -name '*.br' \) | while IFS= read -r comp; do
-            uncomp="${comp%.*}"
-            if [ -f "$uncomp" ]; then
-              rm -f "$comp"
+          APPS=(
+            "photocraft|PhotoCraft|com.craftsuite.photocraft"
+            "wordcraft|WordCraft|com.craftsuite.wordcraft"
+            "pdfcraft|PdfCraft|com.craftsuite.pdfcraft"
+            "vectorcraft|VectorCraft|com.craftsuite.vectorcraft"
+            "designcraft|DesignCraft|com.craftsuite.designcraft"
+            "lightcraft|LightCraft|com.craftsuite.lightcraft"
+            "filmcraft|FilmCraft|com.craftsuite.filmcraft"
+            "effectcraft|EffectCraft|com.craftsuite.effectcraft"
+            "figcraft|FigCraft|com.craftsuite.figcraft"
+            "gridcraft|GridCraft|com.craftsuite.gridcraft"
+            "deckcraft|DeckCraft|com.craftsuite.deckcraft"
+            "soundcraft|SoundCraft|com.craftsuite.soundcraft"
+            "cadcraft|CADCraft|com.craftsuite.cadcraft"
+          )
+
+          for entry in "${APPS[@]}"; do
+            IFS='|' read -r APP_ID APP_NAME BUNDLE_ID <<< "$entry"
+
+            if [ "$APPS_FILTER" != "all" ] && [[ ",$APPS_FILTER," != *",$APP_ID,"* ]]; then
+              continue
             fi
-          done
 
-      - name: Format Official 1024x1024 App Icon for ${{ matrix.app_name }}
-        run: |
-          ICON_SET="ios-wrapper/Sources/Assets.xcassets/AppIcon.appiconset"
-          mkdir -p "$ICON_SET"
-          curl -LsSf "https://raw.githubusercontent.com/storytold/${{ matrix.id }}/main/assets/app-icon/${{ matrix.id }}-1024.png" -o /tmp/raw-icon.png
+            echo "================================================================"
+            echo "Building $APP_NAME ($BUNDLE_ID) from storytold/$APP_ID"
+            echo "================================================================"
 
-          pip3 install --quiet --break-system-packages Pillow
-          python3 - << 'PYEOF'
+            rm -rf /tmp/web-release /tmp/web-extracted /tmp/raw-icon.png \
+                   ios-wrapper/www ios-wrapper/build ios-wrapper/Payload \
+                   ios-wrapper/CraftiPadApp.xcodeproj \
+                   ios-wrapper/Sources/Assets.xcassets/AppIcon.appiconset
+            mkdir -p ios-wrapper/www /tmp/web-release /tmp/web-extracted
+
+            REPO="storytold/$APP_ID"
+            ASSET_NAME=$(gh release view --repo "$REPO" --json assets --jq '.assets[].name' | grep -iE 'web.*\.zip$' | head -n 1 || true)
+            if [ -z "$ASSET_NAME" ]; then
+              echo "::error::No web zip release asset found for $REPO"
+              exit 1
+            fi
+            echo "Downloading $ASSET_NAME from $REPO..."
+            gh release download --repo "$REPO" --pattern "$ASSET_NAME" --dir /tmp/web-release
+            unzip -q "/tmp/web-release/$ASSET_NAME" -d /tmp/web-extracted
+            INDEX_FILE=$(find /tmp/web-extracted -name "index.html" | head -n 1 || true)
+            if [ -z "$INDEX_FILE" ]; then
+              echo "::error::No index.html found inside $ASSET_NAME"
+              exit 1
+            fi
+            BUNDLE_DIR=$(dirname "$INDEX_FILE")
+            cp -R "$BUNDLE_DIR"/. ios-wrapper/www/
+
+            if [ -d "ios-wrapper/www/app" ] && [ -d "ios-wrapper/www/snippets" ]; then
+              cp -R ios-wrapper/www/snippets ios-wrapper/www/app/snippets
+            fi
+            rm -f ios-wrapper/www/.htaccess ios-wrapper/www/_headers ios-wrapper/www/sw.js ios-wrapper/www/service-worker.js
+            find ios-wrapper/www -type f \( -name '*.gz' -o -name '*.br' \) | while IFS= read -r comp; do
+              uncomp="${comp%.*}"
+              if [ -f "$uncomp" ]; then
+                rm -f "$comp"
+              fi
+            done
+
+            ICON_SET="ios-wrapper/Sources/Assets.xcassets/AppIcon.appiconset"
+            mkdir -p "$ICON_SET"
+            curl -LsSf "https://raw.githubusercontent.com/storytold/$APP_ID/main/assets/app-icon/$APP_ID-1024.png" -o /tmp/raw-icon.png
+
+            python3 - << 'PYEOF'
           from PIL import Image
           img = Image.open("/tmp/raw-icon.png").convert("RGBA")
           w, h = img.size
@@ -112,7 +138,7 @@ jobs:
           bg.convert("RGB").save("ios-wrapper/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png", "PNG")
           PYEOF
 
-          cat > "$ICON_SET/Contents.json" << 'EOF'
+            cat > "$ICON_SET/Contents.json" << 'EOF'
           {
             "images" : [
               {
@@ -129,51 +155,45 @@ jobs:
           }
           EOF
 
-      - name: Build Unsigned iPadOS .ipa with Xcode
-        run: |
-          if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
-          fi
+            (
+              cd ios-wrapper
+              xcodegen generate
+              xcodebuild -project CraftiPadApp.xcodeproj \
+                -scheme CraftiPadApp \
+                -configuration Release \
+                -sdk iphoneos \
+                -derivedDataPath build \
+                APP_NAME="$APP_NAME" \
+                APP_DISPLAY_NAME="$APP_NAME" \
+                APP_BUNDLE_ID="$BUNDLE_ID" \
+                CODE_SIGNING_ALLOWED=NO \
+                CODE_SIGNING_REQUIRED=NO \
+                CODE_SIGN_IDENTITY="" \
+                AD_HOC_CODE_SIGNING_ALLOWED=YES
 
-          cd ios-wrapper
-          xcodegen generate
+              mkdir -p Payload
+              cp -R "build/Build/Products/Release-iphoneos/${APP_NAME}.app" Payload/
+              zip -q -r -y "$GITHUB_WORKSPACE/dist-ipas/${APP_NAME}-iPad.ipa" Payload
+            )
 
-          xcodebuild -project CraftiPadApp.xcodeproj \
-            -scheme CraftiPadApp \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            APP_NAME="${{ matrix.app_name }}" \
-            APP_DISPLAY_NAME="${{ matrix.app_name }}" \
-            APP_BUNDLE_ID="${{ matrix.bundle_id }}" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES
-
-          mkdir -p Payload
-          cp -R "build/Build/Products/Release-iphoneos/${{ matrix.app_name }}.app" Payload/
-          zip -r -y "$GITHUB_WORKSPACE/${{ matrix.app_name }}-iPad.ipa" Payload
-
-      - name: Upload ${{ matrix.app_name }}-iPad.ipa to GitHub Release v1.0.0
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release create v1.0.0 --title "ArtCraft Suite for iPadOS (All 13 Apps)" --notes "Complete 13-app iPadOS .ipa suite and live Web App Hub." || true
-          fi
-          for attempt in 1 2 3; do
-            if gh release upload v1.0.0 "${{ matrix.app_name }}-iPad.ipa" --clobber; then
-              exit 0
+            uploaded=0
+            for attempt in 1 2 3; do
+              if gh release upload v1.0.0 "$GITHUB_WORKSPACE/dist-ipas/${APP_NAME}-iPad.ipa" --clobber; then
+                uploaded=1
+                break
+              fi
+              echo "Upload attempt $attempt failed for ${APP_NAME}-iPad.ipa, retrying in $((attempt * 5))s..."
+              sleep $((attempt * 5))
+            done
+            if [ "$uploaded" -ne 1 ]; then
+              echo "::error::Failed to upload ${APP_NAME}-iPad.ipa after 3 attempts"
+              exit 1
             fi
-            echo "Upload attempt $attempt failed, retrying in $((attempt * 5))s..."
-            sleep $((attempt * 5))
           done
-          exit 1
 
-      - name: Upload ${{ matrix.app_name }}-iPad.ipa Workflow Artifact
+      - name: Upload Built .ipa Workflow Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.app_name }}-iPad-IPA
-          path: ${{ matrix.app_name }}-iPad.ipa
+          name: ArtCraft-iPad-IPAs
+          path: dist-ipas/*.ipa
           retention-days: 30
