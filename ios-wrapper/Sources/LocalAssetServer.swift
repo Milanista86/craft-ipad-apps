@@ -217,8 +217,10 @@ final class LocalAssetServer {
             content: headerData,
             contentContext: .finalMessage,
             isComplete: true,
-            completion: .contentProcessed { _ in
-                connection.cancel()
+            completion: .contentProcessed { error in
+                if error != nil {
+                    connection.cancel()
+                }
             }
         )
     }
@@ -232,8 +234,10 @@ final class LocalAssetServer {
             content: payload,
             contentContext: .finalMessage,
             isComplete: true,
-            completion: .contentProcessed { _ in
-                connection.cancel()
+            completion: .contentProcessed { error in
+                if error != nil {
+                    connection.cancel()
+                }
             }
         )
     }
@@ -247,13 +251,17 @@ final class LocalAssetServer {
         let headerData = buildHeaders(status: "200 OK", mimeType: mimeType, contentLength: fileSize)
         if fileSize == 0 {
             try? fileHandle.close()
-            connection.send(content: headerData, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in
-                connection.cancel()
+            connection.send(content: headerData, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { error in
+                if error != nil {
+                    connection.cancel()
+                }
             })
             return
         }
 
-        connection.send(content: headerData, contentContext: .defaultMessage, isComplete: false, completion: .contentProcessed { [weak self] error in
+        // On TCP, each send() chunk must use isComplete: true with .defaultMessage so .contentProcessed fires
+        // immediately while keeping the TCP stream open; only the final chunk uses .finalMessage (TCP FIN).
+        connection.send(content: headerData, contentContext: .defaultMessage, isComplete: true, completion: .contentProcessed { [weak self] error in
             if error != nil {
                 try? fileHandle.close()
                 connection.cancel()
@@ -266,9 +274,7 @@ final class LocalAssetServer {
     private func sendNextFileChunk(connection: NWConnection, fileHandle: FileHandle, remaining: UInt64) {
         if remaining == 0 {
             try? fileHandle.close()
-            connection.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in
-                connection.cancel()
-            })
+            connection.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in })
             return
         }
 
@@ -284,9 +290,7 @@ final class LocalAssetServer {
 
         guard let data = chunk, !data.isEmpty else {
             try? fileHandle.close()
-            connection.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in
-                connection.cancel()
-            })
+            connection.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in })
             return
         }
 
@@ -295,11 +299,15 @@ final class LocalAssetServer {
         connection.send(
             content: data,
             contentContext: isFinal ? .finalMessage : .defaultMessage,
-            isComplete: isFinal,
+            isComplete: true,
             completion: .contentProcessed { [weak self] error in
-                if error != nil || isFinal {
+                if error != nil {
                     try? fileHandle.close()
                     connection.cancel()
+                    return
+                }
+                if isFinal {
+                    try? fileHandle.close()
                     return
                 }
                 self?.sendNextFileChunk(connection: connection, fileHandle: fileHandle, remaining: nextRemaining)

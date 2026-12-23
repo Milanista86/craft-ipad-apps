@@ -93,6 +93,9 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
 
         // Present as Desktop macOS Safari so eframe/egui uses full desktop layout & shortcuts
         webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15"
+        if #available(iOS 16.4, *) {
+            webView.isInspectable = true
+        }
 
         view.addSubview(webView)
         NSLayoutConstraint.activate([
