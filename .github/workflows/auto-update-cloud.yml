@@ -5,10 +5,15 @@ on:
     branches: [ main ]
     paths:
       - 'scripts/build_cloud_hub.py'
+      - 'assets/social-preview.png'
       - '.github/workflows/auto-update-cloud.yml'
   schedule:
     - cron: '0 3 * * 0'
   workflow_dispatch:
+
+concurrency:
+  group: deploy-cloud-hub
+  cancel-in-progress: true
 
 permissions:
   contents: write

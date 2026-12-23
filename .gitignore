@@ -1,0 +1,17 @@
+# Local build artifacts & packaged binaries
+*.ipa
+gh-pages-out/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Xcode / XcodeGen generated files
+ios-wrapper/build/
+ios-wrapper/Payload/
+ios-wrapper/*.xcodeproj/
+ios-wrapper/Sources/Assets.xcassets/AppIcon.appiconset/
+
+# OS metadata
+.DS_Store
+Thumbs.db

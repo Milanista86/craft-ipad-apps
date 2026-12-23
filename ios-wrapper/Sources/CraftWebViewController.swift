@@ -2,9 +2,11 @@ import UIKit
 import WebKit
 import UniformTypeIdentifiers
 
-final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
+final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate, UIDocumentPickerDelegate {
     private var webView: WKWebView!
     private var server: LocalAssetServer?
+    private var preferredPort: UInt16 = 18000
+    private var pendingExportDir: URL?
 
     override var prefersStatusBarHidden: Bool {
         return true
@@ -14,10 +16,17 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         return [.all]
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        server?.stop()
+        cleanupPendingExportDir()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1.0)
         setupWebView()
+        observeAppLifecycle()
         startLocalServerAndLoad()
     }
 
@@ -25,6 +34,23 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         super.viewDidAppear(animated)
         setNeedsStatusBarAppearanceUpdate()
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+    }
+
+    private static func deterministicPort(for bundleId: String) -> UInt16 {
+        // Stable 32-bit FNV-1a hash across launches (Swift's String.hashValue is randomly seeded per launch!)
+        var hash: UInt32 = 2166136261
+        for byte in bundleId.utf8 {
+            hash ^= UInt32(byte)
+            hash = hash &* 16777619
+        }
+        return UInt16(18000 + (hash % 1000))
+    }
+
+    private static var appSlug: String {
+        let bundleId = Bundle.main.bundleIdentifier ?? "com.craftsuite.photocraft"
+        let lastComponent = bundleId.split(separator: ".").last.map(String.init) ?? "photocraft"
+        let cleaned = lastComponent.lowercased().filter { $0.isLetter || $0.isNumber }
+        return cleaned.isEmpty ? "photocraft" : cleaned
     }
 
     private func setupWebView() {
@@ -36,8 +62,12 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         let contentController = WKUserContentController()
         contentController.add(self, name: "craftSaveFile")
 
+        let bridgeSource = Self.injectedDesktopBridgeJS.replacingOccurrences(
+            of: "__CRAFT_APP_SLUG__",
+            with: Self.appSlug
+        )
         let bridgeScript = WKUserScript(
-            source: Self.injectedDesktopBridgeJS,
+            source: bridgeSource,
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )
@@ -73,20 +103,34 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         ])
     }
 
+    private func observeAppLifecycle() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleWillEnterForeground),
+            name: UIApplication.willEnterForegroundNotification,
+            object: nil
+        )
+    }
+
+    @objc private func handleWillEnterForeground() {
+        let portToRestore = (server?.port ?? 0) != 0 ? (server?.port ?? preferredPort) : preferredPort
+        server?.restartIfNeeded(preferredPort: portToRestore)
+    }
+
     private func startLocalServerAndLoad() {
         guard let wwwURL = Bundle.main.url(forResource: "www", withExtension: nil) else {
             showError("Missing bundled 'www' directory inside the app bundle.")
             return
         }
 
-        // Use a deterministic preferred port per app bundle so IndexedDB/localStorage persists across launches
-        let bundleHash = abs((Bundle.main.bundleIdentifier ?? "craft").hashValue)
-        let preferredPort = UInt16(18000 + (bundleHash % 1000))
+        // Deterministic preferred port per app bundle so IndexedDB/localStorage persists across launches
+        let bundleId = Bundle.main.bundleIdentifier ?? "com.craftsuite.craft"
+        self.preferredPort = Self.deterministicPort(for: bundleId)
 
         let localServer = LocalAssetServer(rootDirectory: wwwURL)
         self.server = localServer
 
-        localServer.start(preferredPort: preferredPort) { [weak self] result in
+        localServer.start(preferredPort: self.preferredPort) { [weak self] result in
             switch result {
             case .success(let port):
                 if let url = URL(string: "http://127.0.0.1:\(port)/index.html") {
@@ -99,7 +143,28 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         }
     }
 
+    // MARK: - WKNavigationDelegate (WebContent Process Crash Recovery)
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        let portToRestore = (server?.port ?? 0) != 0 ? (server?.port ?? preferredPort) : preferredPort
+        server?.restartIfNeeded(preferredPort: portToRestore) { [weak self] _ in
+            guard let self = self else { return }
+            if let currentURL = self.webView.url {
+                self.webView.load(URLRequest(url: currentURL, cachePolicy: .reloadIgnoringLocalCacheData))
+            } else if let fallbackURL = URL(string: "http://127.0.0.1:\(portToRestore)/index.html") {
+                self.webView.load(URLRequest(url: fallbackURL, cachePolicy: .reloadIgnoringLocalCacheData))
+            }
+        }
+    }
+
     // MARK: - Native File Export Bridge (Save to iPadOS Files App)
+
+    private func cleanupPendingExportDir() {
+        if let dir = pendingExportDir {
+            try? FileManager.default.removeItem(at: dir)
+            pendingExportDir = nil
+        }
+    }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == "craftSaveFile",
@@ -110,20 +175,34 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             return
         }
 
+        cleanupPendingExportDir()
         let safeName = filename.isEmpty ? "Untitled" : (filename as NSString).lastPathComponent
-        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(safeName)
+        let exportDir = FileManager.default.temporaryDirectory.appendingPathComponent("craft-export-\(UUID().uuidString)", isDirectory: true)
+        let tempURL = exportDir.appendingPathComponent(safeName)
 
         do {
+            try FileManager.default.createDirectory(at: exportDir, withIntermediateDirectories: true)
             try fileData.write(to: tempURL, options: .atomic)
+            self.pendingExportDir = exportDir
             let picker = UIDocumentPickerViewController(forExporting: [tempURL], asCopy: true)
+            picker.delegate = self
             picker.modalPresentationStyle = .formSheet
             present(picker, animated: true)
         } catch {
+            try? FileManager.default.removeItem(at: exportDir)
             showError("Could not save file: \(error.localizedDescription)")
         }
     }
 
-    // MARK: - WKUIDelegate (Native JS Alerts / Confirmations)
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        cleanupPendingExportDir()
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        cleanupPendingExportDir()
+    }
+
+    // MARK: - WKUIDelegate (Native JS Alerts / Confirmations / Prompts)
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
@@ -135,6 +214,18 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+        present(alert, animated: true)
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+        let alert = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+        alert.addTextField { textField in
+            textField.text = defaultText
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(nil) })
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
+            completionHandler(alert.textFields?.first?.text)
+        })
         present(alert, animated: true)
     }
 
@@ -150,6 +241,10 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
 
     private static let injectedDesktopBridgeJS = #"""
     (function() {
+        if (window.__craftNativeBridgeInstalled) return;
+        window.__craftNativeBridgeInstalled = true;
+        const CRAFT_APP_SLUG = "__CRAFT_APP_SLUG__";
+
         // 1. Helper to convert a Blob to Base64 and send to Swift's UIDocumentPickerViewController
         function sendBlobToNativeFiles(blob, filename) {
             const reader = new FileReader();
@@ -245,6 +340,9 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
                     color: #f0f0f5;
                     box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+                    touch-action: none;
+                    user-select: none;
+                    -webkit-user-select: none;
                 }
                 #craft-ipad-helper.collapsed .helper-btn {
                     display: none;
@@ -258,6 +356,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     border-radius: 999px;
                     font: inherit;
                     cursor: pointer;
+                    white-space: nowrap;
                 }
                 #craft-ipad-helper button.active {
                     background: #0a84ff;
@@ -286,12 +385,11 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     ctrlKey: Boolean(ctrlOrCmd), metaKey: Boolean(ctrlOrCmd), shiftKey: Boolean(shift),
                     bubbles: true, cancelable: true
                 };
+                // Dispatch once on canvas (bubbles up to window) or on window if canvas is absent
                 const target = document.querySelector("canvas") || window;
                 target.dispatchEvent(new KeyboardEvent("keydown", opts));
-                window.dispatchEvent(new KeyboardEvent("keydown", opts));
                 setTimeout(function() {
                     target.dispatchEvent(new KeyboardEvent("keyup", opts));
-                    window.dispatchEvent(new KeyboardEvent("keyup", opts));
                 }, 20);
             }
 
@@ -309,6 +407,30 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 <button id="craft-toggle-btn" title="Tap to open tools, or drag to move">⚙️</button>
             `;
             document.body.appendChild(bar);
+
+            function clampBarToViewport() {
+                if (bar.style.left && bar.style.left !== "auto") {
+                    const rect = bar.getBoundingClientRect();
+                    const maxLeft = Math.max(6, window.innerWidth - rect.width - 6);
+                    const maxTop = Math.max(6, window.innerHeight - rect.height - 6);
+                    bar.style.left = Math.min(Math.max(6, parseFloat(bar.style.left) || 6), maxLeft) + "px";
+                    bar.style.top = Math.min(Math.max(6, parseFloat(bar.style.top) || 6), maxTop) + "px";
+                }
+            }
+            try {
+                const savedPos = JSON.parse(localStorage.getItem("craft_helper_pos") || "null");
+                if (savedPos && typeof savedPos.left === "number" && typeof savedPos.top === "number") {
+                    bar.style.left = savedPos.left + "px";
+                    bar.style.top = savedPos.top + "px";
+                    bar.style.right = "auto";
+                    bar.style.bottom = "auto";
+                    clampBarToViewport();
+                }
+            } catch (e) {}
+            window.addEventListener("resize", clampBarToViewport);
+            window.addEventListener("orientationchange", function() {
+                setTimeout(clampBarToViewport, 120);
+            });
 
             const undoBtn = document.getElementById("craft-undo-btn");
             const redoBtn = document.getElementById("craft-redo-btn");
@@ -343,28 +465,40 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             toggleBtn.addEventListener("pointerup", function(e) {
                 if (!dragStart) return;
                 e.stopPropagation();
-                if (!didDragPill) bar.classList.toggle("collapsed");
+                if (didDragPill) {
+                    try {
+                        const rect = bar.getBoundingClientRect();
+                        localStorage.setItem("craft_helper_pos", JSON.stringify({ left: rect.left, top: rect.top }));
+                    } catch (err) {}
+                } else {
+                    bar.classList.toggle("collapsed");
+                    clampBarToViewport();
+                }
                 dragStart = null;
                 didDragPill = false;
             });
 
             undoBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
+                e.preventDefault();
                 sendKeyShortcut("z", "KeyZ", 90, true, false);
                 showToast("↩️ Undo");
             });
             redoBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
+                e.preventDefault();
                 sendKeyShortcut("y", "KeyY", 89, true, false);
                 showToast("↪️ Redo");
             });
             delBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
+                e.preventDefault();
                 sendKeyShortcut("Delete", "Delete", 46, false, false);
                 sendKeyShortcut("Backspace", "Backspace", 8, false, false);
             });
             rcBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
+                e.preventDefault();
                 isRightClickArmed = !isRightClickArmed;
                 rcBtn.classList.toggle("active", isRightClickArmed);
                 if (isRightClickArmed) showToast("Tap canvas to Right-Click");
@@ -384,9 +518,9 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
 
             reloadBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
-                const title = (document.title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-                if (navigator.onLine && title) {
-                    window.location.replace("https://milanista86.github.io/craft-ipad-apps/" + title + "/?ipa=1&v=" + Date.now());
+                e.preventDefault();
+                if (navigator.onLine && CRAFT_APP_SLUG) {
+                    window.location.replace("https://milanista86.github.io/craft-ipad-apps/" + CRAFT_APP_SLUG + "/?ipa=1&v=" + Date.now());
                 } else {
                     window.location.reload();
                 }

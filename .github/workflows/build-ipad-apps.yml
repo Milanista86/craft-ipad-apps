@@ -10,6 +10,10 @@ on:
     - cron: '0 4 * * 0'
   workflow_dispatch:
 
+concurrency:
+  group: build-ipad-apps
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -49,18 +53,33 @@ jobs:
 
           REPO="storytold/${{ matrix.id }}"
           ASSET_NAME=$(gh release view --repo "$REPO" --json assets --jq '.assets[].name' | grep -iE 'web.*\.zip$' | head -n 1)
+          if [ -z "$ASSET_NAME" ]; then
+            echo "::error::No web zip release asset found for $REPO"
+            exit 1
+          fi
           echo "Downloading $ASSET_NAME from $REPO..."
           gh release download --repo "$REPO" --pattern "$ASSET_NAME" --dir /tmp/web-release
           mkdir -p /tmp/web-extracted
           unzip -q "/tmp/web-release/$ASSET_NAME" -d /tmp/web-extracted
           INDEX_FILE=$(find /tmp/web-extracted -name "index.html" | head -n 1)
+          if [ -z "$INDEX_FILE" ]; then
+            echo "::error::No index.html found inside $ASSET_NAME"
+            exit 1
+          fi
           BUNDLE_DIR=$(dirname "$INDEX_FILE")
           cp -R "$BUNDLE_DIR"/. ios-wrapper/www/
 
           if [ -d "ios-wrapper/www/app" ] && [ -d "ios-wrapper/www/snippets" ]; then
             cp -R ios-wrapper/www/snippets ios-wrapper/www/app/snippets
           fi
-          rm -f ios-wrapper/www/.htaccess
+          rm -f ios-wrapper/www/.htaccess ios-wrapper/www/_headers ios-wrapper/www/sw.js ios-wrapper/www/service-worker.js
+          # Strip redundant .gz/.br copies when the uncompressed file exists (saves ~56 MB in LightCraft)
+          find ios-wrapper/www -type f \( -name '*.gz' -o -name '*.br' \) | while IFS= read -r comp; do
+            uncomp="${comp%.*}"
+            if [ -f "$uncomp" ]; then
+              rm -f "$comp"
+            fi
+          done
 
       - name: Format Official 1024x1024 App Icon for ${{ matrix.app_name }}
         run: |
@@ -142,7 +161,14 @@ jobs:
           if ! gh release view v1.0.0 >/dev/null 2>&1; then
             gh release create v1.0.0 --title "ArtCraft Suite for iPadOS (All 13 Apps)" --notes "Complete 13-app iPadOS .ipa suite and live Web App Hub." || true
           fi
-          gh release upload v1.0.0 "${{ matrix.app_name }}-iPad.ipa" --clobber
+          for attempt in 1 2 3; do
+            if gh release upload v1.0.0 "${{ matrix.app_name }}-iPad.ipa" --clobber; then
+              exit 0
+            fi
+            echo "Upload attempt $attempt failed, retrying in $((attempt * 5))s..."
+            sleep $((attempt * 5))
+          done
+          exit 1
 
       - name: Upload ${{ matrix.app_name }}-iPad.ipa Workflow Artifact
         uses: actions/upload-artifact@v4

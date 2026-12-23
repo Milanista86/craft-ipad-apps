@@ -6,15 +6,20 @@ applies iPadOS Home Screen full-bleed icon formatting, Status Bar safe-area offs
 and the floating Touch/Apple Pencil helper, and generates the main hub index.html.
 """
 
-import glob
 import gzip
 import json
 import os
 import re
 import shutil
 import subprocess
+import tempfile
 import urllib.request
+import zipfile
 from pathlib import Path
+
+CHUNK_THRESHOLD_BYTES = 20 * 1024 * 1024  # Gzip-split any .wasm > 20 MB to stay well under GitHub's 100 MB file & 1 GB Pages limits
+CHUNK_PART_BYTES = 18 * 1024 * 1024       # 18 MB per .gz.part-XX chunk
+MAX_ALLOWED_FILE_BYTES = 50 * 1024 * 1024 # Hard safety guard before pushing to gh-pages
 
 APPS = [
     # Creative & Design Suite
@@ -230,6 +235,8 @@ APPS = [
 ]
 TOUCH_HELPER_SCRIPT = """<script>
 (function() {
+  if (window.__craftIpadHelperInstalled) return;
+  window.__craftIpadHelperInstalled = true;
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(regs) {
       for (let reg of regs) { reg.unregister(); }
@@ -242,6 +249,15 @@ TOUCH_HELPER_SCRIPT = """<script>
   }
   if (navigator.storage && navigator.storage.persist) {
     navigator.storage.persist().catch(function() {});
+  }
+  const isNativeBridgeActive = Boolean(
+    window.__craftNativeBridgeInstalled ||
+    (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftSaveFile)
+  );
+  // If running inside the native .ipa wrapper, CraftWebViewController already injects the native
+  // file-save bridge, floating dock, and gesture handlers. Skip installing duplicates here.
+  if (isNativeBridgeActive) {
+    return;
   }
   const isIPadDevice = /iPad|Macintosh/i.test(navigator.userAgent) && ('ontouchend' in document);
   async function shareOrDownloadBlob(blob, filename, fallbackFn) {
@@ -298,10 +314,8 @@ TOUCH_HELPER_SCRIPT = """<script>
     };
   }
   window.addEventListener("DOMContentLoaded", function() {
-    const isNativeIpa = Boolean(
-      (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftSaveFile) ||
-      window.location.search.indexOf("ipa=1") !== -1
-    );
+    if (document.getElementById("craft-ipad-helper")) return;
+    const isNativeIpa = window.location.search.indexOf("ipa=1") !== -1;
     const statusOffset = isNativeIpa ? "0px" : "18px";
     const style = document.createElement("style");
     style.textContent = `
@@ -379,12 +393,11 @@ TOUCH_HELPER_SCRIPT = """<script>
         ctrlKey: Boolean(ctrlOrCmd), metaKey: Boolean(ctrlOrCmd), shiftKey: Boolean(shift),
         bubbles: true, cancelable: true
       };
+      // Dispatch once on canvas (bubbles up to window) or on window if canvas is absent
       const target = document.querySelector("canvas") || window;
       target.dispatchEvent(new KeyboardEvent("keydown", opts));
-      window.dispatchEvent(new KeyboardEvent("keydown", opts));
       setTimeout(function() {
         target.dispatchEvent(new KeyboardEvent("keyup", opts));
-        window.dispatchEvent(new KeyboardEvent("keyup", opts));
       }, 20);
     }
     let rightClickArmed = false;
@@ -401,17 +414,29 @@ TOUCH_HELPER_SCRIPT = """<script>
       <button id="craft-toggle-btn" title="Tap to open tools, or drag to move">⚙️</button>
     `;
     document.body.appendChild(bar);
+    function clampBarToViewport() {
+      if (bar.style.left && bar.style.left !== "auto") {
+        const rect = bar.getBoundingClientRect();
+        const maxLeft = Math.max(6, window.innerWidth - rect.width - 6);
+        const maxTop = Math.max(20, window.innerHeight - rect.height - 6);
+        bar.style.left = Math.min(Math.max(6, parseFloat(bar.style.left) || 6), maxLeft) + "px";
+        bar.style.top = Math.min(Math.max(20, parseFloat(bar.style.top) || 20), maxTop) + "px";
+      }
+    }
     try {
       const savedPos = JSON.parse(localStorage.getItem("craft_helper_pos") || "null");
       if (savedPos && typeof savedPos.left === "number" && typeof savedPos.top === "number") {
-        const maxLeft = Math.max(8, window.innerWidth - 60);
-        const maxTop = Math.max(24, window.innerHeight - 48);
-        bar.style.left = Math.min(Math.max(8, savedPos.left), maxLeft) + "px";
-        bar.style.top = Math.min(Math.max(24, savedPos.top), maxTop) + "px";
+        bar.style.left = savedPos.left + "px";
+        bar.style.top = savedPos.top + "px";
         bar.style.right = "auto";
         bar.style.bottom = "auto";
+        clampBarToViewport();
       }
     } catch (e) {}
+    window.addEventListener("resize", clampBarToViewport);
+    window.addEventListener("orientationchange", function() {
+      setTimeout(clampBarToViewport, 120);
+    });
     const undoBtn = document.getElementById("craft-undo-btn");
     const redoBtn = document.getElementById("craft-redo-btn");
     const delBtn = document.getElementById("craft-del-btn");
@@ -454,27 +479,32 @@ TOUCH_HELPER_SCRIPT = """<script>
         } catch (err) {}
       } else {
         bar.classList.toggle("collapsed");
+        clampBarToViewport();
       }
       dragStart = null;
       didDragPill = false;
     });
     undoBtn.addEventListener("pointerdown", function(e) {
       e.stopPropagation();
+      e.preventDefault();
       sendKeyShortcut("z", "KeyZ", 90, true, false);
       showToast("↩️ Undo");
     });
     redoBtn.addEventListener("pointerdown", function(e) {
       e.stopPropagation();
+      e.preventDefault();
       sendKeyShortcut("y", "KeyY", 89, true, false);
       showToast("↪️ Redo");
     });
     delBtn.addEventListener("pointerdown", function(e) {
       e.stopPropagation();
+      e.preventDefault();
       sendKeyShortcut("Delete", "Delete", 46, false, false);
       sendKeyShortcut("Backspace", "Backspace", 8, false, false);
     });
     rcBtn.addEventListener("pointerdown", function(e) {
       e.stopPropagation();
+      e.preventDefault();
       rightClickArmed = !rightClickArmed;
       rcBtn.classList.toggle("active", rightClickArmed);
       if (rightClickArmed) showToast("Tap canvas to Right-Click");
@@ -492,6 +522,7 @@ TOUCH_HELPER_SCRIPT = """<script>
     });
     reloadBtn.addEventListener("pointerdown", function(e) {
       e.stopPropagation();
+      e.preventDefault();
       window.location.replace(window.location.pathname + "?v=" + Date.now());
     });
     window.addEventListener("pointerdown", function(e) {
@@ -612,11 +643,31 @@ def make_full_bleed_icons(src_png: Path, out_dir: Path, fallback_rgb):
         for fname in names:
             final_img.save(out_dir / fname, format="PNG", optimize=True)
     return "#{:02x}{:02x}{:02x}".format(*bg_rgb)
-def build_direct_or_multipart_html(app_id: str, app_name: str, app_dir: Path):
+def strip_redundant_assets(app_dir: Path):
+    """Remove precompressed duplicates (.gz/.br) when uncompressed files exist, plus upstream sw.js."""
+    removed_bytes = 0
+    for sw_name in ("sw.js", "service-worker.js"):
+        sw_path = app_dir / sw_name
+        if sw_path.is_file():
+            removed_bytes += sw_path.stat().st_size
+            sw_path.unlink()
+    for p in list(app_dir.rglob("*")):
+        if not p.is_file():
+            continue
+        if p.suffix in {".gz", ".br"}:
+            uncompressed = p.with_suffix("")
+            if uncompressed.is_file():
+                removed_bytes += p.stat().st_size
+                p.unlink()
+    if removed_bytes:
+        print(f"  [{app_dir.name}] Stripped {removed_bytes / (1024 * 1024):.2f} MB of redundant precompressed/SW files")
+
+
+def build_multipart_app_html(app_id: str, app_name: str, app_dir: Path):
+    """Handle apps that already ship split gzip chunks inside app/*.part-* (e.g. PhotoCraft)."""
     app_sub = app_dir / "app"
     if not app_sub.is_dir():
         return
-    # Always copy snippets into app/snippets if both exist
     if (app_dir / "snippets").is_dir():
         shutil.copytree(app_dir / "snippets", app_sub / "snippets", dirs_exist_ok=True)
     parts = sorted(app_sub.glob("*.part-*"))
@@ -625,64 +676,15 @@ def build_direct_or_multipart_html(app_id: str, app_name: str, app_dir: Path):
         return
     js_name = js_files[0].name
     shutil.copy2(js_files[0], app_dir / js_name)
-    # Decompress parts into a temporary file to check total uncompressed Wasm size
-    tmp_wasm = Path(f"/tmp/{app_id}_full.wasm")
-    with open(tmp_wasm, "wb") as out_f:
-        cat_proc = subprocess.Popen(["cat"] + [str(p) for p in parts], stdout=subprocess.PIPE)
-        gunzip_proc = subprocess.Popen(["gzip", "-dc"], stdin=cat_proc.stdout, stdout=out_f)
-        cat_proc.stdout.close()
-        gunzip_proc.communicate()
-    wasm_size = tmp_wasm.stat().st_size if tmp_wasm.exists() else 0
-    print(f"  [{app_id}] Decompressed Wasm size: {wasm_size / (1024*1024):.2f} MB")
-    # GitHub has a 100 MB per-file limit. If < 90 MB, use a single direct .wasm file for fast streaming.
-    if 0 < wasm_size < 90 * 1024 * 1024:
-        wasm_filename = f"{app_id}-web_bg.wasm"
-        shutil.move(str(tmp_wasm), str(app_dir / wasm_filename))
-        shutil.rmtree(app_sub, ignore_errors=True)
-        for boot_f in app_dir.glob("*-web-boot*"):
-            boot_f.unlink(missing_ok=True)
-        index_html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>{app_name}</title>
-  <script type="module">
-    import init, * as bindings from './{js_name}';
-    try {{
-      const wasm = await init({{ module_or_path: './{wasm_filename}' }});
-      window.wasmBindings = bindings;
-      const loading = document.getElementById('{app_id}_loading');
-      if (loading) loading.remove();
-      dispatchEvent(new CustomEvent("TrunkApplicationStarted", {{detail: {{wasm}}}}));
-    }} catch (err) {{
-      console.error("{app_name} init error:", err);
-      const loading = document.getElementById('{app_id}_loading');
-      if (loading) loading.textContent = "Error starting {app_name}: " + err;
-    }}
-  </script>
-  <style>
-    html, body {{ margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1c1c1e; }}
-    #{app_id}_canvas {{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; }}
-    #{app_id}_loading {{ position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 0 16px; text-align: center; color: #b8b8b8; font: 14px system-ui, sans-serif; pointer-events: none; }}
-  </style>
-</head>
-<body>
-  <canvas id="{app_id}_canvas"></canvas>
-  <div id="{app_id}_loading"><p>Loading {app_name}&hellip;</p></div>
-</body>
-</html>
-"""
-        (app_dir / "index.html").write_text(index_html, encoding="utf-8")
-    else:
-        # Keep <20 MB .part-* files for >= 90 MB Wasm apps (e.g., LightCraft) and assemble in browser
-        tmp_wasm.unlink(missing_ok=True)
-        for boot_f in app_dir.glob("*-web-boot*"):
-            boot_f.unlink(missing_ok=True)
-        part_urls = [f"./app/{p.name}" for p in parts]
-        part_urls_json = json.dumps(part_urls)
-        index_html = f"""<!DOCTYPE html>
+    for boot_f in app_dir.glob("*-web-boot*"):
+        boot_f.unlink(missing_ok=True)
+
+    # Keep chunks compressed (<20 MB each) and stream-decompress in browser to stay far below GitHub size limits
+    total_gz = sum(p.stat().st_size for p in parts)
+    print(f"  [{app_id}] Keeping {len(parts)} compressed parts ({total_gz / (1024 * 1024):.2f} MB total)")
+    part_urls = [f"./app/{p.name}" for p in parts]
+    part_urls_json = json.dumps(part_urls)
+    index_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -693,22 +695,32 @@ def build_direct_or_multipart_html(app_id: str, app_name: str, app_dir: Path):
     const PART_URLS = {part_urls_json};
     try {{
       const loadingEl = document.getElementById('{app_id}_loading');
-      const chunks = [];
-      let totalLen = 0;
-      for (let i = 0; i < PART_URLS.length; i++) {{
-        if (loadingEl) loadingEl.textContent = `Downloading {app_name} (part ${{i+1}} of ${{PART_URLS.length}})…`;
-        const r = await fetch(PART_URLS[i]);
-        if (!r.ok) throw new Error(`HTTP ${{r.status}} fetching ${{PART_URLS[i]}}`);
-        const buf = new Uint8Array(await r.arrayBuffer());
-        chunks.push(buf);
-        totalLen += buf.byteLength;
-      }}
+      const gzStream = new ReadableStream({{
+        async start(controller) {{
+          try {{
+            for (let i = 0; i < PART_URLS.length; i++) {{
+              if (loadingEl) loadingEl.textContent = `Downloading {app_name} (part ${{i + 1}} of ${{PART_URLS.length}})…`;
+              const r = await fetch(PART_URLS[i]);
+              if (!r.ok) throw new Error(`HTTP ${{r.status}} fetching ${{PART_URLS[i]}}`);
+              const reader = r.body ? r.body.getReader() : null;
+              if (reader) {{
+                while (true) {{
+                  const {{ done, value }} = await reader.read();
+                  if (done) break;
+                  controller.enqueue(value);
+                }}
+              }} else {{
+                controller.enqueue(new Uint8Array(await r.arrayBuffer()));
+              }}
+            }}
+            controller.close();
+          }} catch (err) {{
+            controller.error(err);
+          }}
+        }}
+      }});
       if (loadingEl) loadingEl.textContent = `Starting {app_name}…`;
-      const compressed = new Uint8Array(totalLen);
-      let offset = 0;
-      for (const c of chunks) {{ compressed.set(c, offset); offset += c.byteLength; }}
-      const ds = new DecompressionStream('gzip');
-      const decompressedStream = new Blob([compressed]).stream().pipeThrough(ds);
+      const decompressedStream = gzStream.pipeThrough(new DecompressionStream('gzip'));
       const wasmBytes = await new Response(decompressedStream).arrayBuffer();
       const wasm = await init({{ module_or_path: wasmBytes }});
       window.wasmBindings = bindings;
@@ -733,7 +745,129 @@ def build_direct_or_multipart_html(app_id: str, app_name: str, app_dir: Path):
 </body>
 </html>
 """
-        (app_dir / "index.html").write_text(index_html, encoding="utf-8")
+    (app_dir / "index.html").write_text(index_html, encoding="utf-8")
+
+
+def chunk_large_wasm_files(app_id: str, app_name: str, app_dir: Path) -> str:
+    """
+    Gzip-compress and split any .wasm file exceeding CHUNK_THRESHOLD_BYTES into <18 MB .gz.part-XX files,
+    removing the raw .wasm file and returning a transparent fetch() shim <script> for <head>.
+    Preserves 100% of each upstream app's original index.html boot logic, canvas ID, and workers.
+    """
+    chunk_map = {}
+    for wasm_path in sorted(app_dir.rglob("*.wasm")):
+        size = wasm_path.stat().st_size
+        is_worker = "worker" in wasm_path.name.lower()
+        if size <= CHUNK_THRESHOLD_BYTES or (is_worker and size <= 80 * 1024 * 1024):
+            continue
+
+        rel_wasm = wasm_path.relative_to(app_dir).as_posix()
+        gz_tmp = wasm_path.with_name(wasm_path.name + ".tmp.gz")
+        with open(wasm_path, "rb") as src, gzip.open(gz_tmp, "wb", compresslevel=6) as dst:
+            shutil.copyfileobj(src, dst, length=1024 * 1024)
+
+        gz_size = gz_tmp.stat().st_size
+        part_rel_urls = []
+        with open(gz_tmp, "rb") as src:
+            part_idx = 0
+            while True:
+                chunk = src.read(CHUNK_PART_BYTES)
+                if not chunk:
+                    break
+                part_path = wasm_path.with_name(f"{wasm_path.name}.gz.part-{part_idx:02d}")
+                part_path.write_bytes(chunk)
+                part_rel_urls.append("./" + part_path.relative_to(app_dir).as_posix())
+                part_idx += 1
+
+        gz_tmp.unlink(missing_ok=True)
+        wasm_path.unlink()
+        chunk_map[rel_wasm] = part_rel_urls
+        print(
+            f"  [{app_id}] Chunked {rel_wasm}: {size / (1024 * 1024):.2f} MB raw -> "
+            f"{gz_size / (1024 * 1024):.2f} MB gzipped ({len(part_rel_urls)} parts)"
+        )
+
+    if not chunk_map:
+        return ""
+
+    chunk_map_json = json.dumps(chunk_map)
+    app_name_json = json.dumps(app_name)
+    app_id_json = json.dumps(app_id)
+    return f"""<script>
+(function() {{
+  const CHUNKED_WASM = {chunk_map_json};
+  const APP_NAME = {app_name_json};
+  const APP_ID = {app_id_json};
+  const origFetch = window.fetch.bind(window);
+  function setLoadingStatus(text) {{
+    const el = document.getElementById(APP_ID + "_loading") || document.getElementById("status") || document.getElementById("loading");
+    if (el && !el.querySelector("img")) el.textContent = text;
+    else if (el && document.getElementById("status")) document.getElementById("status").textContent = text;
+  }}
+  window.fetch = function(input, init) {{
+    try {{
+      const method = (init && init.method) || (input && typeof input === "object" && "method" in input ? input.method : "GET");
+      if (String(method || "GET").toUpperCase() === "GET") {{
+        const rawUrl = (typeof input === "string")
+          ? input
+          : (input instanceof URL ? input.href : (input && input.url ? input.url : String(input)));
+        const parsed = new URL(rawUrl, window.location.href);
+        if (parsed.origin === window.location.origin) {{
+          const pageDir = window.location.pathname.endsWith("/")
+            ? window.location.pathname
+            : window.location.pathname.replace(/[^/]*$/, "");
+          let relPath = parsed.pathname;
+          if (relPath.startsWith(pageDir)) relPath = relPath.slice(pageDir.length);
+          relPath = relPath.replace(/^\\/+/, "");
+          const parts = CHUNKED_WASM[relPath] || CHUNKED_WASM[relPath.split("/").pop()];
+          if (parts && parts.length > 0) {{
+            return (async function() {{
+              const gzStream = new ReadableStream({{
+                async start(controller) {{
+                  try {{
+                    for (let i = 0; i < parts.length; i++) {{
+                      if (parts.length > 1) {{
+                        setLoadingStatus("Downloading " + APP_NAME + " (part " + (i + 1) + " of " + parts.length + ")…");
+                      }} else {{
+                        setLoadingStatus("Downloading " + APP_NAME + "…");
+                      }}
+                      const resp = await origFetch(parts[i]);
+                      if (!resp.ok) throw new Error("HTTP " + resp.status + " fetching " + parts[i]);
+                      const reader = resp.body ? resp.body.getReader() : null;
+                      if (reader) {{
+                        while (true) {{
+                          const chunk = await reader.read();
+                          if (chunk.done) break;
+                          controller.enqueue(chunk.value);
+                        }}
+                      }} else {{
+                        controller.enqueue(new Uint8Array(await resp.arrayBuffer()));
+                      }}
+                    }}
+                    controller.close();
+                  }} catch (err) {{
+                    controller.error(err);
+                  }}
+                }}
+              }});
+              setLoadingStatus("Starting " + APP_NAME + "…");
+              const decompressedStream = gzStream.pipeThrough(new DecompressionStream("gzip"));
+              const wasmBytes = await new Response(decompressedStream).arrayBuffer();
+              return new Response(wasmBytes, {{
+                status: 200,
+                headers: {{ "Content-Type": "application/wasm" }}
+              }});
+            }})();
+          }}
+        }}
+      }}
+    }} catch (e) {{}}
+    return origFetch(input, init);
+  }};
+}})();
+</script>"""
+
+
 def process_app(app_meta: dict, out_root: Path):
     app_id = app_meta["id"]
     app_name = app_meta["name"]
@@ -752,36 +886,36 @@ def process_app(app_meta: dict, out_root: Path):
         raise RuntimeError(f"No web zip asset found for {repo}")
     asset_name = assets[0]
     print(f"  Downloading {asset_name}...")
-    dl_dir = Path(f"/tmp/{app_id}-dl")
-    ext_dir = Path(f"/tmp/{app_id}-ext")
-    shutil.rmtree(dl_dir, ignore_errors=True)
-    shutil.rmtree(ext_dir, ignore_errors=True)
-    dl_dir.mkdir(parents=True)
-    ext_dir.mkdir(parents=True)
-    subprocess.run(["gh", "release", "download", "--repo", repo, "--pattern", asset_name, "--dir", str(dl_dir)], check=True)
-    subprocess.run(["unzip", "-q", str(dl_dir / asset_name), "-d", str(ext_dir)], check=True)
-    index_files = list(ext_dir.rglob("index.html"))
-    if not index_files:
-        raise RuntimeError(f"No index.html inside {asset_name}")
-    bundle_dir = index_files[0].parent
-    for item in bundle_dir.iterdir():
-        if item.name in {".htaccess", "_headers", "HOSTING.md", "README.md", "ATTRIBUTION.md", "NOTICE"} or item.name.startswith("LICENSE") or item.suffix == ".ico":
-            continue
-        dest = app_dir / item.name
-        if item.is_dir():
-            shutil.copytree(item, dest, dirs_exist_ok=True)
-        else:
-            shutil.copy2(item, dest)
-    shutil.rmtree(dl_dir, ignore_errors=True)
-    shutil.rmtree(ext_dir, ignore_errors=True)
-    # 2. Download official 1024x1024 icon and format edge-to-edge for iPadOS
-    icon_url = f"https://raw.githubusercontent.com/storytold/{app_id}/main/assets/app-icon/{app_id}-1024.png"
-    raw_icon = Path(f"/tmp/{app_id}-1024.png")
-    urllib.request.urlretrieve(icon_url, str(raw_icon))
-    bg_hex = make_full_bleed_icons(raw_icon, app_dir, app_meta["fallback_bg"])
-    raw_icon.unlink(missing_ok=True)
-    # 3. Unpack single-part Wasm or configure multi-part Wasm loader
-    build_direct_or_multipart_html(app_id, app_name, app_dir)
+    with tempfile.TemporaryDirectory(prefix=f"{app_id}-") as tmp_str:
+        tmp_path = Path(tmp_str)
+        dl_dir = tmp_path / "dl"
+        ext_dir = tmp_path / "ext"
+        dl_dir.mkdir()
+        ext_dir.mkdir()
+        subprocess.run(["gh", "release", "download", "--repo", repo, "--pattern", asset_name, "--dir", str(dl_dir)], check=True)
+        with zipfile.ZipFile(dl_dir / asset_name, "r") as zf:
+            zf.extractall(ext_dir)
+        index_files = list(ext_dir.rglob("index.html"))
+        if not index_files:
+            raise RuntimeError(f"No index.html inside {asset_name}")
+        bundle_dir = index_files[0].parent
+        for item in bundle_dir.iterdir():
+            if item.name in {".htaccess", "_headers", "HOSTING.md", "README.md", "ATTRIBUTION.md", "NOTICE"} or item.name.startswith("LICENSE") or item.suffix == ".ico":
+                continue
+            dest = app_dir / item.name
+            if item.is_dir():
+                shutil.copytree(item, dest, dirs_exist_ok=True)
+            else:
+                shutil.copy2(item, dest)
+        # 2. Download official 1024x1024 icon and format edge-to-edge for iPadOS
+        icon_url = f"https://raw.githubusercontent.com/storytold/{app_id}/main/assets/app-icon/{app_id}-1024.png"
+        raw_icon = tmp_path / f"{app_id}-1024.png"
+        urllib.request.urlretrieve(icon_url, str(raw_icon))
+        bg_hex = make_full_bleed_icons(raw_icon, app_dir, app_meta["fallback_bg"])
+    # 3. Strip redundant precompressed files / SW, configure multipart apps, and chunk any large .wasm files
+    strip_redundant_assets(app_dir)
+    build_multipart_app_html(app_id, app_name, app_dir)
+    chunk_shim_script = chunk_large_wasm_files(app_id, app_name, app_dir)
     # 4. Write manifest.json
     manifest = {
         "name": app_name,
@@ -799,12 +933,14 @@ def process_app(app_meta: dict, out_root: Path):
         ],
     }
     (app_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    # 5. Patch index.html with iPad PWA headers + Status Bar safe-area offset + Touch Helper
+    # 5. Patch index.html with chunked fetch shim (if needed) + iPad PWA headers + Status Bar safe-area offset + Touch Helper
     index_path = app_dir / "index.html"
     html = index_path.read_text(encoding="utf-8")
     html = re.sub(r'\s+integrity="[^"]+"', "", html)
-    html = re.sub(r'<link rel="icon"[^>]+>', "", html)
-    html = re.sub(r'<link rel="preload"[^>]+type="application/wasm"[^>]*>', "", html)
+    html = re.sub(r'<link\s+rel="(?:icon|apple-touch-icon|manifest)"[^>]*>', "", html, flags=re.I)
+    html = re.sub(r'<link\s+rel="preload"[^>]*(?:type="application/wasm"|\.wasm)[^>]*>', "", html, flags=re.I)
+    if chunk_shim_script:
+        html = re.sub(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + chunk_shim_script, html, count=1, flags=re.I)
     pwa_head = f"""
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -817,6 +953,13 @@ def process_app(app_meta: dict, out_root: Path):
     html = re.sub(r"(<title>[^<]+</title>)", r"\1" + pwa_head, html, count=1)
     html = html.replace("</head>", TOUCH_HELPER_SCRIPT + "\n</head>")
     index_path.write_text(html, encoding="utf-8")
+    # Safety check: verify no single file exceeds GitHub's file size guard
+    for f in app_dir.rglob("*"):
+        if f.is_file() and f.stat().st_size > MAX_ALLOWED_FILE_BYTES:
+            raise RuntimeError(
+                f"File {f.relative_to(out_root)} is {f.stat().st_size / (1024 * 1024):.2f} MB "
+                f"(exceeds {MAX_ALLOWED_FILE_BYTES / (1024 * 1024):.0f} MB safety limit)"
+            )
 
 
 def generate_hub_index(out_root: Path):
@@ -840,7 +983,10 @@ def generate_hub_index(out_root: Path):
         short_equiv = app["equiv"].replace("Adobe ", "").replace("Microsoft ", "").replace("Avid ", "")
         tags_html = "".join(f'<span class="tag">{t}</span>' for t in app["tags"][:2])
         search_blob = f"{app['name']} {app['role']} {app['equiv']} {app['desc']} {' '.join(app['tags'])}".lower()
-        lineup_cards.append(f"""        <article id="app-{app['id']}" class="app-card" data-cat="{cat_slug}" data-search="{search_blob}" style="--app: {app['color']}; --app-dark: {app['ink_dark']}; --app-light: {app['ink_light']};">
+        hex_col = app["color"].lstrip("#")
+        r, g, b = int(hex_col[0:2], 16), int(hex_col[2:4], 16), int(hex_col[4:6], 16)
+        hover_fg = "#000000" if (0.299 * r + 0.587 * g + 0.114 * b) > 160 else "#ffffff"
+        lineup_cards.append(f"""        <article id="app-{app['id']}" class="app-card" data-cat="{cat_slug}" data-search="{search_blob}" style="--app: {app['color']}; --app-dark: {app['ink_dark']}; --app-light: {app['ink_light']}; --app-hover-fg: {hover_fg};">
           <div class="card-top">
             <a href="./{app['id']}/?v=4" class="card-icon" aria-label="Launch {app['name']}">
               <img src="./{app['id']}/icon.png?v=4" alt="{app['name']} icon" loading="lazy">
@@ -878,6 +1024,7 @@ def generate_hub_index(out_root: Path):
   <meta property="og:title" content="Craft for iPadOS — 13 Desktop Apps Adapted for iPad">
   <meta property="og:description" content="Run all 13 open-source desktop apps by ArtCraft (@storytold) on iPadOS with full Mouse, Trackpad, Keyboard, and Apple Pencil support.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://milanista86.github.io/craft-ipad-apps/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="{favicon_svg_uri}">
   <link rel="apple-touch-icon" href="./photocraft/apple-touch-icon.png?v=4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1344,7 +1491,7 @@ def generate_hub_index(out_root: Path):
     }}
     .btn-launch:hover {{
       background: var(--app);
-      color: #000000;
+      color: var(--app-hover-fg, #ffffff);
     }}
     .launch-arrow {{
       font-family: var(--font-mono);
@@ -1670,9 +1817,18 @@ def main():
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / ".nojekyll").write_text("", encoding="utf-8")
     (out_root / ".gitattributes").write_text("* -text\n", encoding="utf-8")
+    social_src = Path("assets/social-preview.png")
+    if social_src.is_file():
+        shutil.copy2(social_src, out_root / "social-preview.png")
     for app_meta in APPS:
         process_app(app_meta, out_root)
     generate_hub_index(out_root)
-    print("Successfully built complete 13-app ArtCraft Suite for iPadOS in gh-pages-out/")
+    total_bytes = sum(f.stat().st_size for f in out_root.rglob("*") if f.is_file())
+    max_file = max((f for f in out_root.rglob("*") if f.is_file()), key=lambda p: p.stat().st_size)
+    print(
+        f"Successfully built complete 13-app ArtCraft Suite for iPadOS in gh-pages-out/ "
+        f"(total: {total_bytes / (1024 * 1024):.2f} MB, largest file: {max_file.relative_to(out_root)} "
+        f"@ {max_file.stat().st_size / (1024 * 1024):.2f} MB)"
+    )
 if __name__ == "__main__":
     main()
