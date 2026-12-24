@@ -355,11 +355,12 @@ TOUCH_HELPER_SCRIPT = """<script>
       }
       #craft-ipad-helper {
         position: fixed; right: 12px; bottom: 12px; z-index: 2147483647;
-        display: flex; align-items: center; gap: 5px;
-        background: rgba(24, 24, 28, 0.88);
+        display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+        max-width: calc(100vw - 16px); gap: 5px;
+        background: rgba(24, 24, 28, 0.90);
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         border: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: 999px; padding: 4px 7px;
+        border-radius: 22px; padding: 4px 7px;
         font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
         color: #f0f0f5; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
         touch-action: none; user-select: none; -webkit-user-select: none;
@@ -376,15 +377,36 @@ TOUCH_HELPER_SCRIPT = """<script>
       #craft-ipad-helper button:active { background: rgba(255, 255, 255, 0.24); }
       #craft-ipad-helper button.active { background: #0a84ff; color: #fff; }
       #craft-mod-pad {
-        position: fixed; left: 14px; bottom: 14px; z-index: 2147483646;
+        position: fixed; left: 14px; bottom: 64px; max-width: calc(100vw - 16px); z-index: 2147483646;
         display: none; flex-direction: column; gap: 6px;
-        background: rgba(20, 22, 27, 0.90);
+        background: rgba(20, 22, 27, 0.92);
         backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
         border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 8px;
         font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: #f3f4f6;
         box-shadow: 0 10px 28px rgba(0,0,0,0.45);
         touch-action: none; user-select: none; -webkit-user-select: none;
       }
+      #craft-kb-bar {
+        position: fixed; top: calc(var(--ipad-status-offset) + 12px); left: 50%; transform: translateX(-50%);
+        z-index: 2147483647; display: none; align-items: center; gap: 6px; max-width: calc(100vw - 20px);
+        background: rgba(20, 22, 27, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(45, 129, 255, 0.45); border-radius: 14px; padding: 6px 8px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.55); font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      #craft-kb-bar.open { display: flex; }
+      #craft-kb-input {
+        width: min(240px, 42vw); height: 34px; padding: 0 10px; border-radius: 9px;
+        border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff;
+        font-size: 16px !important; outline: none;
+        -webkit-user-select: text !important; user-select: text !important; touch-action: manipulation !important;
+      }
+      #craft-kb-input:focus { border-color: #2d81ff; }
+      #craft-kb-bar button {
+        appearance: none; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.1);
+        color: #f3f4f6; height: 34px; padding: 0 9px; border-radius: 9px;
+        font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; white-space: nowrap;
+      }
+      #craft-kb-bar button.kb-done { background: #2d81ff; border-color: #2d81ff; color: #fff; }
       #craft-mod-pad.open { display: flex; }
       #craft-mod-pad .mod-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
       #craft-mod-pad .mod-drag { font-size: 11px; color: rgba(255,255,255,0.48); padding: 4px 6px; cursor: grab; }
@@ -488,6 +510,18 @@ TOUCH_HELPER_SCRIPT = """<script>
       </div>
     `;
     document.body.appendChild(modPad);
+    const kbBar = document.createElement("div");
+    kbBar.id = "craft-kb-bar";
+    kbBar.innerHTML = `
+      <input id="craft-kb-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type text or key…">
+      <button type="button" data-kbkey="Escape">Esc</button>
+      <button type="button" data-kbkey="Tab">Tab</button>
+      <button type="button" data-kbkey="ArrowLeft">←</button>
+      <button type="button" data-kbkey="ArrowRight">→</button>
+      <button type="button" data-kbkey="Enter">↵</button>
+      <button type="button" id="craft-kb-done" class="kb-done">Done</button>
+    `;
+    document.body.appendChild(kbBar);
     const rcRing = document.createElement("div");
     rcRing.id = "craft-rc-ring";
     document.body.appendChild(rcRing);
@@ -500,15 +534,27 @@ TOUCH_HELPER_SCRIPT = """<script>
           <li><strong>2-Finger Tap / 3-Finger Tap:</strong> Instant Undo / Redo</li>
           <li><strong>2-Finger Drag / Pinch:</strong> Smooth canvas Pan &amp; cursor-centered Zoom</li>
           <li><strong>Long-Press (1 Finger):</strong> Opens desktop Right-Click menu (Pencil-safe)</li>
-          <li><strong>⌘ Pad (Shift / Ctrl / Alt / Space):</strong> Hold with thumb while drawing or tap to toggle-lock, plus 1-tap Copy, Paste, Save, Fit &amp; ⌘K</li>
+          <li><strong>⌘ Pad (Shift / Ctrl / Alt / Space):</strong> Hold with thumb while drawing or tap to lock (Shift+Click, Alt+Drag), plus Copy, Paste, Save, Fit &amp; ⌘K</li>
+          <li><strong>⌨️ Keyboard Bar:</strong> Stays open reliably for typing text, tool shortcuts, Esc, Tab &amp; Arrows</li>
           <li><strong>Magic Keyboard &amp; Mouse:</strong> Dock auto-fades out of your way automatically</li>
         </ul>
         <button id="craft-help-close" type="button">Got It</button>
       </div>
     `;
     document.body.appendChild(helpModal);
+    const OVERLAY_BLOCKED_EVENTS = [
+      "pointerdown", "pointermove", "pointerup",
+      "mousedown", "mousemove", "mouseup",
+      "touchstart", "touchmove", "touchend",
+      "click", "contextmenu", "wheel"
+    ];
+    [bar, modPad, kbBar, helpModal].forEach(function(panel) {
+      OVERLAY_BLOCKED_EVENTS.forEach(function(evtName) {
+        panel.addEventListener(evtName, function(e) { e.stopPropagation(); });
+      });
+    });
     function isOverlayTarget(el) {
-      return Boolean(el && (bar.contains(el) || modPad.contains(el) || helpModal.contains(el)));
+      return Boolean(el && (bar.contains(el) || modPad.contains(el) || kbBar.contains(el) || helpModal.contains(el)));
     }
     function clampElToViewport(el, minTop) {
       if (el.style.left && el.style.left !== "auto") {
@@ -555,6 +601,20 @@ TOUCH_HELPER_SCRIPT = """<script>
       space: { key: " ", code: "Space", keyCode: 32 }
     };
     const modActive = { shift: false, ctrl: false, alt: false, space: false };
+    try {
+      [["shiftKey", "shift"], ["ctrlKey", "ctrl"], ["metaKey", "ctrl"], ["altKey", "alt"]].forEach(function(pair) {
+        const prop = pair[0], modKey = pair[1];
+        const desc = Object.getOwnPropertyDescriptor(MouseEvent.prototype, prop);
+        if (desc && desc.get && desc.configurable) {
+          const origGet = desc.get;
+          Object.defineProperty(MouseEvent.prototype, prop, {
+            configurable: true,
+            enumerable: desc.enumerable,
+            get: function() { return Boolean(origGet.call(this) || modActive[modKey]); }
+          });
+        }
+      });
+    } catch (e) {}
     function setModifierState(name, active) {
       const spec = MOD_KEYS[name];
       if (!spec || modActive[name] === active) return;
@@ -684,13 +744,12 @@ TOUCH_HELPER_SCRIPT = """<script>
     redoBtn.addEventListener("pointerdown", function(e) {
       e.stopPropagation();
       e.preventDefault();
-      sendKeyShortcut("y", "KeyY", 89, true, false);
+      sendKeyShortcut("z", "KeyZ", 90, true, true);
       showToast("↪️ Redo");
     });
     delBtn.addEventListener("pointerdown", function(e) {
       e.stopPropagation();
       e.preventDefault();
-      sendKeyShortcut("Delete", "Delete", 46, false, false);
       sendKeyShortcut("Backspace", "Backspace", 8, false, false);
     });
     rcBtn.addEventListener("pointerdown", function(e) {
@@ -700,16 +759,92 @@ TOUCH_HELPER_SCRIPT = """<script>
       rcBtn.classList.toggle("active", rightClickArmed);
       if (rightClickArmed) showToast("Tap canvas to Right-Click");
     });
-    kbBtn.addEventListener("pointerdown", function(e) {
+    const kbInput = document.getElementById("craft-kb-input");
+    const kbDone = document.getElementById("craft-kb-done");
+    function forwardCharToApp(ch) {
+      const target = document.querySelector("canvas") || window;
+      const upper = ch.toUpperCase();
+      const isLetter = upper >= "A" && upper <= "Z";
+      const isDigit = ch >= "0" && ch <= "9";
+      const code = isLetter ? ("Key" + upper) : (isDigit ? ("Digit" + ch) : (ch === " " ? "Space" : ""));
+      const keyCode = ch.charCodeAt(0);
+      const opts = {
+        key: ch, code: code, keyCode: keyCode, which: keyCode,
+        shiftKey: modActive.shift || (ch !== ch.toLowerCase() && ch === upper),
+        ctrlKey: modActive.ctrl, metaKey: modActive.ctrl, altKey: modActive.alt,
+        bubbles: true, cancelable: true
+      };
+      target.dispatchEvent(new KeyboardEvent("keydown", opts));
+      setTimeout(function() { target.dispatchEvent(new KeyboardEvent("keyup", opts)); }, 15);
+    }
+    function closeKeyboardBar() {
+      kbBar.classList.remove("open");
+      kbBtn.classList.remove("active");
+      kbInput.blur();
+    }
+    kbBtn.addEventListener("click", function(e) {
       e.stopPropagation();
-      let input = document.querySelector("input, textarea");
-      if (!input) {
-        input = document.createElement("input");
-        input.type = "text";
-        input.style.cssText = "position:fixed;opacity:0;pointer-events:none;left:0;top:0;width:1px;height:1px;";
-        document.body.appendChild(input);
+      if (kbBar.classList.contains("open")) {
+        closeKeyboardBar();
+      } else {
+        kbBar.classList.add("open");
+        kbBtn.classList.add("active");
+        kbInput.value = "";
+        kbInput.focus();
       }
-      input.focus();
+    });
+    kbDone.addEventListener("click", function(e) {
+      e.stopPropagation();
+      closeKeyboardBar();
+    });
+    kbBar.querySelectorAll("button[data-kbkey]").forEach(function(btn) {
+      btn.addEventListener("pointerdown", function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        const k = btn.getAttribute("data-kbkey");
+        const map = {
+          Escape: ["Escape", "Escape", 27],
+          Tab: ["Tab", "Tab", 9],
+          ArrowLeft: ["ArrowLeft", "ArrowLeft", 37],
+          ArrowRight: ["ArrowRight", "ArrowRight", 39],
+          Enter: ["Enter", "Enter", 13]
+        };
+        const spec = map[k];
+        if (spec) sendKeyShortcut(spec[0], spec[1], spec[2], false, false);
+      });
+    });
+    kbInput.addEventListener("keydown", function(e) {
+      e.stopPropagation();
+      const specialMap = {
+        Backspace: ["Backspace", "Backspace", 8],
+        Enter: ["Enter", "Enter", 13],
+        Escape: ["Escape", "Escape", 27],
+        Tab: ["Tab", "Tab", 9],
+        ArrowLeft: ["ArrowLeft", "ArrowLeft", 37],
+        ArrowRight: ["ArrowRight", "ArrowRight", 39],
+        ArrowUp: ["ArrowUp", "ArrowUp", 38],
+        ArrowDown: ["ArrowDown", "ArrowDown", 40]
+      };
+      if (specialMap[e.key]) {
+        e.preventDefault();
+        const s = specialMap[e.key];
+        sendKeyShortcut(s[0], s[1], s[2], false, false);
+      }
+    });
+    kbInput.addEventListener("keyup", function(e) { e.stopPropagation(); });
+    function flushKeyboardInput(rawText) {
+      if (!rawText) return;
+      kbInput.value = "";
+      for (let i = 0; i < rawText.length; i++) forwardCharToApp(rawText[i]);
+    }
+    kbInput.addEventListener("input", function(e) {
+      e.stopPropagation();
+      if (e.isComposing) return;
+      flushKeyboardInput(kbInput.value || e.data || "");
+    });
+    kbInput.addEventListener("compositionend", function(e) {
+      e.stopPropagation();
+      flushKeyboardInput(kbInput.value || e.data || "");
     });
     reloadBtn.addEventListener("pointerdown", function(e) {
       e.stopPropagation();
@@ -729,17 +864,20 @@ TOUCH_HELPER_SCRIPT = """<script>
       if (e.target === helpModal) helpModal.classList.remove("open");
     });
     function dispatchRightClickAt(target, clientX, clientY, screenX, screenY) {
-      const opts = {
+      const canvas = document.querySelector("canvas") || target;
+      const moveOpts = {
         bubbles: true, cancelable: true,
         clientX: clientX, clientY: clientY,
         screenX: screenX || clientX, screenY: screenY || clientY,
-        button: 2, buttons: 2
+        button: 0, buttons: 0
       };
-      target.dispatchEvent(new PointerEvent("pointerdown", opts));
-      target.dispatchEvent(new MouseEvent("mousedown", opts));
-      target.dispatchEvent(new MouseEvent("contextmenu", opts));
-      target.dispatchEvent(new PointerEvent("pointerup", { ...opts, buttons: 0 }));
-      target.dispatchEvent(new MouseEvent("mouseup", { ...opts, buttons: 0 }));
+      const downOpts = { ...moveOpts, button: 2, buttons: 2 };
+      canvas.dispatchEvent(new MouseEvent("mousemove", moveOpts));
+      canvas.dispatchEvent(new MouseEvent("mousedown", downOpts));
+      canvas.dispatchEvent(new MouseEvent("contextmenu", downOpts));
+      setTimeout(function() {
+        canvas.dispatchEvent(new MouseEvent("mouseup", { ...moveOpts, button: 2, buttons: 0 }));
+      }, 35);
     }
     function flashRightClickRing(x, y) {
       rcRing.style.left = x + "px";
@@ -882,7 +1020,7 @@ TOUCH_HELPER_SCRIPT = """<script>
             sendKeyShortcut("z", "KeyZ", 90, true, false);
             showToast("↩️ Undo");
           } else if (touchState.maxFingers === 3) {
-            sendKeyShortcut("y", "KeyY", 89, true, false);
+            sendKeyShortcut("z", "KeyZ", 90, true, true);
             showToast("↪️ Redo");
           }
         }
