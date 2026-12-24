@@ -1087,7 +1087,7 @@ def generate_hub_index(
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://milanista86.github.io/craft-ipad-apps/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="{favicon_svg_uri}">
-  <link rel="apple-touch-icon" href="./photocraft/apple-touch-icon.png?v=4">
+  <link rel="apple-touch-icon" href="./artcraft-icon.png?v={build_stamp}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -1665,6 +1665,83 @@ def generate_hub_index(
       filter: brightness(1.08);
       color: #ffffff;
     }}
+    .aio-spotlight {{
+      margin: 4px 0 22px;
+      padding: 20px 22px;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse 60% 120% at 0% 0%, rgba(45, 129, 255, 0.16), transparent 65%),
+        var(--surface);
+      border: 1px solid rgba(45, 129, 255, 0.32);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+    }}
+    .aio-left {{
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 280px;
+    }}
+    .aio-icon {{
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(45, 129, 255, 0.35);
+      box-shadow: 0 6px 18px rgba(45, 129, 255, 0.22);
+    }}
+    .aio-icon img {{
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }}
+    .aio-copy {{
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }}
+    .aio-title-row {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }}
+    .aio-title-row h2 {{
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }}
+    .aio-pill {{
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(45, 129, 255, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(45, 129, 255, 0.35);
+    }}
+    .aio-copy p {{
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 620px;
+    }}
+    .nav-btn.star-btn {{
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--text);
+    }}
+    .nav-btn.star-btn:hover {{
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.12);
+    }}
     /* Compact 2-Column Info Section Below Grid */
     .info-grid {{
       display: grid;
@@ -1780,7 +1857,7 @@ def generate_hub_index(
       <div class="header-nav">
         <a href="#guide" class="nav-btn">Install Guide</a>
         <a href="https://github.com/Milanista86/craft-ipad-apps/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="nav-btn">.IPA Releases</a>
-        <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer" class="nav-btn">GitHub ↗</a>
+        <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer" class="nav-btn star-btn">⭐ Star on GitHub</a>
         <button type="button" id="themeToggle" class="nav-btn" title="Toggle Dark / Light Mode">
           <span id="themeIcon">☀</span>
           <span id="themeLabel">Light</span>
@@ -1802,6 +1879,29 @@ def generate_hub_index(
       <div class="credit-pill">
         <span class="dot-live"></span>
         <span>Synced <strong>{synced_text}</strong> &middot; Upstream by <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer">@storytold</a> &middot; iPadOS port by <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a></span>
+      </div>
+    </section>
+
+    <!-- Featured All-in-One Studio Spotlight -->
+    <section class="aio-spotlight" aria-label="ArtCraft Studio All-in-One App">
+      <div class="aio-left">
+        <div class="aio-icon">
+          <img src="./artcraft-icon.png?v={build_stamp}" alt="ArtCraft Studio All-in-One icon">
+        </div>
+        <div class="aio-copy">
+          <div class="aio-title-row">
+            <h2>ArtCraft Studio — All-in-One <code>.IPA</code></h2>
+            <span class="aio-pill">NEW · 13 Apps in 1 Slot</span>
+            <span class="aio-pill">~1.5 MB · Free Apple ID Friendly</span>
+          </div>
+          <p>
+            Run all 13 desktop apps inside <strong>one single sideloaded App ID</strong>. Downloads and caches only the apps you use for 100% offline work, with automatic Files app routing, built-in OTA updates, and per-app storage cleanup.
+          </p>
+        </div>
+      </div>
+      <div class="source-actions">
+        <a class="source-btn primary" href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa">Download ArtCraft-iPad.ipa</a>
+        <a class="source-btn" href="sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to SideStore</a>
       </div>
     </section>
 
@@ -1827,7 +1927,7 @@ def generate_hub_index(
     <section class="source-banner" aria-label="AltStore and SideStore Repository">
       <div class="source-banner-copy">
         <h3>1-Tap SideStore, AltStore &amp; Feather Source</h3>
-        <p>Add our official repository once to install &amp; auto-update all 13 native iPadOS <code>.ipa</code> apps directly on your iPad.</p>
+        <p>Add our official repository once to install &amp; auto-update <strong>ArtCraft Studio (All-in-One)</strong> and all 13 standalone native iPadOS <code>.ipa</code> apps directly on your iPad.</p>
       </div>
       <div class="source-actions">
         <a class="source-btn primary" href="sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to SideStore</a>
@@ -1841,20 +1941,20 @@ def generate_hub_index(
       <div class="info-card">
         <div class="info-card-head">
           <h3>How to Install on iPad</h3>
-          <span class="badge-community">Cloud PWA or Native .IPA</span>
+          <span class="badge-community">All-in-One, Standalone or PWA</span>
         </div>
         <ul class="info-list">
           <li>
             <span class="step-dot">01</span>
-            <div><strong>Add to Home Screen (No PC):</strong> Tap <strong>Launch App</strong> on any card above in Safari, tap the <strong>Share</strong> icon, and choose <strong>Add to Home Screen</strong> for a fullscreen app icon.</div>
+            <div><strong>All-in-One Native App (Best for Free Apple IDs):</strong> Download <a href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa" style="text-decoration: underline;"><strong>ArtCraft-iPad.ipa</strong></a> (or add our SideStore/AltStore source) to get all 13 apps in <strong>1 App ID slot</strong> with on-demand offline caching.</div>
           </li>
           <li>
             <span class="step-dot">02</span>
-            <div><strong>Native .IPA Sideload (Optional):</strong> Tap <strong>.IPA</strong> on any card (or visit <a href="https://github.com/Milanista86/craft-ipad-apps/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">GitHub Releases</a>) to install with Feather, ESign, SideStore, or Sideloadly.</div>
+            <div><strong>Safari Home Screen (No PC):</strong> Tap <strong>Launch App</strong> on any card above in Safari, tap <strong>Share</strong>, and choose <strong>Add to Home Screen</strong> for an instant fullscreen icon.</div>
           </li>
           <li>
             <span class="step-dot">03</span>
-            <div><strong>Zero-PC Weekly Updates:</strong> Synced every Sunday from <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">@storytold</a>. Native <code>.ipa</code> apps include built-in offline OTA updates (tap <strong>⚙️ &rarr; 🔄</strong>) plus automatic SideStore/AltStore update feeds.</div>
+            <div><strong>Zero-PC Weekly Updates:</strong> Synced every Sunday from <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">@storytold</a>. Native <code>.ipa</code> apps include built-in SHA-256 offline OTA updates (tap <strong>⚙️ &rarr; 🔄</strong>) plus automatic SideStore/AltStore feeds.</div>
           </li>
         </ul>
       </div>
@@ -1862,20 +1962,20 @@ def generate_hub_index(
       <div class="info-card">
         <div class="info-card-head">
           <h3>iPadOS Touch &amp; Desktop Controls</h3>
-          <span class="badge-community">Zero Desktop Interference</span>
+          <span class="badge-community">Native iPadOS Engine</span>
         </div>
         <ul class="info-list">
           <li>
             <span class="step-dot">✦</span>
-            <div><strong>100% Desktop Mouse &amp; Keyboard:</strong> Magic Keyboard, trackpad, hover states, right-click, and shortcuts work identically to macOS and Windows.</div>
+            <div><strong>Magic Keyboard, Mouse &amp; Stage Manager:</strong> Full desktop shortcuts, right-click, multi-window Stage Manager, external monitors, and automatic dock fade when a keyboard or mouse is connected.</div>
           </li>
           <li>
             <span class="step-dot">✦</span>
-            <div><strong>Draggable Tool Dock (⚙️) &amp; Gestures:</strong> Use <strong>2-finger tap</strong> for Undo, <strong>3-finger tap</strong> for Redo, <strong>2-finger pinch</strong> to zoom, or tap the draggable <strong>⚙️</strong> pill for quick actions.</div>
+            <div><strong>Apple Pencil &amp; Multi-Touch Gestures:</strong> Supports Apple Pencil double-tap (Eraser/Brush/Eyedropper), <strong>2-finger tap</strong> Undo, <strong>3-finger tap</strong> Redo, <strong>2-finger pinch</strong> zoom, and the draggable <strong>⚙️</strong> dock.</div>
           </li>
           <li>
             <span class="step-dot">✦</span>
-            <div><strong>Native iPadOS Files Integration:</strong> Exporting files automatically opens the native iPadOS <strong>Save to Files / Share Sheet</strong> (iCloud Drive, On My iPad, AirDrop).</div>
+            <div><strong>Files App &ldquo;Open In&hellip;&rdquo; &amp; Streaming Exports:</strong> Open <code>.psd</code>, <code>.docx</code>, <code>.pdf</code>, <code>.svg</code> &amp; more directly from the iPad <strong>Files</strong> app, and export large projects cleanly with zero RAM spikes.</div>
           </li>
         </ul>
       </div>
@@ -1975,7 +2075,7 @@ def generate_hub_index(
     (out_root / "index.html").write_text(hub_html, encoding="utf-8")
 def verify_site_output(out_root: Path):
     """Run strict CI smoke tests before publishing gh-pages-out/."""
-    required_root = ["index.html", "apps.json", ".nojekyll", ".gitattributes"]
+    required_root = ["index.html", "apps.json", "artcraft-icon.png", ".nojekyll", ".gitattributes"]
     for name in required_root:
         if not (out_root / name).is_file():
             raise RuntimeError(f"Smoke test failed: missing root file {name}")
@@ -2029,6 +2129,7 @@ def main():
     social_src = Path("assets/social-preview.png")
     if social_src.is_file():
         shutil.copy2(social_src, out_root / "social-preview.png")
+    altstore_gen.render_artcraft_icon(out_root / "artcraft-icon.png", size=512)
 
     versions_by_id = {}
     for app_meta in APPS:

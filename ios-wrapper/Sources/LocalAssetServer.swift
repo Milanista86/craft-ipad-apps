@@ -7,6 +7,21 @@ import Network
 /// Also handles direct binary streaming exports (POST /__craft_export) and Files app Open-In inbox (GET /__craft_inbox/<id>).
 final class LocalAssetServer {
     static let shared = LocalAssetServer()
+    private static let poolLock = NSLock()
+    private static var serverPool: [String: LocalAssetServer] = [:]
+
+    /// Returns a dedicated LocalAssetServer instance per app ID so All-in-One mode gives every
+    /// app its own isolated localhost origin (IndexedDB/localStorage) and supports multi-window Stage Manager.
+    static func server(for appId: String) -> LocalAssetServer {
+        poolLock.lock()
+        defer { poolLock.unlock() }
+        if let existing = serverPool[appId] {
+            return existing
+        }
+        let created = LocalAssetServer()
+        serverPool[appId] = created
+        return created
+    }
 
     private var listener: NWListener?
     private let stateLock = NSLock()

@@ -28,11 +28,24 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa"><strong>✨ Download All-in-One ArtCraft-iPad.ipa (~1.5 MB)</strong></a> ·
   <a href="https://milanista86.github.io/craft-ipad-apps/"><strong>🚀 Launch 13-App iPad Hub</strong></a> ·
   <a href="https://milanista86.github.io/craft-ipad-apps/apps.json"><strong>📲 SideStore / AltStore Source</strong></a> ·
-  <a href="https://github.com/Milanista86/craft-ipad-apps/releases"><strong>📦 Download All 13 .ipa Releases</strong></a> ·
-  <a href="https://github.com/storytold"><strong>✨ Original ArtCraft (@storytold)</strong></a>
+  <a href="https://github.com/Milanista86/craft-ipad-apps/releases"><strong>📦 All Releases</strong></a>
 </p>
+
+---
+
+## ✨ NEW: All-in-One `ArtCraft-iPad.ipa` (All 13 Apps in 1 Slot!)
+
+> **Free Apple ID?** Apple limits free Apple IDs to **3 sideloaded apps** at once. **`ArtCraft-iPad.ipa`** solves that completely: install **one tiny ~1.5 MB app** (`ArtCraft Studio`) to access **all 13 desktop ArtCraft apps** inside **1 single App ID slot**!
+>
+> * **On-Demand Offline Caching:** Tap any app card to download its SHA-256 verified offline engine once—after that it opens 100% offline with zero internet required.
+> * **Per-App Isolated Storage & Cleanup:** Every app runs on its own isolated localhost origin (keeping its own settings/data) and can be updated or removed anytime with a long-press.
+> * **Smart Files App Auto-Routing:** Open a `.psd`, `.docx`, `.pdf`, `.svg`, `.xlsx`, `.pptx`, or RAW photo from the iPad **Files** app and `ArtCraft Studio` automatically launches the right app.
+> * **Quick App Switcher:** Tap **`⚙️ → 🏠 Apps`** inside any app to switch instantly to another tool.
+>
+> 👉 **[Download `ArtCraft-iPad.ipa`](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa)** or add our **[SideStore / AltStore Source](https://milanista86.github.io/craft-ipad-apps/apps.json)** (listed #1 as **ArtCraft Studio**).
 
 ---
 
@@ -41,9 +54,9 @@
 The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an open-source family of 13 clean-room desktop creative, productivity, audio, and CAD applications written from scratch in pure Rust (`egui` + `eframe` + `wgpu`).
 
 **ArtCraft Suite for iPadOS** packages and adapts **all 13 applications** so they feel like real laptop-class desktop apps on any modern iPad (**iPadOS 16.4+** recommended)—available in **three ways**:
-1. **Zero-PC Safari Home Screen Web Apps** (instant install, no sideloading),
-2. **1-Tap SideStore / AltStore / Feather Source** (`apps.json` with automatic weekly update notifications), and
-3. **Standalone Native `.ipa` Apps** (100% offline localhost engine, native Files app "Open In...", streaming exports, and built-in zero-PC OTA updates).
+1. **All-in-One `ArtCraft-iPad.ipa` (Recommended for Most Users)** — all 13 apps in 1 single sideload slot (~1.5 MB installer, on-demand offline caching, zero-PC updates),
+2. **Standalone Native `.ipa` Apps** (13 individual Home Screen icons via SideStore / AltStore / Feather / Sideloadly, 100% offline out of the box), and
+3. **Zero-PC Safari Home Screen Web Apps** (instant install, no sideloading or Apple ID needed).
 
 ---
 
@@ -74,39 +87,40 @@ The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an o
 
 ---
 
-## Web App vs. Native `.ipa` — Which Should You Choose?
+## Which Option Should You Choose?
 
-| Feature | Safari Home Screen Web App | Native `.ipa` App |
-| :--- | :---: | :---: |
-| **Zero PC / No Apple ID needed** | ✅ Instant via Safari | Requires SideStore / AltStore / Sideloadly |
-| **100% Offline Support** | Needs internet to load chunks | ✅ Entire engine bundled locally |
-| **True `0px` Fullscreen (No Status Bar)** | `18px` safe top offset | ✅ Edge-to-edge fullscreen |
-| **Files App "Open In..." (`.psd`, `.docx`, `.pdf`)** | Open via in-app picker | ✅ Native iPadOS Share / Open In |
-| **Large File Export (100+ MB PSD / PDF)** | iPadOS Share Sheet | ✅ Zero-RAM-spike binary streaming to Files |
-| **Stage Manager Multi-Window & External Monitor** | Single Safari PWA window | ✅ Full multi-window (`UIScene`) |
-| **Magic Keyboard Auto-Fade & Apple Pencil Double-Tap** | Basic touch dock | ✅ Native `GCKeyboard` / `GCMouse` / `UIPencilInteraction` |
-| **Zero-PC Weekly Updates** | ✅ Tap `⚙️ → 🔄` | ✅ Built-in SHA-256 OTA updater (`⚙️ → 🔄`) + SideStore/AltStore feed |
+| Feature | All-in-One `ArtCraft-iPad.ipa` | Standalone `.ipa` Apps | Safari Home Screen Web App |
+| :--- | :---: | :---: | :---: |
+| **Apple ID App Slots Used** | **1 slot for all 13 apps** (Free ID friendly!) | 1 slot per app (up to 3 on free ID) | **0 slots** (No PC / No sideload) |
+| **Initial `.ipa` Download Size** | **~1.5 MB** (downloads apps on demand) | ~20–75 MB per app | Instant via Safari |
+| **100% Offline Support** | ✅ After first tap per app | ✅ Immediately out of the box | Needs internet to load chunks |
+| **True `0px` Fullscreen (No Status Bar)** | ✅ Edge-to-edge fullscreen | ✅ Edge-to-edge fullscreen | `18px` safe top offset |
+| **Files App "Open In..." (`.psd`, `.docx`, `.pdf`)** | ✅ Auto-routes to matching app | ✅ Opens directly in app | Open via in-app picker |
+| **Large File Export (100+ MB PSD / PDF)** | ✅ Zero-RAM-spike streaming to Files | ✅ Zero-RAM-spike streaming to Files | iPadOS Share Sheet |
+| **Stage Manager, Pencil Double-Tap & Keyboard Auto-Fade** | ✅ Full native iPadOS integration | ✅ Full native iPadOS integration | Basic touch dock |
+| **Zero-PC Weekly Updates** | ✅ 1-tap in-app OTA updater | ✅ Built-in SHA-256 OTA (`⚙️ → 🔄`) | ✅ Tap `⚙️ → 🔄` |
 
 ---
 
 ## Installation Guide
 
-### Method 1: Instant Cloud Install via Safari (No PC Required)
+### Method 1: All-in-One `ArtCraft-iPad.ipa` via SideStore / AltStore / Sideloadly (Recommended)
+Get **all 13 desktop apps inside 1 single App ID slot**:
+* **1-Tap SideStore / AltStore Source:** Add `https://milanista86.github.io/craft-ipad-apps/apps.json` and install **ArtCraft Studio** (#1 featured app):
+  * [Add to SideStore](sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json) · [Add to AltStore](altstore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json)
+* **Direct `.ipa` Download (Sideloadly / Feather / Xcode):** Download [**`ArtCraft-iPad.ipa`**](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa) (~1.5 MB) and sideload it once.
+* Inside **ArtCraft Studio**, tap any of the 13 apps to download its verified offline bundle, tap **`⚙️ → 🏠 Apps`** to switch apps, or long-press any card to update or free up storage.
+
+### Method 2: Instant Cloud Install via Safari (No PC Required)
 1. Open **[https://milanista86.github.io/craft-ipad-apps/](https://milanista86.github.io/craft-ipad-apps/)** in **Safari** on your iPad.
 2. Tap **Launch App** on any of the 13 applications and wait a moment for it to load.
 3. Tap Safari's **Share** button (square with arrow pointing up) and choose **Add to Home Screen**.
 4. Tap **Add**. Each app appears on your Home Screen with its official full-bleed icon.
 
-### Method 2: 1-Tap SideStore, AltStore & Feather Repository (Recommended for Native `.ipa`s)
-Add our auto-updating **AltStore Source v2** feed once to install and auto-update all 13 native `.ipa` apps directly on your iPad:
-
-* **Source URL:** `https://milanista86.github.io/craft-ipad-apps/apps.json`
-* **1-Tap Links (open on iPad):** [Add to SideStore](sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json) · [Add to AltStore](altstore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json)
-
-### Method 3: Manual Sideloading (Sideloadly / Xcode)
-1. Download any of the 13 `.ipa` files from the [**Releases (`v1.0.0`)**](https://github.com/Milanista86/craft-ipad-apps/releases/tag/v1.0.0) page.
-2. Sign and install them onto your iPad using [Sideloadly](https://sideloadly.io/), AltStore, SideStore, Feather, or Xcode.
-3. Each app uses its own unique Bundle Identifier (`com.craftsuite.<app>`) so all 13 can be installed side-by-side. Once installed, you can update apps right inside the app via **`⚙️ → 🔄`** without re-sideloading.
+### Method 3: Standalone Individual `.ipa` Apps (Dedicated Home Screen Icons)
+Prefer a separate Home Screen icon for each app (e.g., if you have a paid Apple Developer account or only need 2–3 apps)?
+1. Install individual apps from our **SideStore / AltStore Source** (`apps.json`) or download any of the 13 standalone `.ipa` files from [**Releases (`v1.0.0`)**](https://github.com/Milanista86/craft-ipad-apps/releases/tag/v1.0.0).
+2. Each standalone app has its own unique Bundle Identifier (`com.craftsuite.<app>`) and built-in zero-PC OTA updater (`⚙️ → 🔄`).
 
 ---
 
@@ -147,13 +161,14 @@ Add our auto-updating **AltStore Source v2** feed once to install and auto-updat
 ## Automated Builders & Architecture
 
 * **Cloud Hub & OTA Pipeline ([`.github/workflows/auto-update-cloud.yml`](.github/workflows/auto-update-cloud.yml)):** Runs [`scripts/build_cloud_hub.py`](scripts/build_cloud_hub.py) every Sunday at 03:00 UTC to pull all 13 upstream web releases from `@storytold`, strip redundant precompressed duplicates, gzip-chunk large `.wasm` binaries into `<18 MB` streaming parts, generate per-app SHA-256 `version.json` OTA manifests + `apps.json` AltStore source, run post-build smoke tests, and deploy to `gh-pages`.
-* **Native `.ipa` Pipeline ([`.github/workflows/build-ipad-apps.yml`](.github/workflows/build-ipad-apps.yml)):** Runs every Sunday at 04:00 UTC on a `macos-15` Xcode runner to compile all 13 apps with real upstream versions, per-app `CFBundleDocumentTypes`, and full-bleed icons, uploads them to Release `v1.0.0`, and syncs `apps.json` to `gh-pages`.
+* **Native `.ipa` Pipeline ([`.github/workflows/build-ipad-apps.yml`](.github/workflows/build-ipad-apps.yml)):** Runs every Sunday at 04:00 UTC on a `macos-15` Xcode runner to compile the All-in-One **`ArtCraft-iPad.ipa`** plus all 13 standalone apps with real upstream versions, per-app `CFBundleDocumentTypes`, and full-bleed icons, uploads them to Release `v1.0.0`, and syncs `apps.json` to `gh-pages`.
 * **Automatic Outage Alerts:** Both workflows automatically open a `[CI Alert]` GitHub Issue if a scheduled weekly build ever fails.
 * **Native Swift Wrapper ([`ios-wrapper/Sources/`](ios-wrapper/Sources/)):**
-  * [`AppDelegate.swift`](ios-wrapper/Sources/AppDelegate.swift) & [`SceneDelegate.swift`](ios-wrapper/Sources/SceneDelegate.swift) — iPadOS `UIScene` multi-window lifecycle & Files app `openURLContexts` routing.
-  * [`CraftWebViewController.swift`](ios-wrapper/Sources/CraftWebViewController.swift) — Desktop-mode `WKWebView`, native loading overlay, `GCKeyboard`/`GCMouse` auto-fade, `UIPencilInteraction`, and JS bridge.
-  * [`LocalAssetServer.swift`](ios-wrapper/Sources/LocalAssetServer.swift) — Native `Network.framework` localhost HTTP server with 1 MB chunked file streaming, binary export endpoint (`/__craft_export`), and Files Open-In inbox (`/__craft_inbox/`).
-  * [`OTABundleManager.swift`](ios-wrapper/Sources/OTABundleManager.swift) — Zero-PC SHA-256-verified atomic offline bundle updater with automatic rollback.
+  * [`AppDelegate.swift`](ios-wrapper/Sources/AppDelegate.swift) & [`SceneDelegate.swift`](ios-wrapper/Sources/SceneDelegate.swift) — iPadOS `UIScene` multi-window lifecycle, All-in-One vs. standalone mode boot, and Files app `openURLContexts` routing.
+  * [`ArtCraftLauncherViewController.swift`](ios-wrapper/Sources/ArtCraftLauncherViewController.swift) & [`CraftAppCatalog.swift`](ios-wrapper/Sources/CraftAppCatalog.swift) — Native dark UIKit studio launcher for `ArtCraft-iPad.ipa` with search, category filters, on-demand offline caching, storage cleanup, and smart file-extension routing.
+  * [`CraftWebViewController.swift`](ios-wrapper/Sources/CraftWebViewController.swift) — Desktop-mode `WKWebView`, native loading overlay, `GCKeyboard`/`GCMouse` auto-fade, `UIPencilInteraction`, `🏠 Apps` switcher, and JS bridge.
+  * [`LocalAssetServer.swift`](ios-wrapper/Sources/LocalAssetServer.swift) — Native `Network.framework` localhost HTTP server pool (isolated per-app origins), 1 MB chunked file streaming, binary export endpoint (`/__craft_export`), and Files Open-In inbox (`/__craft_inbox/`).
+  * [`OTABundleManager.swift`](ios-wrapper/Sources/OTABundleManager.swift) — Zero-PC SHA-256-verified atomic offline bundle manager & updater (namespaced per app in All-in-One mode) with automatic rollback.
 
 ---
 

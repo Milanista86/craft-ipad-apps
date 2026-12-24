@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Generates the official AltStore / SideStore / Feather Source v2 catalog (apps.json)
-for all 13 ArtCraft Suite for iPadOS native .ipa packages.
+for the All-in-One ArtCraft Studio .ipa plus all 13 standalone ArtCraft Suite .ipa packages,
+and renders the crisp full-bleed ArtCraft Studio app icon from assets/craft-ipad-logo.svg geometry.
 
 Can be imported by build_cloud_hub.py or run standalone after build-ipad-apps.yml
 uploads updated .ipa packages to GitHub Release v1.0.0.
@@ -18,6 +19,81 @@ from pathlib import Path
 PAGES_BASE = "https://milanista86.github.io/craft-ipad-apps"
 REPO_SLUG = "Milanista86/craft-ipad-apps"
 RELEASE_TAG = "v1.0.0"
+ALL_IN_ONE_VERSION = "2.0.0"
+
+ALL_IN_ONE_APP = {
+    "id": "artcraft",
+    "name": "ArtCraft Studio",
+    "ipa_name": "ArtCraft-iPad.ipa",
+    "bundle_id": "com.craftsuite.artcraft",
+    "subtitle": "All 13 Desktop Apps in 1 App Slot (Free Apple ID Friendly)",
+    "desc": (
+        "All-in-One native iPadOS studio launcher giving you PhotoCraft, WordCraft, PdfCraft, VectorCraft, "
+        "DesignCraft, LightCraft, FilmCraft, EffectCraft, FigCraft, GridCraft, DeckCraft, SoundCraft, and "
+        "CADCraft inside ONE single sideloaded App ID slot.\n\n"
+        "• Ultra-lightweight ~1.5 MB installer — downloads & caches only the apps you use for 100% offline work\n"
+        "• Built-in SHA-256 verified offline OTA updates & storage manager (long-press any app card)\n"
+        "• Isolated localhost origin per app so every app keeps its own saved state & settings\n"
+        "• Smart iPadOS Files app 'Open In...' auto-routing (.psd → PhotoCraft, .docx → WordCraft, .pdf → PdfCraft, etc.)\n"
+        "• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support"
+    ),
+    "color": "#2D81FF",
+    "category": "utilities",
+}
+
+def render_artcraft_icon(out_png: Path, size: int = 1024):
+    """Render a crisp 4x-supersampled full-bleed App Icon matching assets/craft-ipad-logo.svg."""
+    from PIL import Image, ImageDraw
+
+    scale = 4
+    dim = size * scale
+    img = Image.new("RGBA", (dim, dim), (17, 19, 24, 255))
+
+    # Subtle ambient top-right blue glow on dark slate background
+    glow = Image.new("RGBA", (dim, dim), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(glow)
+    for step in range(18, 0, -1):
+        rad = int(dim * 0.65 * (step / 18.0))
+        alpha = int(3 * (19 - step) / 18.0)
+        cx, cy = int(dim * 0.78), int(dim * 0.22)
+        gdraw.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=(45, 129, 255, alpha))
+    img = Image.alpha_composite(img, glow)
+
+    # Map the 256x256 SVG viewBox into the icon with a balanced 13% optical safe margin
+    margin = dim * 0.13
+    inner = dim - (margin * 2.0)
+
+    def pt(x: float, y: float) -> tuple[float, float]:
+        return (margin + (x / 256.0) * inner, margin + (y / 256.0) * inner)
+
+    def sc(v: float) -> float:
+        return (v / 256.0) * inner
+
+    # 1. Build exact C-Frame mask:
+    # M 80 32 H 172 L 128 76 H 88 A 12 12 0 0 0 76 88 V 168 A 12 12 0 0 0 88 180 H 192 L 192 224 H 80 A 48 48 0 0 1 32 176 V 80 A 48 48 0 0 1 80 32 Z
+    c_mask = Image.new("L", (dim, dim), 0)
+    mdraw = ImageDraw.Draw(c_mask)
+    # Outer left rounded block + right flat extension to x=192
+    mdraw.rounded_rectangle((*pt(32, 32), *pt(140, 224)), radius=sc(48), fill=255)
+    mdraw.rectangle((*pt(80, 32), *pt(192, 224)), fill=255)
+    # Carve top-right 45-degree bevel & right opening
+    mdraw.polygon([pt(172, 32), pt(256, 32), pt(256, 180), pt(128, 180), pt(128, 76)], fill=0)
+    # Carve inner rounded cutout (x=76..200, y=76..180, r=12)
+    mdraw.rounded_rectangle((*pt(76, 76), *pt(204, 180)), radius=sc(12), fill=0)
+
+    c_layer = Image.new("RGBA", (dim, dim), (242, 241, 238, 255))
+    img.paste(c_layer, (0, 0), c_mask)
+
+    # 2. Draw precision 45-degree Apple Pencil nib cone & barrel (#2D81FF)
+    draw = ImageDraw.Draw(img)
+    nib_pts = [pt(104, 152), pt(104, 116), pt(140, 152)]
+    barrel_pts = [pt(116, 104), pt(188, 32), pt(224, 68), pt(152, 140)]
+    draw.polygon(nib_pts, fill=(45, 129, 255, 255))
+    draw.polygon(barrel_pts, fill=(45, 129, 255, 255))
+
+    final_img = img.resize((size, size), Image.Resampling.LANCZOS).convert("RGB")
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    final_img.save(out_png, format="PNG", optimize=True)
 
 APP_CATALOG = [
     {
@@ -212,6 +288,46 @@ def build_altstore_source(
     assets_map = assets_by_name if assets_by_name is not None else fetch_release_assets_via_gh()
 
     apps_list = []
+
+    # 0. Featured #1: All-in-One ArtCraft Studio (all 13 desktop apps in 1 single App ID slot)
+    aio_ipa = ALL_IN_ONE_APP["ipa_name"]
+    aio_asset = assets_map.get(aio_ipa, {})
+    aio_ver = normalize_version(versions_map.get("artcraft") or ALL_IN_ONE_VERSION)
+    aio_size = int(aio_asset.get("size", 0))
+    if aio_size <= 0:
+        aio_size = 1_500_000
+    aio_updated = aio_asset.get("updatedAt") or now_iso
+    apps_list.append({
+        "name": ALL_IN_ONE_APP["name"],
+        "bundleIdentifier": ALL_IN_ONE_APP["bundle_id"],
+        "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+        "subtitle": ALL_IN_ONE_APP["subtitle"],
+        "localizedDescription": ALL_IN_ONE_APP["desc"],
+        "iconURL": f"{PAGES_BASE}/artcraft-icon.png",
+        "tintColor": ALL_IN_ONE_APP["color"],
+        "category": ALL_IN_ONE_APP["category"],
+        "screenshots": [],
+        "versions": [
+            {
+                "version": aio_ver,
+                "buildVersion": default_build_num,
+                "date": aio_updated,
+                "localizedDescription": (
+                    f"ArtCraft Studio v{aio_ver} (All-in-One): Access all 13 desktop ArtCraft apps in 1 single "
+                    f"App ID slot! Includes on-demand SHA-256 offline downloads, built-in storage & update manager, "
+                    f"smart Files app routing, Apple Pencil double-tap, and Stage Manager multi-window."
+                ),
+                "downloadURL": f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{aio_ipa}",
+                "size": aio_size,
+                "minOSVersion": "15.0",
+            }
+        ],
+        "appPermissions": {
+            "entitlements": [],
+            "privacy": {},
+        },
+    })
+
     for app in APP_CATALOG:
         app_id = app["id"]
         app_name = app["name"]
@@ -272,28 +388,29 @@ def build_altstore_source(
     return {
         "name": "ArtCraft Suite for iPadOS",
         "identifier": "com.craftsuite.ipad.source",
-        "subtitle": "All 13 Open-Source Desktop Creative, Office, Audio & CAD Apps for iPadOS",
+        "subtitle": "All-in-One Studio + 13 Open-Source Desktop Creative, Office, Audio & CAD Apps",
         "description": (
             "Unofficial community iPadOS adaptation of all 13 pure-Rust desktop applications by ArtCraft (@storytold). "
-            "Automatically synced weekly with upstream releases for 1-tap install and updates in SideStore, AltStore, and Feather."
+            "Install ArtCraft Studio (all 13 apps in 1 single App ID slot) or individual standalone .ipa apps with "
+            "automatic weekly updates in SideStore, AltStore, and Feather."
         ),
-        "iconURL": f"{PAGES_BASE}/photocraft/icon.png",
+        "iconURL": f"{PAGES_BASE}/artcraft-icon.png",
         "headerURL": f"{PAGES_BASE}/social-preview.png",
         "website": f"{PAGES_BASE}/",
         "tintColor": "#2D81FF",
         "featuredApps": [
+            "com.craftsuite.artcraft",
             "com.craftsuite.photocraft",
             "com.craftsuite.wordcraft",
             "com.craftsuite.pdfcraft",
             "com.craftsuite.vectorcraft",
-            "com.craftsuite.lightcraft",
         ],
         "apps": apps_list,
         "news": [
             {
-                "title": "All 13 ArtCraft Desktop Apps Now on SideStore & AltStore",
-                "identifier": "artcraft-ipad-altstore-v2",
-                "caption": "Install and update PhotoCraft, WordCraft, PdfCraft, VectorCraft & 9 more desktop apps directly on your iPad—plus built-in offline OTA updates.",
+                "title": "NEW: ArtCraft Studio — All 13 Desktop Apps in 1 App Slot!",
+                "identifier": "artcraft-studio-all-in-one-v2",
+                "caption": "Free Apple ID? Install ArtCraft Studio (only ~1.5 MB) to unlock PhotoCraft, WordCraft, PdfCraft & 10 more desktop apps inside 1 single sideload slot with on-demand offline downloads.",
                 "date": now_iso,
                 "tintColor": "#2D81FF",
                 "imageURL": f"{PAGES_BASE}/social-preview.png",
@@ -311,8 +428,9 @@ def validate_altstore_source(source: dict) -> list[str]:
         if not source.get(req):
             errors.append(f"Missing required top-level key: {req}")
     apps = source.get("apps", [])
-    if len(apps) != 13:
-        errors.append(f"Expected 13 apps, found {len(apps)}")
+    expected_count = len(APP_CATALOG) + 1  # ArtCraft Studio (All-in-One) + 13 standalone apps
+    if len(apps) != expected_count:
+        errors.append(f"Expected {expected_count} apps, found {len(apps)}")
     seen_ids = set()
     for a in apps:
         bid = a.get("bundleIdentifier", "")
@@ -338,11 +456,22 @@ def validate_altstore_source(source: dict) -> list[str]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate AltStore / SideStore apps.json")
-    parser.add_argument("--output", "-o", required=True, help="Output path for apps.json")
+    parser = argparse.ArgumentParser(description="Generate AltStore / SideStore apps.json or render ArtCraft icon")
+    parser.add_argument("--output", "-o", help="Output path for apps.json")
     parser.add_argument("--versions-json", help="Optional JSON file mapping app_id -> version string")
     parser.add_argument("--build-number", help="Optional buildVersion string (e.g. YYYYMMDDHH)")
+    parser.add_argument("--render-icon", help="Optional output PNG path to render the ArtCraft Studio icon")
+    parser.add_argument("--icon-size", type=int, default=1024, help="Pixel size for --render-icon (default 1024)")
     args = parser.parse_args()
+
+    if args.render_icon:
+        render_artcraft_icon(Path(args.render_icon), size=args.icon_size)
+        print(f"Rendered {args.icon_size}x{args.icon_size} ArtCraft Studio icon at {args.render_icon}")
+        if not args.output:
+            return
+
+    if not args.output:
+        raise SystemExit("Error: --output is required unless --render-icon is used alone")
 
     versions_map = {}
     if args.versions_json and Path(args.versions_json).is_file():

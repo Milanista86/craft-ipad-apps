@@ -1,10 +1,10 @@
 import Foundation
 import CryptoKit
 
-/// Manages zero-PC Over-The-Air (OTA) offline web bundle updates for each Craft iPadOS app.
-/// Downloads verified releases from GitHub Pages into Application Support/CraftLiveBundle/www,
-/// verifies every file's SHA-256 hash before atomically swapping, and automatically falls back
-/// to the bundled www/ inside the .ipa if anything fails or if a newer .ipa is sideloaded.
+/// Manages zero-PC Over-The-Air (OTA) offline web bundle downloads & updates.
+/// Supports both:
+/// - Standalone single-app .ipa mode (stores OTA override in Application Support/CraftLiveBundle/www)
+/// - All-in-One ArtCraft Studio mode (stores each app in Application Support/CraftLiveBundle/<appSlug>/www)
 final class OTABundleManager {
     struct RemoteFileEntry: Codable {
         let path: String
@@ -35,26 +35,32 @@ final class OTABundleManager {
     static let shared = OTABundleManager()
 
     private let basePagesURL = "https://milanista86.github.io/craft-ipad-apps"
-    private let lastCheckDefaultsKey = "com.craftsuite.ota.lastCheckTimestamp"
     private let fileManager = FileManager.default
     private let workQueue = DispatchQueue(label: "com.craftsuite.ota.manager", qos: .utility)
 
-    private var liveContainerDir: URL {
+    private var baseLiveDir: URL {
         let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? fileManager.temporaryDirectory
         return appSupport.appendingPathComponent("CraftLiveBundle", isDirectory: true)
     }
 
-    private var liveWWWDir: URL {
-        liveContainerDir.appendingPathComponent("www", isDirectory: true)
+    private func containerDir(for appSlug: String, namespaced: Bool) -> URL {
+        if namespaced {
+            return baseLiveDir.appendingPathComponent(appSlug, isDirectory: true)
+        }
+        return baseLiveDir
     }
 
-    private var stagingDir: URL {
-        liveContainerDir.appendingPathComponent("staging", isDirectory: true)
+    private func wwwDir(for appSlug: String, namespaced: Bool) -> URL {
+        containerDir(for: appSlug, namespaced: namespaced).appendingPathComponent("www", isDirectory: true)
     }
 
-    private var metaFileURL: URL {
-        liveContainerDir.appendingPathComponent("meta.json")
+    private func stagingDir(for appSlug: String, namespaced: Bool) -> URL {
+        containerDir(for: appSlug, namespaced: namespaced).appendingPathComponent("staging", isDirectory: true)
+    }
+
+    private func metaFileURL(for appSlug: String, namespaced: Bool) -> URL {
+        containerDir(for: appSlug, namespaced: namespaced).appendingPathComponent("meta.json")
     }
 
     var bundledAppVersion: String {
@@ -63,50 +69,86 @@ final class OTABundleManager {
             ?? "1.0.0"
     }
 
-    var activeVersion: String {
-        if let meta = readLocalMeta(), isLiveBundleValid(meta: meta) {
+    func activeVersion(for appSlug: String, namespaced: Bool) -> String {
+        if let meta = readLocalMeta(appSlug: appSlug, namespaced: namespaced),
+           isLiveBundleValid(meta: meta, appSlug: appSlug, namespaced: namespaced) {
             return meta.version
         }
-        return bundledAppVersion
+        return namespaced ? "0.0.0" : bundledAppVersion
     }
 
-    var activeBuildId: String? {
-        if let meta = readLocalMeta(), isLiveBundleValid(meta: meta) {
+    func activeBuildId(for appSlug: String, namespaced: Bool) -> String? {
+        if let meta = readLocalMeta(appSlug: appSlug, namespaced: namespaced),
+           isLiveBundleValid(meta: meta, appSlug: appSlug, namespaced: namespaced) {
             return meta.buildId
         }
         return nil
     }
 
-    /// Returns the active web root directory: either the verified OTA bundle in Application Support
-    /// or the immutable bundled `www` folder inside the .ipa.
-    func activeWebRoot(bundledWWW: URL) -> URL {
-        if let meta = readLocalMeta() {
-            if isLiveBundleValid(meta: meta) {
-                return liveWWWDir
+    func isOfflineBundleInstalled(appSlug: String) -> Bool {
+        let indexPath = wwwDir(for: appSlug, namespaced: true).appendingPathComponent("index.html").path
+        return fileManager.fileExists(atPath: indexPath) && readLocalMeta(appSlug: appSlug, namespaced: true) != nil
+    }
+
+    func installedVersion(appSlug: String) -> String? {
+        guard isOfflineBundleInstalled(appSlug: appSlug) else { return nil }
+        return readLocalMeta(appSlug: appSlug, namespaced: true)?.version
+    }
+
+    func offlineWebRoot(appSlug: String) -> URL? {
+        guard isOfflineBundleInstalled(appSlug: appSlug) else { return nil }
+        return wwwDir(for: appSlug, namespaced: true)
+    }
+
+    func installedSizeBytes(appSlug: String) -> Int64 {
+        let dir = wwwDir(for: appSlug, namespaced: true)
+        guard let enumerator = fileManager.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) else {
+            return 0
+        }
+        var total: Int64 = 0
+        for case let fileURL as URL in enumerator {
+            if let values = try? fileURL.resourceValues(forKeys: [.fileSizeKey]), let size = values.fileSize {
+                total += Int64(size)
+            }
+        }
+        return total
+    }
+
+    func deleteOfflineBundle(appSlug: String) {
+        try? fileManager.removeItem(at: containerDir(for: appSlug, namespaced: true))
+    }
+
+    /// Standalone mode helper: returns either verified OTA www or immutable bundled www inside .ipa.
+    func activeWebRoot(appSlug: String, bundledWWW: URL) -> URL {
+        if let meta = readLocalMeta(appSlug: appSlug, namespaced: false) {
+            if isLiveBundleValid(meta: meta, appSlug: appSlug, namespaced: false) {
+                return wwwDir(for: appSlug, namespaced: false)
             } else {
-                // Bundled .ipa is newer than (or invalidated) the cached OTA bundle — clear stale cache
-                try? fileManager.removeItem(at: liveWWWDir)
-                try? fileManager.removeItem(at: metaFileURL)
+                try? fileManager.removeItem(at: wwwDir(for: appSlug, namespaced: false))
+                try? fileManager.removeItem(at: metaFileURL(for: appSlug, namespaced: false))
             }
         }
         return bundledWWW
     }
 
-    func shouldRunBackgroundCheck() -> Bool {
-        let last = UserDefaults.standard.double(forKey: lastCheckDefaultsKey)
+    func shouldRunBackgroundCheck(for appSlug: String) -> Bool {
+        let key = "com.craftsuite.ota.lastCheck.\(appSlug)"
+        let last = UserDefaults.standard.double(forKey: key)
         let now = Date().timeIntervalSince1970
-        // Throttle automatic background checks to once every 12 hours
         return (now - last) > (12 * 3600)
     }
 
-    func markBackgroundCheckDone() {
-        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: lastCheckDefaultsKey)
+    func markBackgroundCheckDone(for appSlug: String) {
+        let key = "com.craftsuite.ota.lastCheck.\(appSlug)"
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)
     }
 
-    func checkForUpdate(appSlug: String, completion: @escaping (UpdateCheckResult) -> Void) {
+    func fetchRemoteManifest(appSlug: String, completion: @escaping (Result<RemoteVersionManifest, Error>) -> Void) {
         let urlString = "\(basePagesURL)/\(appSlug)/version.json?t=\(Int(Date().timeIntervalSince1970))"
         guard let url = URL(string: urlString) else {
-            DispatchQueue.main.async { completion(.failed("Invalid update URL")) }
+            DispatchQueue.main.async {
+                completion(.failure(NSError(domain: "CraftOTA", code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid update URL"])))
+            }
             return
         }
 
@@ -115,50 +157,69 @@ final class OTABundleManager {
         config.timeoutIntervalForRequest = 15
         let session = URLSession(configuration: config)
 
-        session.dataTask(with: url) { [weak self] data, response, error in
-            guard let self = self else { return }
+        session.dataTask(with: url) { data, response, error in
             if let error = error {
-                DispatchQueue.main.async { completion(.failed(error.localizedDescription)) }
+                DispatchQueue.main.async { completion(.failure(error)) }
                 return
             }
             guard let http = response as? HTTPURLResponse, http.statusCode == 200, let data = data else {
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-                DispatchQueue.main.async { completion(.failed("Update server returned HTTP \(code)")) }
+                DispatchQueue.main.async {
+                    completion(.failure(NSError(domain: "CraftOTA", code: code, userInfo: [NSLocalizedDescriptionKey: "Update server returned HTTP \(code)"])))
+                }
                 return
             }
             do {
                 let manifest = try JSONDecoder().decode(RemoteVersionManifest.self, from: data)
-                let currentVer = self.activeVersion
-                let currentBuild = self.activeBuildId
-                let cmp = Self.compareVersions(manifest.version, currentVer)
-                let isNewer = (cmp > 0) || (cmp == 0 && currentBuild != nil && manifest.buildId != currentBuild)
-                DispatchQueue.main.async {
-                    if isNewer {
-                        completion(.updateAvailable(currentVersion: currentVer, manifest: manifest))
-                    } else {
-                        completion(.upToDate(currentVersion: currentVer))
-                    }
-                }
+                DispatchQueue.main.async { completion(.success(manifest)) }
             } catch {
-                DispatchQueue.main.async { completion(.failed("Could not parse update manifest")) }
+                DispatchQueue.main.async {
+                    completion(.failure(NSError(domain: "CraftOTA", code: 2, userInfo: [NSLocalizedDescriptionKey: "Could not parse update manifest"])))
+                }
             }
         }.resume()
     }
 
+    func checkForUpdate(appSlug: String, namespaced: Bool, completion: @escaping (UpdateCheckResult) -> Void) {
+        fetchRemoteManifest(appSlug: appSlug) { [weak self] result in
+            guard let self = self else { return }
+            switch result {
+            case .failure(let error):
+                completion(.failed(error.localizedDescription))
+            case .success(let manifest):
+                let currentVer = self.activeVersion(for: appSlug, namespaced: namespaced)
+                let currentBuild = self.activeBuildId(for: appSlug, namespaced: namespaced)
+                let cmp = Self.compareVersions(manifest.version, currentVer)
+                let isNewer = (cmp > 0) || (cmp == 0 && currentBuild != nil && manifest.buildId != currentBuild)
+                if isNewer {
+                    completion(.updateAvailable(currentVersion: currentVer, manifest: manifest))
+                } else {
+                    completion(.upToDate(currentVersion: currentVer))
+                }
+            }
+        }
+    }
+
     /// Downloads every file in `manifest` into a staging folder, verifies every file's SHA-256,
-    /// and atomically activates the new offline bundle.
+    /// and atomically activates the offline bundle.
     func installUpdate(
         appSlug: String,
+        namespaced: Bool,
         manifest: RemoteVersionManifest,
         progress: @escaping (Int, Int, String) -> Void,
         completion: @escaping (Result<URL, Error>) -> Void
     ) {
         workQueue.async { [weak self] in
             guard let self = self else { return }
+            let container = self.containerDir(for: appSlug, namespaced: namespaced)
+            let staging = self.stagingDir(for: appSlug, namespaced: namespaced)
+            let targetWWW = self.wwwDir(for: appSlug, namespaced: namespaced)
+            let targetMeta = self.metaFileURL(for: appSlug, namespaced: namespaced)
+
             do {
-                try self.fileManager.createDirectory(at: self.liveContainerDir, withIntermediateDirectories: true)
-                try? self.fileManager.removeItem(at: self.stagingDir)
-                try self.fileManager.createDirectory(at: self.stagingDir, withIntermediateDirectories: true)
+                try self.fileManager.createDirectory(at: container, withIntermediateDirectories: true)
+                try? self.fileManager.removeItem(at: staging)
+                try self.fileManager.createDirectory(at: staging, withIntermediateDirectories: true)
 
                 let config = URLSessionConfiguration.ephemeral
                 config.requestCachePolicy = .reloadIgnoringLocalCacheData
@@ -168,7 +229,6 @@ final class OTABundleManager {
 
                 let total = manifest.files.count
                 for (index, entry) in manifest.files.enumerated() {
-                    // Reject any suspicious path traversal
                     let cleanRel = entry.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
                     guard !cleanRel.isEmpty, !cleanRel.contains("..") else {
                         throw NSError(domain: "CraftOTA", code: 10, userInfo: [NSLocalizedDescriptionKey: "Invalid file path in manifest"])
@@ -195,37 +255,35 @@ final class OTABundleManager {
                         )
                     }
 
-                    let destURL = self.stagingDir.appendingPathComponent(cleanRel)
+                    let destURL = staging.appendingPathComponent(cleanRel)
                     try self.fileManager.createDirectory(at: destURL.deletingLastPathComponent(), withIntermediateDirectories: true)
                     try self.fileManager.moveItem(at: downloadedTempURL, to: destURL)
                 }
 
-                // Verify index.html exists in staging before swapping
-                let stagedIndex = self.stagingDir.appendingPathComponent("index.html")
+                let stagedIndex = staging.appendingPathComponent("index.html")
                 guard self.fileManager.fileExists(atPath: stagedIndex.path) else {
                     throw NSError(domain: "CraftOTA", code: 13, userInfo: [NSLocalizedDescriptionKey: "Downloaded bundle missing index.html"])
                 }
 
-                // Atomic swap: replace liveWWWDir with stagingDir
-                if self.fileManager.fileExists(atPath: self.liveWWWDir.path) {
-                    _ = try self.fileManager.replaceItemAt(self.liveWWWDir, withItemAt: self.stagingDir)
+                if self.fileManager.fileExists(atPath: targetWWW.path) {
+                    _ = try self.fileManager.replaceItemAt(targetWWW, withItemAt: staging)
                 } else {
-                    try self.fileManager.moveItem(at: self.stagingDir, to: self.liveWWWDir)
+                    try self.fileManager.moveItem(at: staging, to: targetWWW)
                 }
 
                 let meta = LocalMeta(
                     version: manifest.version,
                     buildId: manifest.buildId,
-                    bundledAppVersion: self.bundledAppVersion
+                    bundledAppVersion: namespaced ? manifest.version : self.bundledAppVersion
                 )
                 let metaData = try JSONEncoder().encode(meta)
-                try metaData.write(to: self.metaFileURL, options: .atomic)
+                try metaData.write(to: targetMeta, options: .atomic)
 
                 DispatchQueue.main.async {
-                    completion(.success(self.liveWWWDir))
+                    completion(.success(targetWWW))
                 }
             } catch {
-                try? self.fileManager.removeItem(at: self.stagingDir)
+                try? self.fileManager.removeItem(at: staging)
                 DispatchQueue.main.async {
                     completion(.failure(error))
                 }
@@ -233,16 +291,15 @@ final class OTABundleManager {
         }
     }
 
-    private func readLocalMeta() -> LocalMeta? {
-        guard let data = try? Data(contentsOf: metaFileURL) else { return nil }
+    private func readLocalMeta(appSlug: String, namespaced: Bool) -> LocalMeta? {
+        guard let data = try? Data(contentsOf: metaFileURL(for: appSlug, namespaced: namespaced)) else { return nil }
         return try? JSONDecoder().decode(LocalMeta.self, from: data)
     }
 
-    private func isLiveBundleValid(meta: LocalMeta) -> Bool {
-        let indexPath = liveWWWDir.appendingPathComponent("index.html").path
+    private func isLiveBundleValid(meta: LocalMeta, appSlug: String, namespaced: Bool) -> Bool {
+        let indexPath = wwwDir(for: appSlug, namespaced: namespaced).appendingPathComponent("index.html").path
         guard fileManager.fileExists(atPath: indexPath) else { return false }
-        // If user installed a newer .ipa than the OTA version, prefer the fresh .ipa bundle
-        if Self.compareVersions(bundledAppVersion, meta.version) > 0 {
+        if !namespaced && Self.compareVersions(bundledAppVersion, meta.version) > 0 {
             return false
         }
         return true
@@ -292,7 +349,6 @@ final class OTABundleManager {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Semver-style numeric comparison: returns >0 if a > b, <0 if a < b, 0 if equal.
     static func compareVersions(_ a: String, _ b: String) -> Int {
         let pa = a.trimmingCharacters(in: CharacterSet(charactersIn: "vV")).split(separator: ".").map { Int($0) ?? 0 }
         let pb = b.trimmingCharacters(in: CharacterSet(charactersIn: "vV")).split(separator: ".").map { Int($0) ?? 0 }

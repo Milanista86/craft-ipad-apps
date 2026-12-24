@@ -4,7 +4,9 @@ import GameController
 import UniformTypeIdentifiers
 
 final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate, UIDocumentPickerDelegate, UIPencilInteractionDelegate {
-    private static weak var activeController: CraftWebViewController?
+    private let customAppSlug: String?
+    private let customDisplayName: String?
+    private let isAllInOneChild: Bool
 
     private var webView: WKWebView!
     private var loadingOverlay: UIView!
@@ -15,6 +17,19 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
     private var isPageLoaded = false
     private var isCheckingUpdate = false
     private var availableManifest: OTABundleManager.RemoteVersionManifest?
+
+    var onDismissed: (() -> Void)?
+
+    init(appSlug: String? = nil, appDisplayName: String? = nil, isAllInOneChild: Bool = false) {
+        self.customAppSlug = appSlug
+        self.customDisplayName = appDisplayName
+        self.isAllInOneChild = isAllInOneChild
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     override var prefersStatusBarHidden: Bool {
         return true
@@ -29,9 +44,31 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         cleanupPendingExportDir()
     }
 
+    private var effectiveAppSlug: String {
+        if let custom = customAppSlug, !custom.isEmpty {
+            return custom
+        }
+        let bundleId = Bundle.main.bundleIdentifier ?? "com.craftsuite.photocraft"
+        let lastComponent = bundleId.split(separator: ".").last.map(String.init) ?? "photocraft"
+        let cleaned = lastComponent.lowercased().filter { $0.isLetter || $0.isNumber }
+        return cleaned.isEmpty ? "photocraft" : cleaned
+    }
+
+    private var effectiveDisplayName: String {
+        if let custom = customDisplayName, !custom.isEmpty {
+            return custom
+        }
+        return (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
+            ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String)
+            ?? "Craft"
+    }
+
+    private var activeServer: LocalAssetServer {
+        isAllInOneChild ? LocalAssetServer.server(for: effectiveAppSlug) : LocalAssetServer.shared
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        Self.activeController = self
         view.backgroundColor = UIColor(red: 0.11, green: 0.11, blue: 0.118, alpha: 1.0)
         setupWebView()
         setupLoadingOverlay()
@@ -48,8 +85,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
     }
 
     func markAsActiveController() {
-        Self.activeController = self
-        LocalAssetServer.shared.onExportedFile = { [weak self] exportDir, fileURL in
+        activeServer.onExportedFile = { [weak self] exportDir, fileURL in
             self?.presentExportPicker(exportDir: exportDir, fileURL: fileURL)
         }
     }
@@ -62,19 +98,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             hash = hash &* 16777619
         }
         return UInt16(18000 + (hash % 1000))
-    }
-
-    private static var appSlug: String {
-        let bundleId = Bundle.main.bundleIdentifier ?? "com.craftsuite.photocraft"
-        let lastComponent = bundleId.split(separator: ".").last.map(String.init) ?? "photocraft"
-        let cleaned = lastComponent.lowercased().filter { $0.isLetter || $0.isNumber }
-        return cleaned.isEmpty ? "photocraft" : cleaned
-    }
-
-    private static var appDisplayName: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
-            ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String)
-            ?? "Craft"
     }
 
     // MARK: - Setup UI & Native iPadOS Interactions
@@ -90,10 +113,13 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         contentController.add(self, name: "craftCheckUpdate")
         contentController.add(self, name: "craftCanvasReady")
         contentController.add(self, name: "craftInboxConsumed")
+        contentController.add(self, name: "craftReturnHome")
 
+        let currentVer = OTABundleManager.shared.activeVersion(for: effectiveAppSlug, namespaced: isAllInOneChild)
         let bridgeSource = Self.injectedDesktopBridgeJS
-            .replacingOccurrences(of: "__CRAFT_APP_SLUG__", with: Self.appSlug)
-            .replacingOccurrences(of: "__CRAFT_APP_VERSION__", with: OTABundleManager.shared.activeVersion)
+            .replacingOccurrences(of: "__CRAFT_APP_SLUG__", with: effectiveAppSlug)
+            .replacingOccurrences(of: "__CRAFT_APP_VERSION__", with: currentVer)
+            .replacingOccurrences(of: "__CRAFT_ALL_IN_ONE__", with: isAllInOneChild ? "true" : "false")
 
         let bridgeScript = WKUserScript(
             source: bridgeSource,
@@ -145,7 +171,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         stack.translatesAutoresizingMaskIntoConstraints = false
 
         let titleLabel = UILabel()
-        titleLabel.text = Self.appDisplayName
+        titleLabel.text = effectiveDisplayName
         titleLabel.font = .systemFont(ofSize: 22, weight: .bold)
         titleLabel.textColor = .white
 
@@ -153,8 +179,9 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         spinner.color = UIColor(white: 0.78, alpha: 1.0)
         spinner.startAnimating()
 
+        let currentVer = OTABundleManager.shared.activeVersion(for: effectiveAppSlug, namespaced: isAllInOneChild)
         let statusLabel = UILabel()
-        statusLabel.text = "Starting v\(OTABundleManager.shared.activeVersion)…"
+        statusLabel.text = "Starting v\(currentVer)…"
         statusLabel.font = .monospacedSystemFont(ofSize: 12, weight: .medium)
         statusLabel.textColor = UIColor(white: 0.62, alpha: 1.0)
 
@@ -216,8 +243,8 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
     }
 
     @objc private func handleWillEnterForeground() {
-        let activePort = LocalAssetServer.shared.port != 0 ? LocalAssetServer.shared.port : preferredPort
-        LocalAssetServer.shared.restartIfNeeded(preferredPort: activePort)
+        let activePort = activeServer.port != 0 ? activeServer.port : preferredPort
+        activeServer.restartIfNeeded(preferredPort: activePort)
         syncHardwareInputState()
     }
 
@@ -230,17 +257,28 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
     // MARK: - Local Server & Initial Load
 
     private func startLocalServerAndLoad() {
-        guard let bundledWWW = Bundle.main.url(forResource: "www", withExtension: nil) else {
-            showError("Missing bundled 'www' directory inside the app bundle.")
-            return
+        let activeWWW: URL
+        if isAllInOneChild {
+            guard let cachedWWW = OTABundleManager.shared.offlineWebRoot(appSlug: effectiveAppSlug) else {
+                hideLoadingOverlay()
+                showError("\(effectiveDisplayName) offline files are not downloaded yet.")
+                return
+            }
+            activeWWW = cachedWWW
+        } else {
+            guard let bundledWWW = Bundle.main.url(forResource: "www", withExtension: nil) else {
+                hideLoadingOverlay()
+                showError("Missing bundled 'www' directory inside the app bundle.")
+                return
+            }
+            activeWWW = OTABundleManager.shared.activeWebRoot(appSlug: effectiveAppSlug, bundledWWW: bundledWWW)
         }
 
-        let activeWWW = OTABundleManager.shared.activeWebRoot(bundledWWW: bundledWWW)
-        let bundleId = Bundle.main.bundleIdentifier ?? "com.craftsuite.craft"
-        self.preferredPort = Self.deterministicPort(for: bundleId)
+        let portKey = isAllInOneChild ? "com.craftsuite.\(effectiveAppSlug)" : (Bundle.main.bundleIdentifier ?? "com.craftsuite.craft")
+        self.preferredPort = Self.deterministicPort(for: portKey)
 
         markAsActiveController()
-        LocalAssetServer.shared.startIfNeeded(rootDirectory: activeWWW, preferredPort: self.preferredPort) { [weak self] result in
+        activeServer.startIfNeeded(rootDirectory: activeWWW, preferredPort: self.preferredPort) { [weak self] result in
             guard let self = self else { return }
             switch result {
             case .success(let port):
@@ -248,18 +286,24 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
                     self.webView.load(request)
                 }
-                // Safety fallback: ensure overlay clears even if custom ready event doesn't fire
                 DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
                     self?.hideLoadingOverlay()
                 }
-                // Silent background OTA check (throttled to once every 12h)
-                if OTABundleManager.shared.shouldRunBackgroundCheck() {
+                if OTABundleManager.shared.shouldRunBackgroundCheck(for: self.effectiveAppSlug) {
                     self.checkForOTAUpdate(userInitiated: false)
                 }
             case .failure(let error):
                 self.hideLoadingOverlay()
                 self.showError("Failed to start local Wasm server: \(error.localizedDescription)")
             }
+        }
+    }
+
+    private func returnToStudioLauncher() {
+        webView?.stopLoading()
+        webView?.configuration.userContentController.removeAllScriptMessageHandlers()
+        dismiss(animated: true) { [weak self] in
+            self?.onDismissed?()
         }
     }
 
@@ -272,10 +316,12 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             evaluateJS("window.__craftShowToast && window.__craftShowToast('Checking for updates…');")
         }
 
-        OTABundleManager.shared.checkForUpdate(appSlug: Self.appSlug) { [weak self] result in
+        let slug = effectiveAppSlug
+        let namespaced = isAllInOneChild
+        OTABundleManager.shared.checkForUpdate(appSlug: slug, namespaced: namespaced) { [weak self] result in
             guard let self = self else { return }
             self.isCheckingUpdate = false
-            OTABundleManager.shared.markBackgroundCheckDone()
+            OTABundleManager.shared.markBackgroundCheckDone(for: slug)
 
             switch result {
             case .upToDate(let currentVersion):
@@ -294,7 +340,8 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 }
             case .failed(let message):
                 if userInitiated {
-                    self.evaluateJS("window.__craftShowToast && window.__craftShowToast('Offline — using bundled v\(OTABundleManager.shared.activeVersion)');")
+                    let cur = OTABundleManager.shared.activeVersion(for: slug, namespaced: namespaced)
+                    self.evaluateJS("window.__craftShowToast && window.__craftShowToast('Offline — using cached v\(cur)');")
                     print("OTA check failed: \(message)")
                 }
             }
@@ -306,7 +353,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         let sizeText = String(format: "%.1f MB", totalMB)
         let alert = UIAlertController(
             title: "Update Available",
-            message: "\(Self.appDisplayName) v\(manifest.version) is ready (currently v\(currentVersion), \(sizeText)). Update offline bundle now without needing a PC?",
+            message: "\(effectiveDisplayName) v\(manifest.version) is ready (currently v\(currentVersion), \(sizeText)). Update offline bundle now without needing a PC?",
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: "Later", style: .cancel))
@@ -322,7 +369,8 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         loadingStatusLabel.text = "Downloading v\(manifest.version)…"
 
         OTABundleManager.shared.installUpdate(
-            appSlug: Self.appSlug,
+            appSlug: effectiveAppSlug,
+            namespaced: isAllInOneChild,
             manifest: manifest,
             progress: { [weak self] current, total, _ in
                 self?.loadingStatusLabel.text = "Updating v\(manifest.version) (\(current)/\(total))…"
@@ -333,9 +381,9 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 case .success(let newWWWRoot):
                     self.availableManifest = nil
                     self.evaluateJS("window.__craftSetUpdateBadge && window.__craftSetUpdateBadge(false);")
-                    LocalAssetServer.shared.setRootDirectory(newWWWRoot)
+                    self.activeServer.setRootDirectory(newWWWRoot)
                     self.loadingStatusLabel.text = "Starting v\(manifest.version)…"
-                    let port = LocalAssetServer.shared.port != 0 ? LocalAssetServer.shared.port : self.preferredPort
+                    let port = self.activeServer.port != 0 ? self.activeServer.port : self.preferredPort
                     if let url = URL(string: "http://127.0.0.1:\(port)/index.html") {
                         self.webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
                     }
@@ -370,7 +418,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         let tempCopy = FileManager.default.temporaryDirectory.appendingPathComponent("inbox-\(UUID().uuidString)-\(filename)")
         do {
             try FileManager.default.copyItem(at: url, to: tempCopy)
-            let inboxId = LocalAssetServer.shared.registerInboxFile(url: tempCopy, filename: filename)
+            let inboxId = activeServer.registerInboxFile(url: tempCopy, filename: filename)
             let escapedName = filename
                 .replacingOccurrences(of: "\\", with: "\\\\")
                 .replacingOccurrences(of: "'", with: "\\'")
@@ -400,8 +448,8 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        let portToRestore = LocalAssetServer.shared.port != 0 ? LocalAssetServer.shared.port : preferredPort
-        LocalAssetServer.shared.restartIfNeeded(preferredPort: portToRestore) { [weak self] _ in
+        let portToRestore = activeServer.port != 0 ? activeServer.port : preferredPort
+        activeServer.restartIfNeeded(preferredPort: portToRestore) { [weak self] _ in
             guard let self = self else { return }
             if let currentURL = self.webView.url {
                 self.webView.load(URLRequest(url: currentURL, cachePolicy: .reloadIgnoringLocalCacheData))
@@ -433,15 +481,20 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         switch message.name {
         case "craftCanvasReady":
             hideLoadingOverlay()
+        case "craftReturnHome":
+            if isAllInOneChild {
+                returnToStudioLauncher()
+            }
         case "craftCheckUpdate":
             if let manifest = availableManifest {
-                promptAndInstallOTA(currentVersion: OTABundleManager.shared.activeVersion, manifest: manifest)
+                let cur = OTABundleManager.shared.activeVersion(for: effectiveAppSlug, namespaced: isAllInOneChild)
+                promptAndInstallOTA(currentVersion: cur, manifest: manifest)
             } else {
                 checkForOTAUpdate(userInitiated: true)
             }
         case "craftInboxConsumed":
             if let id = message.body as? String {
-                LocalAssetServer.shared.removeInboxFile(id: id)
+                activeServer.removeInboxFile(id: id)
             }
         case "craftSaveFile":
             guard let body = message.body as? [String: Any],
@@ -509,13 +562,13 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
 
     private func showError(_ text: String) {
         DispatchQueue.main.async {
-            let alert = UIAlertController(title: Self.appDisplayName, message: text, preferredStyle: .alert)
+            let alert = UIAlertController(title: self.effectiveDisplayName, message: text, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "OK", style: .default))
             self.present(alert, animated: true)
         }
     }
 
-    // MARK: - Injected iPadOS Desktop Bridge (Streaming Export + OTA + Pencil + Hardware KB + Files Open-In)
+    // MARK: - Injected iPadOS Desktop Bridge
 
     private static let injectedDesktopBridgeJS = #"""
     (function() {
@@ -523,8 +576,8 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         window.__craftNativeBridgeInstalled = true;
         const CRAFT_APP_SLUG = "__CRAFT_APP_SLUG__";
         const CRAFT_APP_VERSION = "__CRAFT_APP_VERSION__";
+        const CRAFT_ALL_IN_ONE = __CRAFT_ALL_IN_ONE__;
 
-        // 1. Streaming binary export directly to LocalAssetServer (zero Base64 RAM overhead for huge PSD/PDF files)
         function sendBlobBase64Fallback(blob, filename) {
             const reader = new FileReader();
             reader.onloadend = function() {
@@ -557,7 +610,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             sendBlobBase64Fallback(blob, safeName);
         }
 
-        // 2. Intercept <a download="filename" href="blob:..."> clicks used by rfd / eframe on WebAssembly
         const originalClick = HTMLAnchorElement.prototype.click;
         HTMLAnchorElement.prototype.click = function() {
             const hasDownload = this.hasAttribute("download") || Boolean(this.download);
@@ -573,7 +625,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             return originalClick.apply(this, arguments);
         };
 
-        // 3. Polyfill window.showSaveFilePicker so apps using File System Access API save cleanly to iPadOS Files
         if (!window.showSaveFilePicker) {
             window.showSaveFilePicker = async function(options) {
                 const suggestedName = (options && options.suggestedName) ? options.suggestedName : "document";
@@ -599,7 +650,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             };
         }
 
-        // Notify native overlay to fade out once the Wasm app signals ready (or canvas starts painting)
         let signaledReady = false;
         function notifyCanvasReady() {
             if (signaledReady) return;
@@ -612,7 +662,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             setTimeout(notifyCanvasReady, 180);
         });
 
-        // 4. Lock viewport & mount native-feeling iPadOS desktop helper
         window.addEventListener("DOMContentLoaded", function() {
             let meta = document.querySelector('meta[name="viewport"]');
             if (!meta) {
@@ -693,7 +742,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             `;
             document.head.appendChild(style);
 
-            // Detect non-Trunk apps (like EffectCraft / FilmCraft / LightCraft) finishing load
             const checkCanvasInterval = setInterval(function() {
                 const canvas = document.querySelector("canvas");
                 const loading = document.getElementById(CRAFT_APP_SLUG + "_loading") || document.getElementById("loading");
@@ -745,7 +793,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 }
             };
 
-            // Deliver files opened from iPadOS Files app directly into the Wasm canvas drop handler
             window.__craftOpenInboxFile = async function(inboxId, filename) {
                 try {
                     const resp = await fetch("/__craft_inbox/" + encodeURIComponent(inboxId));
@@ -772,7 +819,11 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             const bar = document.createElement("div");
             bar.id = "craft-ipad-helper";
             bar.className = "collapsed";
+            const homeBtnHtml = CRAFT_ALL_IN_ONE
+                ? '<button id="craft-home-btn" class="helper-btn" title="Switch App (ArtCraft Studio)">🏠 Apps</button>'
+                : '';
             bar.innerHTML = `
+                ${homeBtnHtml}
                 <button id="craft-undo-btn" class="helper-btn" title="Undo (Cmd+Z)">↩️</button>
                 <button id="craft-redo-btn" class="helper-btn" title="Redo (Cmd+Y)">↪️</button>
                 <button id="craft-del-btn" class="helper-btn" title="Delete Selected">⌫</button>
@@ -814,6 +865,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 setTimeout(clampBarToViewport, 120);
             });
 
+            const homeBtn = document.getElementById("craft-home-btn");
             const undoBtn = document.getElementById("craft-undo-btn");
             const redoBtn = document.getElementById("craft-redo-btn");
             const delBtn = document.getElementById("craft-del-btn");
@@ -860,6 +912,15 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 didDragPill = false;
             });
 
+            if (homeBtn) {
+                homeBtn.addEventListener("pointerdown", function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftReturnHome) {
+                        window.webkit.messageHandlers.craftReturnHome.postMessage({});
+                    }
+                });
+            }
             undoBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
                 e.preventDefault();
@@ -908,7 +969,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 }
             });
 
-            // Convert armed tap on canvas into a desktop right-click (button 2)
             window.addEventListener("pointerdown", function(e) {
                 if (!isRightClickArmed) return;
                 if (bar.contains(e.target)) return;

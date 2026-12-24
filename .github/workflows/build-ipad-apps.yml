@@ -1,4 +1,4 @@
-name: Build Complete 13-App iPadOS .ipa Suite
+name: Build Complete ArtCraft iPadOS .ipa Suite
 
 on:
   push:
@@ -53,7 +53,132 @@ jobs:
           echo "BUILD_NUM=$BUILD_NUM" >> "$GITHUB_ENV"
 
           if ! gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release create v1.0.0 --title "ArtCraft Suite for iPadOS (All 13 Apps)" --notes "Complete 13-app iPadOS .ipa suite and live Web App Hub." || true
+            gh release create v1.0.0 --title "ArtCraft Suite for iPadOS (All-in-One + 13 Apps)" --notes "All-in-One ArtCraft Studio .ipa plus all 13 standalone iPadOS .ipa packages." || true
+          fi
+
+          # ------------------------------------------------------------------
+          # 0. Build All-in-One ArtCraft Studio (ArtCraft-iPad.ipa)
+          #    All 13 desktop apps inside 1 single App ID slot (~1.5 MB .ipa)
+          # ------------------------------------------------------------------
+          if [ "$APPS_FILTER" = "all" ] || [[ ",$APPS_FILTER," == *",artcraft,"* ]]; then
+            echo "================================================================"
+            echo "Building All-in-One ArtCraft Studio (com.craftsuite.artcraft)"
+            echo "================================================================"
+
+            rm -rf ios-wrapper/www ios-wrapper/build ios-wrapper/Payload \
+                   ios-wrapper/CraftiPadApp.xcodeproj \
+                   ios-wrapper/Sources/Assets.xcassets/AppIcon.appiconset
+            cp /tmp/Info.plist.base ios-wrapper/Sources/Info.plist
+            mkdir -p ios-wrapper/www
+            cat > ios-wrapper/www/index.html << 'HTMLPLACEHOLDER'
+          <!DOCTYPE html><html><head><meta charset="utf-8"><title>ArtCraft Studio</title></head><body style="margin:0;background:#0c0d10;"></body></html>
+          HTMLPLACEHOLDER
+
+            AIO_VER=$(python3 -c "import sys; sys.path.insert(0, 'scripts'); import generate_altstore_source as g; print(g.ALL_IN_ONE_VERSION)")
+            python3 - "$AIO_VER" << 'PYAIO'
+          import json, plistlib, sys
+          aio_ver = sys.argv[1]
+          with open("/tmp/built-versions.json", "r", encoding="utf-8") as f:
+              vmap = json.load(f)
+          vmap["artcraft"] = aio_ver
+          with open("/tmp/built-versions.json", "w", encoding="utf-8") as f:
+              json.dump(vmap, f)
+
+          plist_path = "ios-wrapper/Sources/Info.plist"
+          with open(plist_path, "rb") as f:
+              pl = plistlib.load(f)
+          pl["CFBundleDocumentTypes"] = [{
+              "CFBundleTypeName": "ArtCraft Studio Document",
+              "LSHandlerRank": "Alternate",
+              "LSItemContentTypes": [
+                  "com.adobe.pdf",
+                  "com.adobe.photoshop-image",
+                  "public.image",
+                  "public.camera-raw-image",
+                  "public.svg-image",
+                  "org.openxmlformats.wordprocessingml.document",
+                  "com.microsoft.word.doc",
+                  "org.oasis-open.opendocument.text",
+                  "public.rtf",
+                  "public.plain-text",
+                  "org.openxmlformats.spreadsheetml.sheet",
+                  "com.microsoft.excel.xls",
+                  "public.comma-separated-values-text",
+                  "org.openxmlformats.presentationml.presentation",
+                  "com.microsoft.powerpoint.ppt",
+                  "public.audio",
+                  "public.midi-audio",
+                  "public.movie",
+                  "public.data",
+              ],
+          }]
+          with open(plist_path, "wb") as f:
+              plistlib.dump(pl, f)
+          PYAIO
+
+            ICON_SET="ios-wrapper/Sources/Assets.xcassets/AppIcon.appiconset"
+            mkdir -p "$ICON_SET"
+            python3 scripts/generate_altstore_source.py --render-icon "$ICON_SET/AppIcon.png" --icon-size 1024
+            cat > "$ICON_SET/Contents.json" << 'EOF'
+          {
+            "images" : [
+              {
+                "filename" : "AppIcon.png",
+                "idiom" : "universal",
+                "platform" : "ios",
+                "size" : "1024x1024"
+              }
+            ],
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          EOF
+
+            (
+              cd ios-wrapper
+              xcodegen generate
+              if ! xcodebuild -project CraftiPadApp.xcodeproj \
+                -scheme CraftiPadApp \
+                -configuration Release \
+                -sdk iphoneos \
+                -derivedDataPath build \
+                APP_NAME="ArtCraft" \
+                APP_DISPLAY_NAME="ArtCraft" \
+                APP_BUNDLE_ID="com.craftsuite.artcraft" \
+                APP_VERSION="$AIO_VER" \
+                APP_BUILD_NUMBER="$BUILD_NUM" \
+                CRAFT_ALL_IN_ONE="YES" \
+                CODE_SIGNING_ALLOWED=NO \
+                CODE_SIGNING_REQUIRED=NO \
+                CODE_SIGN_IDENTITY="" \
+                AD_HOC_CODE_SIGNING_ALLOWED=YES > /tmp/xcodebuild.log 2>&1; then
+                grep -E "error:|BUILD FAILED" /tmp/xcodebuild.log | head -n 25 | while IFS= read -r line; do
+                  echo "::error::$line"
+                done
+                tail -n 60 /tmp/xcodebuild.log
+                exit 1
+              fi
+
+              mkdir -p Payload
+              cp -R "build/Build/Products/Release-iphoneos/ArtCraft.app" Payload/
+              zip -q -r -y "$GITHUB_WORKSPACE/dist-ipas/ArtCraft-iPad.ipa" Payload
+            )
+
+            uploaded=0
+            for attempt in 1 2 3; do
+              if gh release upload v1.0.0 "$GITHUB_WORKSPACE/dist-ipas/ArtCraft-iPad.ipa" --clobber; then
+                uploaded=1
+                break
+              fi
+              echo "Upload attempt $attempt failed for ArtCraft-iPad.ipa, retrying in $((attempt * 5))s..."
+              sleep $((attempt * 5))
+            done
+            if [ "$uploaded" -ne 1 ]; then
+              echo "::error::Failed to upload ArtCraft-iPad.ipa after 3 attempts"
+              exit 1
+            fi
           fi
 
           APPS=(
@@ -217,6 +342,7 @@ jobs:
                 APP_BUNDLE_ID="$BUNDLE_ID" \
                 APP_VERSION="$APP_VER" \
                 APP_BUILD_NUMBER="$BUILD_NUM" \
+                CRAFT_ALL_IN_ONE="NO" \
                 CODE_SIGNING_ALLOWED=NO \
                 CODE_SIGNING_REQUIRED=NO \
                 CODE_SIGN_IDENTITY="" \
@@ -259,14 +385,16 @@ jobs:
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
             /tmp/gh-pages-sync
           python3 scripts/generate_altstore_source.py \
+            --render-icon /tmp/gh-pages-sync/artcraft-icon.png \
+            --icon-size 512 \
             --output /tmp/gh-pages-sync/apps.json \
             --versions-json /tmp/built-versions.json \
             --build-number "$BUILD_NUM"
           cd /tmp/gh-pages-sync
-          if ! git diff --quiet apps.json || [ -n "$(git ls-files --others --exclude-standard apps.json)" ]; then
+          if ! git diff --quiet apps.json artcraft-icon.png || [ -n "$(git ls-files --others --exclude-standard apps.json artcraft-icon.png)" ]; then
             git config user.name "ArtCraft iPad Builder"
             git config user.email "builder@local"
-            git add apps.json
+            git add apps.json artcraft-icon.png
             git commit -m "Update AltStore/SideStore apps.json source (build $BUILD_NUM)"
             for attempt in 1 2 3; do
               if git push origin gh-pages; then
@@ -276,10 +404,12 @@ jobs:
               git fetch --depth=1 origin gh-pages
               git reset --soft origin/gh-pages
               python3 "$GITHUB_WORKSPACE/scripts/generate_altstore_source.py" \
+                --render-icon /tmp/gh-pages-sync/artcraft-icon.png \
+                --icon-size 512 \
                 --output /tmp/gh-pages-sync/apps.json \
                 --versions-json /tmp/built-versions.json \
                 --build-number "$BUILD_NUM"
-              git add apps.json
+              git add apps.json artcraft-icon.png
               git commit -m "Update AltStore/SideStore apps.json source (build $BUILD_NUM)" || true
             done
           else
