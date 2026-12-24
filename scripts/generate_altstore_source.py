@@ -19,7 +19,7 @@ from pathlib import Path
 PAGES_BASE = "https://milanista86.github.io/craft-ipad-apps"
 REPO_SLUG = "Milanista86/craft-ipad-apps"
 RELEASE_TAG = "v1.0.0"
-ALL_IN_ONE_VERSION = "2.1.1"
+ALL_IN_ONE_VERSION = "2.1.2"
 
 ALL_IN_ONE_APP = {
     "id": "artcraft",

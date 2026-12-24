@@ -702,15 +702,17 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     z-index: 2147483647;
                     display: flex;
                     align-items: center;
-                    flex-wrap: wrap;
-                    justify-content: flex-end;
+                    flex-wrap: nowrap;
+                    width: max-content;
                     max-width: calc(100vw - 16px);
+                    overflow-x: auto;
+                    scrollbar-width: none;
                     gap: 6px;
                     background: rgba(24, 24, 28, 0.88);
                     backdrop-filter: blur(12px);
                     -webkit-backdrop-filter: blur(12px);
                     border: 1px solid rgba(255, 255, 255, 0.16);
-                    border-radius: 22px;
+                    border-radius: 999px;
                     padding: 4px 8px;
                     font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
                     color: #f0f0f5;
@@ -719,6 +721,9 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     user-select: none;
                     -webkit-user-select: none;
                     transition: opacity 0.2s ease;
+                }
+                #craft-ipad-helper::-webkit-scrollbar {
+                    display: none;
                 }
                 #craft-ipad-helper.desktop-subtle.collapsed {
                     opacity: 0.24;

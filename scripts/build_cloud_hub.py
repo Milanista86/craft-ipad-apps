@@ -355,17 +355,18 @@ TOUCH_HELPER_SCRIPT = """<script>
       }
       #craft-ipad-helper {
         position: fixed; right: 12px; bottom: 12px; z-index: 2147483647;
-        display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end;
-        max-width: calc(100vw - 16px); gap: 5px;
+        display: flex; align-items: center; flex-wrap: nowrap; width: max-content;
+        max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; gap: 5px;
         background: rgba(24, 24, 28, 0.90);
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         border: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: 22px; padding: 4px 7px;
+        border-radius: 999px; padding: 4px 7px;
         font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
         color: #f0f0f5; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
         touch-action: none; user-select: none; -webkit-user-select: none;
         transition: opacity 0.2s ease;
       }
+      #craft-ipad-helper::-webkit-scrollbar { display: none; }
       #craft-ipad-helper.desktop-subtle.collapsed { opacity: 0.24; }
       #craft-ipad-helper.desktop-subtle.collapsed:hover { opacity: 0.95; }
       #craft-ipad-helper.collapsed .helper-btn { display: none; }
