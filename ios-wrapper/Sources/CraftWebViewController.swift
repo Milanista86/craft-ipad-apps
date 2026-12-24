@@ -114,6 +114,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         contentController.add(self, name: "craftCanvasReady")
         contentController.add(self, name: "craftInboxConsumed")
         contentController.add(self, name: "craftReturnHome")
+        contentController.add(self, name: "craftHaptic")
 
         let currentVer = OTABundleManager.shared.activeVersion(for: effectiveAppSlug, namespaced: isAllInOneChild)
         let bridgeSource = Self.injectedDesktopBridgeJS
@@ -221,6 +222,8 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
 
     func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
         let action = UIPencilInteraction.preferredTapAction
+        let feedback = UIImpactFeedbackGenerator(style: .light)
+        feedback.impactOccurred()
         switch action {
         case .switchEraser:
             evaluateJS("window.__craftPencilAction && window.__craftPencilAction('eraser');")
@@ -485,6 +488,18 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             if isAllInOneChild {
                 returnToStudioLauncher()
             }
+        case "craftHaptic":
+            let style = (message.body as? String) ?? "light"
+            if style == "selection" {
+                let gen = UISelectionFeedbackGenerator()
+                gen.selectionChanged()
+            } else if style == "medium" {
+                let gen = UIImpactFeedbackGenerator(style: .medium)
+                gen.impactOccurred()
+            } else {
+                let gen = UIImpactFeedbackGenerator(style: .light)
+                gen.impactOccurred()
+            }
         case "craftCheckUpdate":
             if let manifest = availableManifest {
                 let cur = OTABundleManager.shared.activeVersion(for: effectiveAppSlug, namespaced: isAllInOneChild)
@@ -739,6 +754,145 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     background: #30d158;
                     box-shadow: 0 0 6px #30d158;
                 }
+                #craft-mod-pad {
+                    position: fixed;
+                    left: 14px;
+                    bottom: 14px;
+                    z-index: 2147483646;
+                    display: none;
+                    flex-direction: column;
+                    gap: 6px;
+                    background: rgba(20, 22, 27, 0.90);
+                    backdrop-filter: blur(14px);
+                    -webkit-backdrop-filter: blur(14px);
+                    border: 1px solid rgba(255, 255, 255, 0.16);
+                    border-radius: 16px;
+                    padding: 8px;
+                    font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+                    color: #f3f4f6;
+                    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+                    touch-action: none;
+                    user-select: none;
+                    -webkit-user-select: none;
+                }
+                #craft-mod-pad.open {
+                    display: flex;
+                }
+                #craft-mod-pad .mod-row {
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    flex-wrap: nowrap;
+                }
+                #craft-mod-pad .mod-drag {
+                    font-size: 11px;
+                    color: rgba(255, 255, 255, 0.48);
+                    padding: 4px 6px;
+                    cursor: grab;
+                }
+                #craft-mod-pad button {
+                    appearance: none;
+                    border: 1px solid rgba(255, 255, 255, 0.12);
+                    background: rgba(255, 255, 255, 0.08);
+                    color: #f3f4f6;
+                    padding: 7px 10px;
+                    border-radius: 10px;
+                    font: inherit;
+                    cursor: pointer;
+                    white-space: nowrap;
+                    transition: background 0.12s ease, border-color 0.12s ease;
+                }
+                #craft-mod-pad button:active {
+                    background: rgba(255, 255, 255, 0.2);
+                }
+                #craft-mod-pad button.active {
+                    background: #0a84ff;
+                    border-color: #3b9cff;
+                    color: #ffffff;
+                    box-shadow: 0 0 10px rgba(10, 132, 255, 0.45);
+                }
+                #craft-mod-pad button.quick-btn {
+                    padding: 6px 8px;
+                    font-size: 11px;
+                    color: #d1d5db;
+                }
+                #craft-rc-ring {
+                    position: fixed;
+                    width: 44px;
+                    height: 44px;
+                    margin-left: -22px;
+                    margin-top: -22px;
+                    border-radius: 50%;
+                    border: 2px solid rgba(45, 129, 255, 0.9);
+                    background: rgba(45, 129, 255, 0.16);
+                    pointer-events: none;
+                    z-index: 2147483647;
+                    opacity: 0;
+                    transform: scale(0.5);
+                    transition: transform 0.18s ease, opacity 0.18s ease;
+                }
+                #craft-rc-ring.pop {
+                    opacity: 1;
+                    transform: scale(1.15);
+                }
+                #craft-help-modal {
+                    position: fixed;
+                    inset: 0;
+                    z-index: 2147483647;
+                    display: none;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                    background: rgba(8, 10, 14, 0.74);
+                    backdrop-filter: blur(10px);
+                    -webkit-backdrop-filter: blur(10px);
+                    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+                    color: #f3f4f6;
+                }
+                #craft-help-modal.open {
+                    display: flex;
+                }
+                #craft-help-card {
+                    width: min(460px, 94vw);
+                    background: #14161b;
+                    border: 1px solid rgba(255, 255, 255, 0.14);
+                    border-radius: 18px;
+                    padding: 20px 22px;
+                    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+                }
+                #craft-help-card h3 {
+                    margin: 0 0 12px 0;
+                    font-size: 17px;
+                    font-weight: 700;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+                #craft-help-card ul {
+                    list-style: none;
+                    margin: 0;
+                    padding: 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 9px;
+                    font-size: 13px;
+                    line-height: 1.45;
+                    color: #b4bac6;
+                }
+                #craft-help-card li strong {
+                    color: #ffffff;
+                }
+                #craft-help-close {
+                    margin-top: 16px;
+                    width: 100%;
+                    padding: 10px;
+                    border: none;
+                    border-radius: 10px;
+                    background: #2d81ff;
+                    color: #ffffff;
+                    font: 600 13.5px -apple-system, BlinkMacSystemFont, sans-serif;
+                    cursor: pointer;
+                }
             `;
             document.head.appendChild(style);
 
@@ -815,6 +969,14 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 }
             };
 
+            function triggerHaptic(style) {
+                try {
+                    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftHaptic) {
+                        window.webkit.messageHandlers.craftHaptic.postMessage(style || "light");
+                    }
+                } catch (e) {}
+            }
+
             let isRightClickArmed = false;
             const bar = document.createElement("div");
             bar.id = "craft-ipad-helper";
@@ -824,31 +986,86 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 : '';
             bar.innerHTML = `
                 ${homeBtnHtml}
+                <button id="craft-mod-btn" class="helper-btn" title="Toggle Pro Modifier & Shortcut Pad (Shift / Ctrl / Alt / Space)">⌘ Pad</button>
                 <button id="craft-undo-btn" class="helper-btn" title="Undo (Cmd+Z)">↩️</button>
                 <button id="craft-redo-btn" class="helper-btn" title="Redo (Cmd+Y)">↪️</button>
                 <button id="craft-del-btn" class="helper-btn" title="Delete Selected">⌫</button>
                 <button id="craft-rc-btn" class="helper-btn" title="Tap then touch canvas to Right-Click">Right-Click</button>
                 <button id="craft-kb-btn" class="helper-btn" title="Toggle iPad On-Screen Keyboard">⌨️</button>
                 <button id="craft-reload-btn" class="helper-btn" title="Check for Offline OTA Update (v${CRAFT_APP_VERSION})">🔄</button>
+                <button id="craft-help-btn" class="helper-btn" title="iPadOS Touch & Gesture Guide">?</button>
                 <button id="craft-toggle-btn" title="Tap to open tools, or drag to move">⚙️</button>
             `;
             document.body.appendChild(bar);
 
+            const modPad = document.createElement("div");
+            modPad.id = "craft-mod-pad";
+            modPad.innerHTML = `
+                <div class="mod-row">
+                    <span id="craft-mod-drag" class="mod-drag" title="Drag Modifier Pad">⠿</span>
+                    <button data-mod="shift" title="Tap to lock or Hold while drawing (Shift)">⇧ Shift</button>
+                    <button data-mod="ctrl" title="Tap to lock or Hold (Ctrl / Cmd)">⌘ Ctrl</button>
+                    <button data-mod="alt" title="Tap to lock or Hold (Alt / Option)">⌥ Alt</button>
+                    <button data-mod="space" title="Tap to lock or Hold to Pan (Space)">␣ Pan</button>
+                </div>
+                <div class="mod-row">
+                    <button class="quick-btn" data-act="copy" title="Copy (Cmd+C)">Copy</button>
+                    <button class="quick-btn" data-act="paste" title="Paste (Cmd+V)">Paste</button>
+                    <button class="quick-btn" data-act="save" title="Save (Cmd+S)">Save</button>
+                    <button class="quick-btn" data-act="fit" title="Zoom to Fit (Cmd+0)">Fit</button>
+                    <button class="quick-btn" data-act="all" title="Select All (Cmd+A)">All</button>
+                    <button class="quick-btn" data-act="cmdk" title="Command Palette (Cmd+K)">⌘K</button>
+                </div>
+            `;
+            document.body.appendChild(modPad);
+
+            const rcRing = document.createElement("div");
+            rcRing.id = "craft-rc-ring";
+            document.body.appendChild(rcRing);
+
+            const helpModal = document.createElement("div");
+            helpModal.id = "craft-help-modal";
+            helpModal.innerHTML = `
+                <div id="craft-help-card">
+                    <h3><span>iPadOS Pro Controls</span><span style="font-size:11px;color:#7fb0ff;font-weight:600;">v${CRAFT_APP_VERSION}</span></h3>
+                    <ul>
+                        <li><strong>2-Finger Tap / 3-Finger Tap:</strong> Instant Undo / Redo</li>
+                        <li><strong>2-Finger Drag / Pinch:</strong> Smooth canvas Pan &amp; cursor-centered Zoom</li>
+                        <li><strong>Long-Press (1 Finger):</strong> Opens desktop Right-Click menu (Pencil-safe)</li>
+                        <li><strong>⌘ Pad (Shift / Ctrl / Alt / Space):</strong> Hold with thumb while drawing or tap to toggle-lock, plus 1-tap Copy, Paste, Save, Fit &amp; ⌘K</li>
+                        <li><strong>Apple Pencil Double-Tap:</strong> Switches Eraser / Brush / Eyedropper</li>
+                        <li><strong>Magic Keyboard &amp; Mouse:</strong> Dock auto-fades out of your way automatically</li>
+                    </ul>
+                    <button id="craft-help-close" type="button">Got It</button>
+                </div>
+            `;
+            document.body.appendChild(helpModal);
+
+            function isOverlayTarget(el) {
+                return Boolean(el && (bar.contains(el) || modPad.contains(el) || helpModal.contains(el)));
+            }
+
+            let hardwareDesktopConnected = false;
             window.__craftSetHardwareInput = function(hasKeyboard, hasMouse) {
-                bar.classList.toggle("desktop-subtle", Boolean(hasKeyboard || hasMouse));
+                hardwareDesktopConnected = Boolean(hasKeyboard || hasMouse);
+                bar.classList.toggle("desktop-subtle", hardwareDesktopConnected);
             };
             window.__craftSetUpdateBadge = function(hasUpdate) {
                 bar.classList.toggle("has-update", Boolean(hasUpdate));
             };
 
-            function clampBarToViewport() {
-                if (bar.style.left && bar.style.left !== "auto") {
-                    const rect = bar.getBoundingClientRect();
+            function clampElToViewport(el, minTop) {
+                if (el.style.left && el.style.left !== "auto") {
+                    const rect = el.getBoundingClientRect();
                     const maxLeft = Math.max(6, window.innerWidth - rect.width - 6);
-                    const maxTop = Math.max(6, window.innerHeight - rect.height - 6);
-                    bar.style.left = Math.min(Math.max(6, parseFloat(bar.style.left) || 6), maxLeft) + "px";
-                    bar.style.top = Math.min(Math.max(6, parseFloat(bar.style.top) || 6), maxTop) + "px";
+                    const maxTop = Math.max(minTop, window.innerHeight - rect.height - 6);
+                    el.style.left = Math.min(Math.max(6, parseFloat(el.style.left) || 6), maxLeft) + "px";
+                    el.style.top = Math.min(Math.max(minTop, parseFloat(el.style.top) || minTop), maxTop) + "px";
                 }
+            }
+            function clampBarToViewport() {
+                clampElToViewport(bar, 6);
+                clampElToViewport(modPad, 6);
             }
             try {
                 const savedPos = JSON.parse(localStorage.getItem("craft_helper_pos") || "null");
@@ -866,13 +1083,121 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             });
 
             const homeBtn = document.getElementById("craft-home-btn");
+            const modBtn = document.getElementById("craft-mod-btn");
             const undoBtn = document.getElementById("craft-undo-btn");
             const redoBtn = document.getElementById("craft-redo-btn");
             const delBtn = document.getElementById("craft-del-btn");
             const rcBtn = document.getElementById("craft-rc-btn");
             const kbBtn = document.getElementById("craft-kb-btn");
             const reloadBtn = document.getElementById("craft-reload-btn");
+            const helpBtn = document.getElementById("craft-help-btn");
             const toggleBtn = document.getElementById("craft-toggle-btn");
+            const modDrag = document.getElementById("craft-mod-drag");
+            const helpClose = document.getElementById("craft-help-close");
+
+            // Virtual Hold-or-Toggle Modifiers (Shift / Ctrl / Alt / Space)
+            const MOD_KEYS = {
+                shift: { key: "Shift", code: "ShiftLeft", keyCode: 16 },
+                ctrl:  { key: "Control", code: "ControlLeft", keyCode: 17 },
+                alt:   { key: "Alt", code: "AltLeft", keyCode: 18 },
+                space: { key: " ", code: "Space", keyCode: 32 }
+            };
+            const modActive = { shift: false, ctrl: false, alt: false, space: false };
+
+            function setModifierState(name, active) {
+                const spec = MOD_KEYS[name];
+                if (!spec || modActive[name] === active) return;
+                modActive[name] = active;
+                const btn = modPad.querySelector('button[data-mod="' + name + '"]');
+                if (btn) btn.classList.toggle("active", active);
+                const target = document.querySelector("canvas") || window;
+                const opts = {
+                    key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode,
+                    shiftKey: modActive.shift, ctrlKey: modActive.ctrl, metaKey: modActive.ctrl, altKey: modActive.alt,
+                    bubbles: true, cancelable: true
+                };
+                target.dispatchEvent(new KeyboardEvent(active ? "keydown" : "keyup", opts));
+                if (name === "ctrl") {
+                    target.dispatchEvent(new KeyboardEvent(active ? "keydown" : "keyup", {
+                        ...opts, key: "Meta", code: "MetaLeft", keyCode: 91, which: 91
+                    }));
+                }
+            }
+
+            function releaseAllModifiers() {
+                ["shift", "ctrl", "alt", "space"].forEach(function(m) { setModifierState(m, false); });
+            }
+            window.addEventListener("blur", releaseAllModifiers);
+            document.addEventListener("visibilitychange", function() {
+                if (document.hidden) releaseAllModifiers();
+            });
+
+            modPad.querySelectorAll("button[data-mod]").forEach(function(btn) {
+                const name = btn.getAttribute("data-mod");
+                let downAt = 0;
+                let wasActiveAtDown = false;
+                btn.addEventListener("pointerdown", function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    downAt = Date.now();
+                    wasActiveAtDown = modActive[name];
+                    if (!wasActiveAtDown) {
+                        setModifierState(name, true);
+                        triggerHaptic("selection");
+                    }
+                });
+                btn.addEventListener("pointerup", function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    const heldMs = Date.now() - downAt;
+                    if (wasActiveAtDown) {
+                        setModifierState(name, false);
+                        triggerHaptic("selection");
+                    } else if (heldMs > 240) {
+                        // Momentary thumb-hold released automatically
+                        setModifierState(name, false);
+                    }
+                });
+                btn.addEventListener("pointercancel", function() {
+                    if (!wasActiveAtDown) setModifierState(name, false);
+                });
+            });
+
+            modPad.querySelectorAll("button[data-act]").forEach(function(btn) {
+                btn.addEventListener("pointerdown", function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    const act = btn.getAttribute("data-act");
+                    triggerHaptic("light");
+                    if (act === "copy") { sendKeyShortcut("c", "KeyC", 67, true, false); showToast("📋 Copy"); }
+                    else if (act === "paste") { sendKeyShortcut("v", "KeyV", 86, true, false); showToast("📋 Paste"); }
+                    else if (act === "save") { sendKeyShortcut("s", "KeyS", 83, true, false); showToast("💾 Save"); }
+                    else if (act === "fit") { sendKeyShortcut("0", "Digit0", 48, true, false); showToast("🔍 Fit View"); }
+                    else if (act === "all") { sendKeyShortcut("a", "KeyA", 65, true, false); showToast("☑️ Select All"); }
+                    else if (act === "cmdk") { sendKeyShortcut("k", "KeyK", 75, true, false); showToast("⌘K Commands"); }
+                });
+            });
+
+            // Draggable Modifier Pad handle
+            let modDragStart = null;
+            modDrag.addEventListener("pointerdown", function(e) {
+                e.stopPropagation();
+                modDrag.setPointerCapture(e.pointerId);
+                const rect = modPad.getBoundingClientRect();
+                modDragStart = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
+            });
+            modDrag.addEventListener("pointermove", function(e) {
+                if (!modDragStart) return;
+                const rect = modPad.getBoundingClientRect();
+                modPad.style.left = Math.min(Math.max(6, modDragStart.left + (e.clientX - modDragStart.x)), window.innerWidth - rect.width - 6) + "px";
+                modPad.style.top = Math.min(Math.max(6, modDragStart.top + (e.clientY - modDragStart.y)), window.innerHeight - rect.height - 6) + "px";
+                modPad.style.bottom = "auto";
+            });
+            modDrag.addEventListener("pointerup", function(e) {
+                if (!modDragStart) return;
+                e.stopPropagation();
+                modDragStart = null;
+            });
 
             let dragStart = null;
             let didDragPill = false;
@@ -907,6 +1232,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 } else {
                     bar.classList.toggle("collapsed");
                     clampBarToViewport();
+                    triggerHaptic("selection");
                 }
                 dragStart = null;
                 didDragPill = false;
@@ -916,21 +1242,34 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 homeBtn.addEventListener("pointerdown", function(e) {
                     e.stopPropagation();
                     e.preventDefault();
+                    releaseAllModifiers();
+                    triggerHaptic("light");
                     if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftReturnHome) {
                         window.webkit.messageHandlers.craftReturnHome.postMessage({});
                     }
                 });
             }
+            modBtn.addEventListener("pointerdown", function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                const isOpen = modPad.classList.toggle("open");
+                modBtn.classList.toggle("active", isOpen);
+                if (!isOpen) releaseAllModifiers();
+                clampElToViewport(modPad, 6);
+                triggerHaptic("selection");
+            });
             undoBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
                 e.preventDefault();
                 sendKeyShortcut("z", "KeyZ", 90, true, false);
+                triggerHaptic("light");
                 showToast("↩️ Undo");
             });
             redoBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
                 e.preventDefault();
                 sendKeyShortcut("y", "KeyY", 89, true, false);
+                triggerHaptic("light");
                 showToast("↪️ Redo");
             });
             delBtn.addEventListener("pointerdown", function(e) {
@@ -938,12 +1277,14 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 e.preventDefault();
                 sendKeyShortcut("Delete", "Delete", 46, false, false);
                 sendKeyShortcut("Backspace", "Backspace", 8, false, false);
+                triggerHaptic("light");
             });
             rcBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
                 e.preventDefault();
                 isRightClickArmed = !isRightClickArmed;
                 rcBtn.classList.toggle("active", isRightClickArmed);
+                triggerHaptic("selection");
                 if (isRightClickArmed) showToast("Tap canvas to Right-Click");
             });
 
@@ -962,6 +1303,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             reloadBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
                 e.preventDefault();
+                triggerHaptic("light");
                 if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftCheckUpdate) {
                     window.webkit.messageHandlers.craftCheckUpdate.postMessage({});
                 } else {
@@ -969,22 +1311,28 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 }
             });
 
-            window.addEventListener("pointerdown", function(e) {
-                if (!isRightClickArmed) return;
-                if (bar.contains(e.target)) return;
-                isRightClickArmed = false;
-                rcBtn.classList.remove("active");
-                e.stopImmediatePropagation();
+            helpBtn.addEventListener("pointerdown", function(e) {
+                e.stopPropagation();
                 e.preventDefault();
+                helpModal.classList.add("open");
+                triggerHaptic("selection");
+            });
+            helpClose.addEventListener("click", function(e) {
+                e.stopPropagation();
+                helpModal.classList.remove("open");
+            });
+            helpModal.addEventListener("click", function(e) {
+                if (e.target === helpModal) helpModal.classList.remove("open");
+            });
 
-                const target = e.target;
+            function dispatchRightClickAt(target, clientX, clientY, screenX, screenY) {
                 const opts = {
                     bubbles: true,
                     cancelable: true,
-                    clientX: e.clientX,
-                    clientY: e.clientY,
-                    screenX: e.screenX,
-                    screenY: e.screenY,
+                    clientX: clientX,
+                    clientY: clientY,
+                    screenX: screenX || clientX,
+                    screenY: screenY || clientY,
                     button: 2,
                     buttons: 2
                 };
@@ -993,21 +1341,108 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 target.dispatchEvent(new MouseEvent("contextmenu", opts));
                 target.dispatchEvent(new PointerEvent("pointerup", { ...opts, buttons: 0 }));
                 target.dispatchEvent(new MouseEvent("mouseup", { ...opts, buttons: 0 }));
+            }
+
+            function flashRightClickRing(x, y) {
+                rcRing.style.left = x + "px";
+                rcRing.style.top = y + "px";
+                rcRing.classList.add("pop");
+                setTimeout(function() { rcRing.classList.remove("pop"); }, 220);
+            }
+
+            // Touch-only Long-Press Right-Click (520ms stationary finger, strictly excluded for mouse & Apple Pencil)
+            let longPressTimer = null;
+            let longPressOrigin = null;
+            let activeTouchPointers = new Set();
+
+            function cancelLongPress() {
+                if (longPressTimer) {
+                    clearTimeout(longPressTimer);
+                    longPressTimer = null;
+                }
+                longPressOrigin = null;
+            }
+
+            window.addEventListener("pointerdown", function(e) {
+                // Smart live desktop/touch dock auto-fade
+                if (e.pointerType === "mouse") {
+                    bar.classList.add("desktop-subtle");
+                } else if ((e.pointerType === "touch" || e.pointerType === "pen") && !hardwareDesktopConnected) {
+                    bar.classList.remove("desktop-subtle");
+                }
+
+                if (isOverlayTarget(e.target)) return;
+
+                if (isRightClickArmed) {
+                    isRightClickArmed = false;
+                    rcBtn.classList.remove("active");
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    triggerHaptic("medium");
+                    flashRightClickRing(e.clientX, e.clientY);
+                    dispatchRightClickAt(e.target, e.clientX, e.clientY, e.screenX, e.screenY);
+                    return;
+                }
+
+                if (e.pointerType === "touch") {
+                    activeTouchPointers.add(e.pointerId);
+                    if (activeTouchPointers.size === 1 && !modActive.space) {
+                        cancelLongPress();
+                        const target = e.target;
+                        const cx = e.clientX, cy = e.clientY, sx = e.screenX, sy = e.screenY;
+                        longPressOrigin = { id: e.pointerId, x: cx, y: cy };
+                        longPressTimer = setTimeout(function() {
+                            longPressTimer = null;
+                            if (activeTouchPointers.size === 1) {
+                                triggerHaptic("medium");
+                                flashRightClickRing(cx, cy);
+                                dispatchRightClickAt(target, cx, cy, sx, sy);
+                            }
+                        }, 520);
+                    } else {
+                        cancelLongPress();
+                    }
+                }
             }, true);
 
+            window.addEventListener("pointermove", function(e) {
+                if (longPressOrigin && e.pointerId === longPressOrigin.id) {
+                    if (Math.hypot(e.clientX - longPressOrigin.x, e.clientY - longPressOrigin.y) > 10) {
+                        cancelLongPress();
+                    }
+                }
+            }, { passive: true });
+
+            function handleTouchPointerEnd(e) {
+                if (e.pointerType === "touch") {
+                    activeTouchPointers.delete(e.pointerId);
+                    if (!longPressOrigin || e.pointerId === longPressOrigin.id) {
+                        cancelLongPress();
+                    }
+                }
+            }
+            window.addEventListener("pointerup", handleTouchPointerEnd, { passive: true });
+            window.addEventListener("pointercancel", handleTouchPointerEnd, { passive: true });
+
+            // Passive 2-Finger Simultaneous Pan + Pinch-Zoom, plus 2-Finger Undo / 3-Finger Redo
             let touchState = null;
             window.addEventListener("touchstart", function(e) {
-                if (bar.contains(e.target)) return;
+                if (isOverlayTarget(e.target)) return;
                 const count = e.touches.length;
                 if (count >= 2) {
+                    cancelLongPress();
                     const pts = [];
                     for (let i = 0; i < count; i++) pts.push({ x: e.touches[i].clientX, y: e.touches[i].clientY });
                     const dist = count === 2 ? Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) : 0;
+                    const midX = count === 2 ? (pts[0].x + pts[1].x) / 2 : 0;
+                    const midY = count === 2 ? (pts[0].y + pts[1].y) / 2 : 0;
                     touchState = {
                         maxFingers: Math.max(touchState ? touchState.maxFingers : 0, count),
                         startTime: touchState ? touchState.startTime : Date.now(),
                         startPts: pts,
                         lastDist: dist,
+                        lastMidX: midX,
+                        lastMidY: midY,
                         maxMove: touchState ? touchState.maxMove : 0
                     };
                 }
@@ -1023,22 +1458,40 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     if (count === 2) {
                         const x0 = e.touches[0].clientX, y0 = e.touches[0].clientY;
                         const x1 = e.touches[1].clientX, y1 = e.touches[1].clientY;
+                        const midX = (x0 + x1) / 2;
+                        const midY = (y0 + y1) / 2;
                         const newDist = Math.hypot(x1 - x0, y1 - y0);
                         const deltaDist = touchState.lastDist - newDist;
-                        if (Math.abs(deltaDist) > 3 && touchState.maxMove > 12) {
-                            const canvas = document.querySelector("canvas");
-                            if (canvas) {
+                        const panDx = midX - touchState.lastMidX;
+                        const panDy = midY - touchState.lastMidY;
+                        const canvas = document.querySelector("canvas");
+                        if (canvas && touchState.maxMove > 10) {
+                            if (Math.abs(deltaDist) > 2.5) {
                                 canvas.dispatchEvent(new WheelEvent("wheel", {
-                                    deltaY: deltaDist * 1.4,
+                                    deltaY: deltaDist * 1.45,
                                     ctrlKey: true,
                                     metaKey: true,
-                                    clientX: (x0 + x1) / 2,
-                                    clientY: (y0 + y1) / 2,
+                                    clientX: midX,
+                                    clientY: midY,
                                     bubbles: true,
                                     cancelable: true
                                 }));
+                                touchState.lastDist = newDist;
                             }
-                            touchState.lastDist = newDist;
+                            if (Math.abs(panDx) > 1.5 || Math.abs(panDy) > 1.5) {
+                                canvas.dispatchEvent(new WheelEvent("wheel", {
+                                    deltaX: -panDx * 1.3,
+                                    deltaY: -panDy * 1.3,
+                                    ctrlKey: false,
+                                    metaKey: false,
+                                    clientX: midX,
+                                    clientY: midY,
+                                    bubbles: true,
+                                    cancelable: true
+                                }));
+                                touchState.lastMidX = midX;
+                                touchState.lastMidY = midY;
+                            }
                         }
                     }
                 }
@@ -1051,9 +1504,11 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     if (elapsed < 260 && touchState.maxMove < 14) {
                         if (touchState.maxFingers === 2) {
                             sendKeyShortcut("z", "KeyZ", 90, true, false);
+                            triggerHaptic("light");
                             showToast("↩️ Undo");
                         } else if (touchState.maxFingers === 3) {
                             sendKeyShortcut("y", "KeyY", 89, true, false);
+                            triggerHaptic("light");
                             showToast("↪️ Redo");
                         }
                     }

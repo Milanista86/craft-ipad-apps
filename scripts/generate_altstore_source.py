@@ -19,7 +19,7 @@ from pathlib import Path
 PAGES_BASE = "https://milanista86.github.io/craft-ipad-apps"
 REPO_SLUG = "Milanista86/craft-ipad-apps"
 RELEASE_TAG = "v1.0.0"
-ALL_IN_ONE_VERSION = "2.0.0"
+ALL_IN_ONE_VERSION = "2.1.0"
 
 ALL_IN_ONE_APP = {
     "id": "artcraft",
@@ -313,9 +313,9 @@ def build_altstore_source(
                 "buildVersion": default_build_num,
                 "date": aio_updated,
                 "localizedDescription": (
-                    f"ArtCraft Studio v{aio_ver} (All-in-One): Access all 13 desktop ArtCraft apps in 1 single "
-                    f"App ID slot! Includes on-demand SHA-256 offline downloads, built-in storage & update manager, "
-                    f"smart Files app routing, Apple Pencil double-tap, and Stage Manager multi-window."
+                    f"ArtCraft Studio v{aio_ver} (All-in-One + Pro Touch Controls): Access all 13 desktop ArtCraft apps in 1 single "
+                    f"App ID slot! Now includes the floating ⌘ Modifier & Quick-Action Pad (Shift/Ctrl/Alt/Space + Copy/Paste/Save/Fit/⌘K), "
+                    f"2-finger Pan + Pinch-Zoom, Pencil-safe Long-Press Right-Click, native iPadOS haptics, and smart Magic Keyboard/Mouse auto-fade."
                 ),
                 "downloadURL": f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{aio_ipa}",
                 "size": aio_size,

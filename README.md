@@ -140,14 +140,15 @@ Prefer a separate Home Screen icon for each app (e.g., if you have a paid Apple 
 > **100% Desktop Mouse, Trackpad & Keyboard Preservation:** All touch and gesture helpers are passive (`{ passive: true }`) and never intercept external mouse, Magic Keyboard trackpad, physical keyboard shortcuts, Apple Pencil drawing, or single-finger interactions.
 
 1. **Zero-PC Offline OTA Auto-Updater (Native `.ipa`):** Native apps silently check `version.json` every 12 hours (or immediately when tapping `⚙️ → 🔄`). When `@storytold` publishes a newer release, a green dot appears on `⚙️`—tapping **Update Now** downloads and verifies every file's SHA-256 checksum into local offline storage without losing any saved settings or `IndexedDB` data.
-2. **Draggable Floating Touch & Apple Pencil Dock (`⚙️`):** Hold and drag `⚙️` anywhere on screen (position saved automatically), or tap to access:
-   * **`↩️` Undo & `↪️` Redo**, **`⌫` Delete**, **`Right-Click`** (tap to arm, then touch canvas), **`⌨️` On-Screen Keyboard**, and **`🔄` Update / Reload**.
-   * **Desktop Auto-Fade (Native `.ipa`):** Automatically fades `⚙️` out of the way when a Magic Keyboard or external mouse is connected, reappearing on hover or touch.
-3. **Procreate-Style Multi-Touch & Apple Pencil Gestures:**
-   * **Two-Finger Tap:** Instant Undo (`Cmd+Z`)
-   * **Three-Finger Tap:** Instant Redo (`Cmd+Y`)
-   * **Two-Finger Pinch:** Smooth cursor-centered zoom
-   * **Apple Pencil Double-Tap (Native `.ipa`):** Respects your iPadOS Pencil double-tap preference (Eraser / Brush / Eyedropper) via `UIPencilInteraction`.
+2. **Pro Touch & Modifier Pad (`⚙️ → ⌘ Pad`) — Effortless Tablet-Only Editing:**
+   * **Hold-or-Toggle Modifiers (Affinity-Style):** Tap to lock or hold with your thumb while drawing/dragging with Apple Pencil for **`⇧ Shift`** (constrain / straight lines / multi-select), **`⌘ Ctrl`**, **`⌥ Alt`** (duplicate / eyedropper), and **`␣ Pan`** (`Space` hand tool)—auto-releases cleanly on blur so modifiers never get stuck.
+   * **1-Tap Quick Actions:** Instant **`Copy`** (`⌘C`), **`Paste`** (`⌘V`), **`Save`** (`⌘S`), **`Fit`** (`⌘0`), **`All`** (`⌘A`), and **`⌘K`** Command Palette right on the floating draggable pad.
+   * **Draggable Tool Dock (`⚙️`) & Built-in `?` Guide:** Hold and drag `⚙️` anywhere on screen (position saved automatically), tap **`?`** anytime for a quick gesture cheat sheet, and enjoy **live Desktop Auto-Fade** whenever a Magic Keyboard, trackpad, or external mouse is used.
+3. **Procreate-Style Multi-Touch, Long-Press Right-Click & Native Haptics:**
+   * **Two-Finger Tap / Three-Finger Tap:** Instant Undo (`Cmd+Z`) / Redo (`Cmd+Y`) with crisp native iPadOS haptic feedback
+   * **Two-Finger Drag & Pinch:** Simultaneous smooth canvas Pan and cursor-centered Zoom
+   * **Long-Press (1 Finger, Pencil-Safe):** Hold 1 finger for 0.5s to open desktop Right-Click context menus—strictly excluded for Mouse and Apple Pencil so slow shading or clicking is never interrupted
+   * **Apple Pencil Double-Tap (Native `.ipa`):** Respects your iPadOS Pencil double-tap preference (Eraser / Brush / Eyedropper) via `UIPencilInteraction` with tactile haptic confirmation.
 4. **Native iPadOS Files Integration (Open In & Streaming Save):**
    * **Open In from Files / AirDrop:** Each `.ipa` registers its native file types (`.psd`, `.docx`, `.pdf`, `.svg`, `.xlsx`, `.pptx`, audio/video, etc.) so files opened from the iPad **Files** app drop straight onto the app canvas.
    * **Zero-RAM-Spike Exports:** Native `.ipa` apps stream exported binaries directly to disk via localhost `POST /__craft_export` and open iPadOS's native `UIDocumentPickerViewController` (`On My iPad`, `iCloud Drive`, USB-C drives).
