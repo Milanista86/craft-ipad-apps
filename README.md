@@ -60,33 +60,6 @@
 
 ---
 
-## 📸 Running Live on iPad Pro
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <a href="assets/screenshots/artcraft-studio-ipad.png"><img src="assets/screenshots/artcraft-studio-ipad.png" alt="ArtCraft Studio All-in-One Launcher on iPad Pro" /></a><br>
-      <strong>ArtCraft Studio (All-in-One)</strong> — All 13 desktop apps in 1 sideload slot with offline caching
-    </td>
-    <td width="50%" align="center">
-      <a href="assets/screenshots/pdfcraft-ipad.png"><img src="assets/screenshots/pdfcraft-ipad.png" alt="PdfCraft desktop PDF workbench on iPad Pro" /></a><br>
-      <strong>PdfCraft</strong> — Desktop PDF editor, OCR, redaction &amp; forms running edge-to-edge
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <a href="assets/screenshots/wordcraft-ipad.png"><img src="assets/screenshots/wordcraft-ipad.png" alt="WordCraft desktop word processor on iPad Pro" /></a><br>
-      <strong>WordCraft</strong> — Desktop Ribbon word processor with native DOCX / ODT templates
-    </td>
-    <td width="50%" align="center">
-      <a href="assets/screenshots/photocraft-ipad.png"><img src="assets/screenshots/photocraft-ipad.png" alt="PhotoCraft desktop photo editor on iPad Pro" /></a><br>
-      <strong>PhotoCraft</strong> — Layered PSD &amp; raster studio with full desktop menu bar &amp; Apple Pencil
-    </td>
-  </tr>
-</table>
-
----
-
 ## Overview
 
 The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an open-source family of 13 clean-room desktop creative, productivity, audio, and CAD applications written from scratch in pure Rust (`egui` + `eframe` + `wgpu`).
