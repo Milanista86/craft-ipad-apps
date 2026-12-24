@@ -302,7 +302,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
     }
 
     private func promptAndInstallOTA(currentVersion: String, manifest: OTABundleManager.RemoteVersionManifest) {
-        let totalMB = Double(manifest.files.reduce(0) { $0 + $1.size }) / (1024.0 * 1024.0)
+        let totalMB = Double(manifest.files.reduce(Int64(0)) { $0 + $1.size }) / (1024.0 * 1024.0)
         let sizeText = String(format: "%.1f MB", totalMB)
         let alert = UIAlertController(
             title: "Update Available",

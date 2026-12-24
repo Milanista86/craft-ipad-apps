@@ -192,7 +192,7 @@ final class LocalAssetServer {
             }
 
             if let headerRange = accumulated.range(of: Self.headerTerminator) {
-                let headerData = accumulated[..<headerRange.lowerBound]
+                let headerData = Data(accumulated[..<headerRange.lowerBound])
                 let initialBody = Data(accumulated[headerRange.upperBound...])
                 self.dispatchRequest(connection: connection, headerData: headerData, initialBody: initialBody)
                 return
