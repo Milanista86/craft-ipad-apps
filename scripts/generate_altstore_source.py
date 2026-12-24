@@ -19,22 +19,22 @@ from pathlib import Path
 PAGES_BASE = "https://milanista86.github.io/craft-ipad-apps"
 REPO_SLUG = "Milanista86/craft-ipad-apps"
 RELEASE_TAG = "v1.0.0"
-ALL_IN_ONE_VERSION = "2.1.2"
+ALL_IN_ONE_VERSION = "2.2.0"
 
 ALL_IN_ONE_APP = {
     "id": "artcraft",
     "name": "ArtCraft Studio",
     "ipa_name": "ArtCraft-iPad.ipa",
     "bundle_id": "com.craftsuite.artcraft",
-    "subtitle": "All 13 Desktop Apps in 1 App Slot (Free Apple ID Friendly)",
+    "subtitle": "All 15 Desktop Apps in 1 App Slot (Free Apple ID Friendly)",
     "desc": (
         "All-in-One native iPadOS studio launcher giving you PhotoCraft, WordCraft, PdfCraft, VectorCraft, "
-        "DesignCraft, LightCraft, FilmCraft, EffectCraft, FigCraft, GridCraft, DeckCraft, SoundCraft, and "
-        "CADCraft inside ONE single sideloaded App ID slot.\n\n"
-        "• Ultra-lightweight ~1.5 MB installer — downloads & caches only the apps you use for 100% offline work\n"
+        "DesignCraft, LightCraft, FilmCraft, EffectCraft, FigCraft, MaterialCraft, TextureCraft, GridCraft, "
+        "DeckCraft, SoundCraft, and CADCraft inside ONE single sideloaded App ID slot.\n\n"
+        "• Ultra-lightweight ~215 KB installer — downloads & caches only the apps you use for 100% offline work\n"
         "• Built-in SHA-256 verified offline OTA updates & storage manager (long-press any app card)\n"
-        "• Isolated localhost origin per app so every app keeps its own saved state & settings\n"
-        "• Smart iPadOS Files app 'Open In...' auto-routing (.psd → PhotoCraft, .docx → WordCraft, .pdf → PdfCraft, etc.)\n"
+        "• Dedicated floating ⌨️ Keyboard Bar + ⌘ Modifier Pad (Shift+Click, Alt+Drag) + 2-finger Pan/Zoom + haptics\n"
+        "• Smart iPadOS Files app 'Open In...' auto-routing (.psd, .docx, .pdf, .svg, .sbs, .obj, .glb & more)\n"
         "• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support"
     ),
     "color": "#2D81FF",
@@ -157,6 +157,24 @@ APP_CATALOG = [
         "subtitle": "UI/UX Design (Figma Alternative)",
         "desc": "Infinite-canvas interface design, auto-layout frames, variants & design tokens, vector networks, and interactive prototyping.",
         "color": "#02DA96",
+        "category": "photo-video",
+    },
+    {
+        "id": "materialcraft",
+        "name": "MaterialCraft",
+        "bundle_id": "com.craftsuite.materialcraft",
+        "subtitle": "3D Node Materials (Substance Designer Alt)",
+        "desc": "Node-based procedural PBR material authoring, real-time 3D viewport preview, noise generators, and SBS/EXR texture export.",
+        "color": "#178A9C",
+        "category": "photo-video",
+    },
+    {
+        "id": "texturecraft",
+        "name": "TextureCraft",
+        "bundle_id": "com.craftsuite.texturecraft",
+        "subtitle": "3D Texture Painting (Substance Painter Alt)",
+        "desc": "Real-time 3D PBR texture painting directly on meshes, smart masks, multi-channel brush engine, HDRI lighting, and OBJ/GLB support.",
+        "color": "#C2672B",
         "category": "photo-video",
     },
     {
@@ -313,9 +331,9 @@ def build_altstore_source(
                 "buildVersion": default_build_num,
                 "date": aio_updated,
                 "localizedDescription": (
-                    f"ArtCraft Studio v{aio_ver}: Dedicated floating ⌨️ Keyboard Bar (stays open reliably on iPadOS with Esc/Tab/Arrows/Done), "
-                    f"true Shift+Click & Alt+Drag via ⌘ Pad, macOS Cmd+Shift+Z Redo, single-key Backspace Delete, precision Right-Click, "
-                    f"zero-leak overlay controls, 2-finger Pan/Zoom, and native haptics across all 13 desktop apps."
+                    f"ArtCraft Studio v{aio_ver}: Expanded to ALL 15 desktop ArtCraft apps (NEW: MaterialCraft 3D node materials & "
+                    f"TextureCraft 3D mesh painting!) inside 1 single App ID slot, plus the floating ⌨️ Keyboard Bar, ⌘ Modifier Pad "
+                    f"(Shift+Click & Alt+Drag), 2-finger Pan/Zoom, Pencil-safe Long-Press Right-Click, and native haptics."
                 ),
                 "downloadURL": f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{aio_ipa}",
                 "size": aio_size,
@@ -388,11 +406,11 @@ def build_altstore_source(
     return {
         "name": "ArtCraft Suite for iPadOS",
         "identifier": "com.craftsuite.ipad.source",
-        "subtitle": "All-in-One Studio + 13 Open-Source Desktop Creative, Office, Audio & CAD Apps",
+        "subtitle": "All-in-One Studio + 15 Open-Source Desktop Creative, 3D, Office, Audio & CAD Apps",
         "description": (
-            "Unofficial community iPadOS adaptation of all 13 pure-Rust desktop applications by ArtCraft (@storytold). "
-            "Install ArtCraft Studio (all 13 apps in 1 single App ID slot) or individual standalone .ipa apps with "
-            "automatic weekly updates in SideStore, AltStore, and Feather."
+            "Unofficial community iPadOS adaptation of all 15 pure-Rust desktop applications by ArtCraft (@storytold), "
+            "including the new MaterialCraft and TextureCraft 3D studios. Install ArtCraft Studio (all 15 apps in 1 single App ID slot) "
+            "or individual standalone .ipa apps with automatic weekly updates in SideStore, AltStore, and Feather."
         ),
         "iconURL": f"{PAGES_BASE}/artcraft-icon.png",
         "headerURL": f"{PAGES_BASE}/social-preview.png",
@@ -403,14 +421,15 @@ def build_altstore_source(
             "com.craftsuite.photocraft",
             "com.craftsuite.wordcraft",
             "com.craftsuite.pdfcraft",
-            "com.craftsuite.vectorcraft",
+            "com.craftsuite.materialcraft",
+            "com.craftsuite.texturecraft",
         ],
         "apps": apps_list,
         "news": [
             {
-                "title": "NEW: ArtCraft Studio — All 13 Desktop Apps in 1 App Slot!",
-                "identifier": "artcraft-studio-all-in-one-v2",
-                "caption": "Free Apple ID? Install ArtCraft Studio (only ~1.5 MB) to unlock PhotoCraft, WordCraft, PdfCraft & 10 more desktop apps inside 1 single sideload slot with on-demand offline downloads.",
+                "title": "NEW: 15 Desktop Apps — MaterialCraft & TextureCraft 3D Studios Added!",
+                "identifier": "artcraft-studio-15-apps-v22",
+                "caption": "ArtCraft Studio v2.2.0 now includes all 15 desktop apps (including 3D PBR MaterialCraft & TextureCraft) in 1 single sideload slot, plus Pro Touch Controls and floating Keyboard Bar.",
                 "date": now_iso,
                 "tintColor": "#2D81FF",
                 "imageURL": f"{PAGES_BASE}/social-preview.png",

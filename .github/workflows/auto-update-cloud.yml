@@ -1,4 +1,4 @@
-name: Build & Auto-Update Complete 13-App Cloud Hub (GitHub Pages)
+name: Build & Auto-Update Complete 15-App Cloud Hub (GitHub Pages)
 
 on:
   push:
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   deploy-cloud-suite:
-    name: Build & Deploy All 13 ArtCraft Apps to GitHub Pages
+    name: Build & Deploy All 15 ArtCraft Apps to GitHub Pages
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout main branch
@@ -35,7 +35,7 @@ jobs:
       - name: Install Python Pillow
         run: pip install --quiet Pillow
 
-      - name: Build All 13 ArtCraft iPad Web Apps, Hub, OTA Manifests & AltStore Source
+      - name: Build All 15 ArtCraft iPad Web Apps, Hub, OTA Manifests & AltStore Source
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/build_cloud_hub.py
@@ -49,7 +49,7 @@ jobs:
           git config user.email "builder@local"
           git checkout -b gh-pages
           git add .
-          git commit -m "Deploy complete 13-app ArtCraft Suite for iPadOS"
+          git commit -m "Deploy complete 15-app ArtCraft Suite for iPadOS"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
 
       - name: Open Failure Alert Issue on Scheduled Outage

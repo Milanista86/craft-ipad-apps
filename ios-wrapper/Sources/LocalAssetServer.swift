@@ -560,13 +560,16 @@ final class LocalAssetServer {
         case "png": return "image/png"
         case "jpg", "jpeg": return "image/jpeg"
         case "webp": return "image/webp"
+        case "bmp": return "image/bmp"
         case "ico": return "image/x-icon"
         case "ttf": return "font/ttf"
         case "otf": return "font/otf"
         case "woff": return "font/woff"
         case "woff2": return "font/woff2"
         case "pdf": return "application/pdf"
-        case "onnx": return "application/octet-stream"
+        case "gltf": return "model/gltf+json"
+        case "glb": return "model/gltf-binary"
+        case "onnx", "sbs", "sbsar", "hdr", "exr", "obj": return "application/octet-stream"
         default: return "application/octet-stream"
         }
     }

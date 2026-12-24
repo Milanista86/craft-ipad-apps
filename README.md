@@ -1,25 +1,27 @@
-# ArtCraft Suite for iPadOS — Complete 13-App Edition
+# ArtCraft Suite for iPadOS — Complete 15-App Edition
 
 <p align="center">
-  <a href="https://milanista86.github.io/craft-ipad-apps/photocraft/"><img src="https://milanista86.github.io/craft-ipad-apps/photocraft/icon.png" width="64" alt="PhotoCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/vectorcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/vectorcraft/icon.png" width="64" alt="VectorCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/designcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/designcraft/icon.png" width="64" alt="DesignCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/lightcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/lightcraft/icon.png" width="64" alt="LightCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/filmcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/filmcraft/icon.png" width="64" alt="FilmCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/effectcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/effectcraft/icon.png" width="64" alt="EffectCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/figcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/figcraft/icon.png" width="64" alt="FigCraft" style="border-radius: 14px; margin: 4px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/photocraft/"><img src="https://milanista86.github.io/craft-ipad-apps/photocraft/icon.png" width="58" alt="PhotoCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/vectorcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/vectorcraft/icon.png" width="58" alt="VectorCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/designcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/designcraft/icon.png" width="58" alt="DesignCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/lightcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/lightcraft/icon.png" width="58" alt="LightCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/filmcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/filmcraft/icon.png" width="58" alt="FilmCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/effectcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/effectcraft/icon.png" width="58" alt="EffectCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/figcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/figcraft/icon.png" width="58" alt="FigCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/materialcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/materialcraft/icon.png" width="58" alt="MaterialCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/texturecraft/"><img src="https://milanista86.github.io/craft-ipad-apps/texturecraft/icon.png" width="58" alt="TextureCraft" style="border-radius: 13px; margin: 3px;" /></a>
   <br>
-  <a href="https://milanista86.github.io/craft-ipad-apps/wordcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/wordcraft/icon.png" width="64" alt="WordCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/gridcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/gridcraft/icon.png" width="64" alt="GridCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/deckcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/deckcraft/icon.png" width="64" alt="DeckCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/pdfcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/pdfcraft/icon.png" width="64" alt="PdfCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/soundcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/soundcraft/icon.png" width="64" alt="SoundCraft" style="border-radius: 14px; margin: 4px;" /></a>
-  <a href="https://milanista86.github.io/craft-ipad-apps/cadcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/cadcraft/icon.png" width="64" alt="CADCraft" style="border-radius: 14px; margin: 4px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/wordcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/wordcraft/icon.png" width="58" alt="WordCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/gridcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/gridcraft/icon.png" width="58" alt="GridCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/deckcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/deckcraft/icon.png" width="58" alt="DeckCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/pdfcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/pdfcraft/icon.png" width="58" alt="PdfCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/soundcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/soundcraft/icon.png" width="58" alt="SoundCraft" style="border-radius: 13px; margin: 3px;" /></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/cadcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/cadcraft/icon.png" width="58" alt="CADCraft" style="border-radius: 13px; margin: 3px;" /></a>
 </p>
 
 <p align="center">
-  <strong>All 13 Desktop Creative, Office, Audio &amp; CAD Applications from <a href="https://github.com/storytold">ArtCraft (@storytold)</a> — Adapted for iPadOS</strong><br>
-  Run the complete pure-Rust desktop suite on any modern iPad (iPad, iPad Air, iPad mini, and iPad Pro) with full Magic Keyboard, Mouse, Trackpad, and Apple Pencil fidelity.
+  <strong>All 15 Desktop Creative, 3D, Office, Audio &amp; CAD Applications from <a href="https://github.com/storytold">ArtCraft (@storytold)</a> — Adapted for iPadOS</strong><br>
+  Run the complete pure-Rust desktop suite (now including <strong>MaterialCraft</strong> &amp; <strong>TextureCraft</strong> 3D studios!) on any modern iPad with full Magic Keyboard, Mouse, Trackpad, Apple Pencil, and Pro Touch Controls.
 </p>
 
 <p align="center">
@@ -31,8 +33,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa"><strong>✨ Download All-in-One ArtCraft-iPad.ipa (206 KB)</strong></a> ·
-  <a href="https://milanista86.github.io/craft-ipad-apps/"><strong>🚀 Launch 13-App iPad Hub</strong></a> ·
+  <a href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa"><strong>✨ Download All-in-One ArtCraft-iPad.ipa (212 KB)</strong></a> ·
+  <a href="https://milanista86.github.io/craft-ipad-apps/"><strong>🚀 Launch 15-App iPad Hub</strong></a> ·
   <a href="https://milanista86.github.io/craft-ipad-apps/apps.json"><strong>📲 SideStore / AltStore Source</strong></a> ·
   <a href="https://github.com/Milanista86/craft-ipad-apps/releases"><strong>📦 All Releases</strong></a>
 </p>
@@ -47,9 +49,9 @@
 
 ---
 
-## ✨ NEW: All-in-One `ArtCraft-iPad.ipa` (All 13 Apps in 1 Slot!)
+## ✨ NEW: All-in-One `ArtCraft-iPad.ipa` (All 15 Apps in 1 Slot!)
 
-> **Free Apple ID?** Apple limits free Apple IDs to **3 sideloaded apps** at once. **`ArtCraft-iPad.ipa`** solves that completely: install **one tiny 206 KB app** (`ArtCraft Studio`) to access **all 13 desktop ArtCraft apps** inside **1 single App ID slot**!
+> **Free Apple ID?** Apple limits free Apple IDs to **3 sideloaded apps** at once. **`ArtCraft-iPad.ipa`** solves that completely: install **one tiny 212 KB app** (`ArtCraft Studio`) to access **all 15 desktop ArtCraft apps** (now including **MaterialCraft** & **TextureCraft** 3D studios!) inside **1 single App ID slot**!
 >
 > * **On-Demand Offline Caching:** Tap any app card to download its SHA-256 verified offline engine once—after that it opens 100% offline with zero internet required.
 > * **Per-App Isolated Storage & Cleanup:** Every app runs on its own isolated localhost origin (keeping its own settings/data) and can be updated or removed anytime with a long-press.
@@ -62,18 +64,18 @@
 
 ## Overview
 
-The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an open-source family of 13 clean-room desktop creative, productivity, audio, and CAD applications written from scratch in pure Rust (`egui` + `eframe` + `wgpu`).
+The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an open-source family of 15 clean-room desktop creative, 3D, productivity, audio, and CAD applications written from scratch in pure Rust (`egui` + `eframe` + `wgpu`).
 
-**ArtCraft Suite for iPadOS** packages and adapts **all 13 applications** so they feel like real laptop-class desktop apps on any modern iPad (**iPadOS 16.4+** recommended)—available in **three ways**:
-1. **All-in-One `ArtCraft-iPad.ipa` (Recommended for Most Users)** — all 13 apps in 1 single sideload slot (~1.5 MB installer, on-demand offline caching, zero-PC updates),
-2. **Standalone Native `.ipa` Apps** (13 individual Home Screen icons via SideStore / AltStore / Feather / Sideloadly, 100% offline out of the box), and
+**ArtCraft Suite for iPadOS** packages and adapts **all 15 applications** so they feel like real laptop-class desktop apps on any modern iPad (**iPadOS 16.4+** recommended)—available in **three ways**:
+1. **All-in-One `ArtCraft-iPad.ipa` (Recommended for Most Users)** — all 15 apps in 1 single sideload slot (~212 KB installer, on-demand offline caching, zero-PC updates),
+2. **Standalone Native `.ipa` Apps** (15 individual Home Screen icons via SideStore / AltStore / Feather / Sideloadly, 100% offline out of the box), and
 3. **Zero-PC Safari Home Screen Web Apps** (instant install, no sideloading or Apple ID needed).
 
 ---
 
-## Complete 13-App Lineup
+## Complete 15-App Lineup
 
-### 🎨 Creative & Design Suite (7 Apps)
+### 🎨 Creative, 3D & Design Suite (9 Apps)
 
 | Icon | Application | Upstream Repository | Desktop Equivalent | Live iPad Web App | Native `.ipa` |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -84,6 +86,8 @@ The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an o
 | <img src="https://milanista86.github.io/craft-ipad-apps/filmcraft/icon.png" width="36" height="36" alt="FilmCraft"> | **FilmCraft** | [`storytold/filmcraft`](https://github.com/storytold/filmcraft) | Adobe Premiere Pro Alternative (Video NLE) | [**Launch FilmCraft**](https://milanista86.github.io/craft-ipad-apps/filmcraft/) | [Download `.ipa`](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/FilmCraft-iPad.ipa) |
 | <img src="https://milanista86.github.io/craft-ipad-apps/effectcraft/icon.png" width="36" height="36" alt="EffectCraft"> | **EffectCraft** | [`storytold/effectcraft`](https://github.com/storytold/effectcraft) | Adobe After Effects Alternative (VFX / Motion) | [**Launch EffectCraft**](https://milanista86.github.io/craft-ipad-apps/effectcraft/) | [Download `.ipa`](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/EffectCraft-iPad.ipa) |
 | <img src="https://milanista86.github.io/craft-ipad-apps/figcraft/icon.png" width="36" height="36" alt="FigCraft"> | **FigCraft** | [`storytold/figcraft`](https://github.com/storytold/figcraft) | Figma Alternative (UI/UX & Prototyping) | [**Launch FigCraft**](https://milanista86.github.io/craft-ipad-apps/figcraft/) | [Download `.ipa`](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/FigCraft-iPad.ipa) |
+| <img src="https://milanista86.github.io/craft-ipad-apps/materialcraft/icon.png" width="36" height="36" alt="MaterialCraft"> | **MaterialCraft** `NEW` | [`storytold/materialcraft`](https://github.com/storytold/materialcraft) | Substance 3D Designer Alternative (Node PBR) | [**Launch MaterialCraft**](https://milanista86.github.io/craft-ipad-apps/materialcraft/) | [Download `.ipa`](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/MaterialCraft-iPad.ipa) |
+| <img src="https://milanista86.github.io/craft-ipad-apps/texturecraft/icon.png" width="36" height="36" alt="TextureCraft"> | **TextureCraft** `NEW` | [`storytold/texturecraft`](https://github.com/storytold/texturecraft) | Substance 3D Painter Alternative (3D Mesh Paint) | [**Launch TextureCraft**](https://milanista86.github.io/craft-ipad-apps/texturecraft/) | [Download `.ipa`](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/TextureCraft-iPad.ipa) |
 
 ### 📄 Office, Audio & Engineering Suite (6 Apps)
 
@@ -102,8 +106,8 @@ The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an o
 
 | Feature | All-in-One `ArtCraft-iPad.ipa` | Standalone `.ipa` Apps | Safari Home Screen Web App |
 | :--- | :---: | :---: | :---: |
-| **Apple ID App Slots Used** | **1 slot for all 13 apps** (Free ID friendly!) | 1 slot per app (up to 3 on free ID) | **0 slots** (No PC / No sideload) |
-| **Initial `.ipa` Download Size** | **206 KB** (downloads apps on demand) | ~13–94 MB per app | Instant via Safari |
+| **Apple ID App Slots Used** | **1 slot for all 15 apps** (Free ID friendly!) | 1 slot per app (up to 3 on free ID) | **0 slots** (No PC / No sideload) |
+| **Initial `.ipa` Download Size** | **~212 KB** (downloads apps on demand) | ~12–94 MB per app | Instant via Safari |
 | **100% Offline Support** | ✅ After first tap per app | ✅ Immediately out of the box | Needs internet to load chunks |
 | **True `0px` Fullscreen (No Status Bar)** | ✅ Edge-to-edge fullscreen | ✅ Edge-to-edge fullscreen | `18px` safe top offset |
 | **Files App "Open In..." (`.psd`, `.docx`, `.pdf`)** | ✅ Auto-routes to matching app | ✅ Opens directly in app | Open via in-app picker |
@@ -116,21 +120,21 @@ The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an o
 ## Installation Guide
 
 ### Method 1: All-in-One `ArtCraft-iPad.ipa` via SideStore / AltStore / Sideloadly (Recommended)
-Get **all 13 desktop apps inside 1 single App ID slot**:
+Get **all 15 desktop apps inside 1 single App ID slot**:
 * **1-Tap SideStore / AltStore Source:** Add `https://milanista86.github.io/craft-ipad-apps/apps.json` and install **ArtCraft Studio** (#1 featured app):
   * [Add to SideStore](sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json) · [Add to AltStore](altstore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json)
-* **Direct `.ipa` Download (Sideloadly / Feather / Xcode):** Download [**`ArtCraft-iPad.ipa`**](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa) (~1.5 MB) and sideload it once.
-* Inside **ArtCraft Studio**, tap any of the 13 apps to download its verified offline bundle, tap **`⚙️ → 🏠 Apps`** to switch apps, or long-press any card to update or free up storage.
+* **Direct `.ipa` Download (Sideloadly / Feather / Xcode):** Download [**`ArtCraft-iPad.ipa`**](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa) (~212 KB) and sideload it once.
+* Inside **ArtCraft Studio**, tap any of the 15 apps to download its verified offline bundle, tap **`⚙️ → 🏠 Apps`** to switch apps, or long-press any card to update or free up storage.
 
 ### Method 2: Instant Cloud Install via Safari (No PC Required)
 1. Open **[https://milanista86.github.io/craft-ipad-apps/](https://milanista86.github.io/craft-ipad-apps/)** in **Safari** on your iPad.
-2. Tap **Launch App** on any of the 13 applications and wait a moment for it to load.
+2. Tap **Launch App** on any of the 15 applications and wait a moment for it to load.
 3. Tap Safari's **Share** button (square with arrow pointing up) and choose **Add to Home Screen**.
 4. Tap **Add**. Each app appears on your Home Screen with its official full-bleed icon.
 
 ### Method 3: Standalone Individual `.ipa` Apps (Dedicated Home Screen Icons)
 Prefer a separate Home Screen icon for each app (e.g., if you have a paid Apple Developer account or only need 2–3 apps)?
-1. Install individual apps from our **SideStore / AltStore Source** (`apps.json`) or download any of the 13 standalone `.ipa` files from [**Releases (`v1.0.0`)**](https://github.com/Milanista86/craft-ipad-apps/releases/tag/v1.0.0).
+1. Install individual apps from our **SideStore / AltStore Source** (`apps.json`) or download any of the 15 standalone `.ipa` files from [**Releases (`v1.0.0`)**](https://github.com/Milanista86/craft-ipad-apps/releases/tag/v1.0.0).
 2. Each standalone app has its own unique Bundle Identifier (`com.craftsuite.<app>`) and built-in zero-PC OTA updater (`⚙️ → 🔄`).
 
 ---
@@ -173,8 +177,8 @@ Prefer a separate Home Screen icon for each app (e.g., if you have a paid Apple 
 
 ## Automated Builders & Architecture
 
-* **Cloud Hub & OTA Pipeline ([`.github/workflows/auto-update-cloud.yml`](.github/workflows/auto-update-cloud.yml)):** Runs [`scripts/build_cloud_hub.py`](scripts/build_cloud_hub.py) every Sunday at 03:00 UTC to pull all 13 upstream web releases from `@storytold`, strip redundant precompressed duplicates, gzip-chunk large `.wasm` binaries into `<18 MB` streaming parts, generate per-app SHA-256 `version.json` OTA manifests + `apps.json` AltStore source, run post-build smoke tests, and deploy to `gh-pages`.
-* **Native `.ipa` Pipeline ([`.github/workflows/build-ipad-apps.yml`](.github/workflows/build-ipad-apps.yml)):** Runs every Sunday at 04:00 UTC on a `macos-15` Xcode runner to compile the All-in-One **`ArtCraft-iPad.ipa`** plus all 13 standalone apps with real upstream versions, per-app `CFBundleDocumentTypes`, and full-bleed icons, uploads them to Release `v1.0.0`, and syncs `apps.json` to `gh-pages`.
+* **Cloud Hub & OTA Pipeline ([`.github/workflows/auto-update-cloud.yml`](.github/workflows/auto-update-cloud.yml)):** Runs [`scripts/build_cloud_hub.py`](scripts/build_cloud_hub.py) every Sunday at 03:00 UTC to pull all 15 upstream web releases from `@storytold`, strip redundant precompressed duplicates, gzip-chunk large `.wasm` binaries into `<18 MB` streaming parts, generate per-app SHA-256 `version.json` OTA manifests + `apps.json` AltStore source, run post-build smoke tests, and deploy to `gh-pages`.
+* **Native `.ipa` Pipeline ([`.github/workflows/build-ipad-apps.yml`](.github/workflows/build-ipad-apps.yml)):** Runs every Sunday at 04:00 UTC on a `macos-15` Xcode runner to compile the All-in-One **`ArtCraft-iPad.ipa`** plus all 15 standalone apps with real upstream versions, per-app `CFBundleDocumentTypes`, and full-bleed icons, uploads them to Release `v1.0.0`, and syncs `apps.json` to `gh-pages`.
 * **Automatic Outage Alerts:** Both workflows automatically open a `[CI Alert]` GitHub Issue if a scheduled weekly build ever fails.
 * **Native Swift Wrapper ([`ios-wrapper/Sources/`](ios-wrapper/Sources/)):**
   * [`AppDelegate.swift`](ios-wrapper/Sources/AppDelegate.swift) & [`SceneDelegate.swift`](ios-wrapper/Sources/SceneDelegate.swift) — iPadOS `UIScene` multi-window lifecycle, All-in-One vs. standalone mode boot, and Files app `openURLContexts` routing.
@@ -187,6 +191,6 @@ Prefer a separate Home Screen icon for each app (e.g., if you have a paid Apple 
 
 ## Credits & License
 
-* All 13 core applications and official icons are created and maintained by **[storytold (ArtCraft Suite)](https://github.com/storytold)**.
+* All 15 core applications and official icons are created and maintained by **[storytold (ArtCraft Suite)](https://github.com/storytold)**.
 * iPadOS adaptation, native Swift wrapper, Cloud Hub, and AltStore/SideStore feed maintained by **[@Milanista86](https://github.com/Milanista86/craft-ipad-apps)**.
 * Dual-licensed under the **MIT** or **Apache-2.0** licenses.

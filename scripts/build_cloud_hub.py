@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Builds and updates the complete 13-app ArtCraft Suite for iPadOS static site (gh-pages).
+Builds and updates the complete 15-app ArtCraft Suite for iPadOS static site (gh-pages).
 Downloads the latest web release zips and official 1024x1024 icons from github.com/storytold,
 applies iPadOS Home Screen full-bleed icon formatting, Status Bar safe-area offset,
-and the floating Touch/Apple Pencil helper, and generates the main hub index.html.
+and Pro Touch Controls, and generates the main hub index.html.
 """
 
 import datetime
@@ -141,6 +141,40 @@ APPS = [
         "ink_light": "#017a54",
         "menus": "File  Edit  View  Object  Text  Arrange  Vector  Plugins",
         "tags": ["Auto-Layout", "Design Tokens", "Prototyping", "Code Inspect"],
+    },
+    {
+        "id": "materialcraft",
+        "name": "MaterialCraft",
+        "prefix": "Material",
+        "suffix": "Craft",
+        "role": "3D PBR Materials",
+        "category": "Creative & Design",
+        "equiv": "Adobe Substance 3D Designer Alternative",
+        "desc": "Node-based procedural PBR material designer with real-time 3D viewport preview, noise generators, and SBS/EXR texture export.",
+        "fallback_bg": (23, 138, 156),
+        "color": "#178a9c",
+        "ink_dark": "#45c8dc",
+        "ink_light": "#0e606e",
+        "menus": "File  Edit  Graph  Nodes  3D View  Export  Window",
+        "tags": ["Node PBR", "SBS / EXR", "3D Preview", "Procedural"],
+        "is_new": True,
+    },
+    {
+        "id": "texturecraft",
+        "name": "TextureCraft",
+        "prefix": "Texture",
+        "suffix": "Craft",
+        "role": "3D Texture Painting",
+        "category": "Creative & Design",
+        "equiv": "Adobe Substance 3D Painter Alternative",
+        "desc": "Real-time 3D PBR texture painting directly on meshes with smart masks, multi-channel brushes, HDRI lighting, and OBJ/GLB support.",
+        "fallback_bg": (194, 103, 43),
+        "color": "#c2672b",
+        "ink_dark": "#f09556",
+        "ink_light": "#8c4416",
+        "menus": "File  Edit  Mesh  Layers  Brush  Shader  Export",
+        "tags": ["3D Mesh Paint", "OBJ / GLB", "Smart Masks", "HDRI PBR"],
+        "is_new": True,
     },
     # Office, Audio & Engineering Suite
     {
@@ -1450,7 +1484,9 @@ def generate_hub_index(
         short_equiv = app["equiv"].replace("Adobe ", "").replace("Microsoft ", "").replace("Avid ", "")
         tags_html = "".join(f'<span class="tag">{t}</span>' for t in app["tags"][:2])
         ver_str = versions_map.get(app["id"])
+        new_badge_html = '<span class="new-pill">NEW</span>' if app.get("is_new") else ""
         ver_badge_html = f'<span class="ver-pill">v{ver_str}</span>' if ver_str else ""
+        badges_html = f'<div class="card-badges">{new_badge_html}{ver_badge_html}</div>' if (new_badge_html or ver_badge_html) else ""
         search_blob = f"{app['name']} {app['role']} {app['equiv']} {app['desc']} {' '.join(app['tags'])}".lower()
         hex_col = app["color"].lstrip("#")
         r, g, b = int(hex_col[0:2], 16), int(hex_col[2:4], 16), int(hex_col[4:6], 16)
@@ -1465,7 +1501,7 @@ def generate_hub_index(
                 <h2 class="card-title">
                   <a href="./{app['id']}/?v={build_stamp}">{app['prefix']}<span class="craft-tint">{app['suffix']}</span></a>
                 </h2>
-                {ver_badge_html}
+                {badges_html}
               </div>
               <div class="card-equiv" title="{app['role']}">{short_equiv}</div>
             </div>
@@ -1491,10 +1527,10 @@ def generate_hub_index(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
-  <title>Craft for iPadOS — 13 Open-Source Desktop Apps Adapted for iPad</title>
-  <meta name="description" content="Community iPadOS hub by @Milanista86 adapting all 13 open-source desktop creative, office, audio, and CAD apps by ArtCraft (@storytold) for fullscreen iPadOS use.">
-  <meta property="og:title" content="Craft for iPadOS — 13 Desktop Apps Adapted for iPad">
-  <meta property="og:description" content="Run all 13 open-source desktop apps by ArtCraft (@storytold) on iPadOS with full Mouse, Trackpad, Keyboard, and Apple Pencil support.">
+  <title>Craft for iPadOS — 15 Open-Source Desktop Apps Adapted for iPad</title>
+  <meta name="description" content="Community iPadOS hub by @Milanista86 adapting all 15 open-source desktop creative, 3D, office, audio, and CAD apps by ArtCraft (@storytold) for fullscreen iPadOS use.">
+  <meta property="og:title" content="Craft for iPadOS — 15 Desktop Apps Adapted for iPad">
+  <meta property="og:description" content="Run all 15 open-source desktop apps by ArtCraft (@storytold) on iPadOS — All-in-One ArtCraft Studio .IPA (1 slot), SideStore/AltStore Source &amp; Instant Web Apps.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://milanista86.github.io/craft-ipad-apps/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="{favicon_svg_uri}">
@@ -1566,10 +1602,20 @@ def generate_hub_index(
     }}
     body {{
       background:
-        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(45, 129, 255, 0.12), transparent 70%),
+        radial-gradient(ellipse 85% 42% at 50% -12%, rgba(45, 129, 255, 0.16), transparent 72%),
+        radial-gradient(ellipse 45% 30% at 85% 6%, rgba(23, 138, 156, 0.10), transparent 65%),
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 0),
         var(--bg);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
       color: var(--text);
       min-height: 100vh;
+    }}
+    :root[data-theme="light"] body {{
+      background:
+        radial-gradient(ellipse 85% 42% at 50% -12%, rgba(45, 129, 255, 0.10), transparent 72%),
+        radial-gradient(circle at 1px 1px, rgba(17, 17, 20, 0.045) 1px, transparent 0),
+        var(--bg);
+      background-size: 100% 100%, 28px 28px, 100% 100%;
     }}
     a {{
       color: inherit;
@@ -1745,6 +1791,230 @@ def generate_hub_index(
       border-radius: 50%;
       background: #10b981;
       box-shadow: 0 0 8px #10b981;
+    }}
+    .hero-actions {{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 22px;
+    }}
+    .hero-cta-primary {{
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2d81ff 0%, #1b6ef3 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(45, 129, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }}
+    .hero-cta-primary:hover {{
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+      box-shadow: 0 12px 30px rgba(45, 129, 255, 0.42);
+    }}
+    .hero-cta-secondary {{
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--shadow-card);
+      transition: all 0.15s ease;
+    }}
+    .hero-cta-secondary:hover {{
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }}
+    .stats-strip {{
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 6px 0 22px;
+    }}
+    .stat-box {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }}
+    .stat-num {{
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }}
+    .stat-num.accent {{
+      color: var(--accent);
+    }}
+    .stat-label {{
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }}
+    .card-badges {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }}
+    .new-pill {{
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      letter-spacing: 0.03em;
+    }}
+    .star-count-pill {{
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #f59e0b;
+    }}
+    .coming-soon-bar {{
+      margin-top: 16px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }}
+    .coming-soon-tags {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }}
+    .coming-pill {{
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }}
+    .compare-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 30px;
+    }}
+    .compare-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .compare-card.featured {{
+      border-color: rgba(45, 129, 255, 0.45);
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 0%, rgba(45, 129, 255, 0.12), transparent 70%),
+        var(--surface);
+    }}
+    .compare-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }}
+    .compare-head h3 {{
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }}
+    .compare-list {{
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }}
+    .star-cta-banner {{
+      margin-top: 32px;
+      padding: 24px 26px;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse 70% 130% at 10% 0%, rgba(245, 158, 11, 0.14), transparent 65%),
+        radial-gradient(ellipse 60% 130% at 90% 100%, rgba(45, 129, 255, 0.14), transparent 65%),
+        var(--surface);
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }}
+    .star-cta-copy h3 {{
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 4px;
+    }}
+    .star-cta-copy p {{
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 580px;
+      line-height: 1.5;
+    }}
+    .star-cta-btn {{
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #111114;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }}
+    .star-cta-btn:hover {{
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }}
+    @media (max-width: 820px) {{
+      .stats-strip {{ grid-template-columns: repeat(2, 1fr); }}
+      .compare-grid {{ grid-template-columns: 1fr; }}
     }}
     /* Toolbar: Category Filter Tabs + Search */
     .toolbar {{
@@ -2429,9 +2699,12 @@ def generate_hub_index(
         </div>
       </a>
       <div class="header-nav">
+        <a href="#apps" class="nav-btn">All 15 Apps</a>
         <a href="#guide" class="nav-btn">Install Guide</a>
-        <a href="https://github.com/Milanista86/craft-ipad-apps/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="nav-btn">.IPA Releases</a>
-        <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer" class="nav-btn star-btn">⭐ Star on GitHub</a>
+        <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer" class="nav-btn star-btn">
+          <span>⭐ Star</span>
+          <span id="headerStarCount" class="star-count-pill" style="display:none;"></span>
+        </a>
         <button type="button" id="themeToggle" class="nav-btn" title="Toggle Dark / Light Mode">
           <span id="themeIcon">☀</span>
           <span id="themeLabel">Light</span>
@@ -2446,13 +2719,41 @@ def generate_hub_index(
       <div class="hero-logo-badge">
         {logo_svg_inline}
       </div>
-      <h1>Pro Desktop Apps, <span>Adapted for iPadOS</span></h1>
+      <h1>15 Pro Desktop Apps, <span>Native on iPadOS</span></h1>
       <p class="hero-sub">
-        All 13 open-source desktop applications created by <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">ArtCraft (@storytold)</a> — tailored for fullscreen iPadOS with 100% desktop Mouse, Trackpad &amp; Keyboard fidelity plus Apple Pencil and Multi-Touch shortcuts.
+        The complete open-source creative, 3D, office, audio &amp; CAD suite by <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">ArtCraft (@storytold)</a> — adapted for edge-to-edge iPadOS with full Magic Keyboard, Mouse, Apple Pencil, and Pro Touch Controls.
       </p>
+      <div class="hero-actions">
+        <a class="hero-cta-primary" href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa">
+          <span>✨ Download ArtCraft-iPad.ipa</span>
+          <span style="opacity:0.85;font-weight:500;">(All 15 Apps · 212 KB)</span>
+        </a>
+        <a class="hero-cta-secondary" href="sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to SideStore</a>
+        <a class="hero-cta-secondary" href="#apps">Browse Web Apps ↓</a>
+      </div>
       <div class="credit-pill">
         <span class="dot-live"></span>
-        <span>Synced <strong>{synced_text}</strong> &middot; Upstream by <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer">@storytold</a> &middot; iPadOS port by <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a></span>
+        <span>Synced <strong>{synced_text}</strong> &middot; NEW: <strong>MaterialCraft</strong> &amp; <strong>TextureCraft</strong> 3D Studios &middot; by <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer">@storytold</a> &amp; <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a></span>
+      </div>
+    </section>
+
+    <!-- Live Trust & Capability Strip -->
+    <section class="stats-strip" aria-label="Suite highlights">
+      <div class="stat-box">
+        <div class="stat-num accent">15 Apps</div>
+        <div class="stat-label">Creative, 3D, Office, Audio &amp; CAD</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">1 App Slot</div>
+        <div class="stat-label">Free Apple ID Friendly (.IPA)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">100% Free</div>
+        <div class="stat-label">Open Source · Zero Subscriptions</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">100% Offline</div>
+        <div class="stat-label">Zero-PC OTA Updates &amp; Files App</div>
       </div>
     </section>
 
@@ -2465,37 +2766,47 @@ def generate_hub_index(
         <div class="aio-copy">
           <div class="aio-title-row">
             <h2>ArtCraft Studio — All-in-One <code>.IPA</code></h2>
-            <span class="aio-pill">NEW · 13 Apps in 1 Slot</span>
-            <span class="aio-pill">206 KB · Free Apple ID Friendly</span>
+            <span class="aio-pill">v2.2.0 · All 15 Apps in 1 Slot</span>
+            <span class="aio-pill">212 KB · Free Apple ID Friendly</span>
           </div>
           <p>
-            Run all 13 desktop apps inside <strong>one single sideloaded App ID</strong>. Downloads and caches only the apps you use for 100% offline work, with automatic Files app routing, built-in OTA updates, and per-app storage cleanup.
+            Run all 15 desktop apps (including the new <strong>MaterialCraft</strong> &amp; <strong>TextureCraft</strong> 3D studios) inside <strong>one single sideloaded App ID</strong>. Downloads and caches only the apps you use for 100% offline work, with automatic Files app routing, floating <code>⌘ Pad</code> &amp; Keyboard Bar, and built-in OTA updates.
           </p>
         </div>
       </div>
       <div class="source-actions">
         <a class="source-btn primary" href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa">Download ArtCraft-iPad.ipa</a>
-        <a class="source-btn" href="sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to SideStore</a>
+        <a class="source-btn" href="altstore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to AltStore</a>
       </div>
     </section>
 
     <!-- Filter & Search Bar -->
-    <div class="toolbar">
+    <div id="apps" class="toolbar">
       <div class="filter-tabs" role="tablist" aria-label="Filter applications by category">
-        <button type="button" class="filter-btn active" data-filter="all">All 13 Apps</button>
-        <button type="button" class="filter-btn" data-filter="creative">Creative &amp; Design (7)</button>
+        <button type="button" class="filter-btn active" data-filter="all">All 15 Apps</button>
+        <button type="button" class="filter-btn" data-filter="creative">Creative &amp; 3D (9)</button>
         <button type="button" class="filter-btn" data-filter="office">Office, Audio &amp; CAD (6)</button>
       </div>
       <div class="search-box">
-        <input type="search" id="appSearch" class="search-input" placeholder="Search apps or file formats...">
+        <input type="search" id="appSearch" class="search-input" placeholder="Search 15 apps or formats (.psd, .docx, .sbs, .glb)...">
       </div>
     </div>
 
-    <!-- Compact 13-App Grid -->
-    <section class="apps-grid" aria-label="13 Applications">
+    <!-- Compact 15-App Grid -->
+    <section class="apps-grid" aria-label="15 Applications">
 {lineup_html}
     </section>
     <div id="emptyState" class="empty-state">No matching applications found. Try clearing your search filter.</div>
+
+    <!-- Coming Soon Upstream Teaser -->
+    <div class="coming-soon-bar">
+      <div><strong>Coming next from <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">@storytold</a>:</strong> Auto-added the moment upstream ships web builds — star on GitHub to follow!</div>
+      <div class="coming-soon-tags">
+        <span class="coming-pill">AniCraft (2D Animation)</span>
+        <span class="coming-pill">FontCraft (Font Manager)</span>
+        <span class="coming-pill">LoopCraft (Beat Maker)</span>
+      </div>
+    </div>
 
     <!-- Real iPad Pro Interactive Slideshow -->
     <section id="screenshots" class="showcase-section" aria-label="Running Live on iPad Pro">
@@ -2539,12 +2850,49 @@ def generate_hub_index(
     <section class="source-banner" aria-label="AltStore and SideStore Repository">
       <div class="source-banner-copy">
         <h3>1-Tap SideStore, AltStore &amp; Feather Source</h3>
-        <p>Add our official repository once to install &amp; auto-update <strong>ArtCraft Studio (All-in-One)</strong> and all 13 standalone native iPadOS <code>.ipa</code> apps directly on your iPad.</p>
+        <p>Add our official repository once to install &amp; auto-update <strong>ArtCraft Studio (All-in-One)</strong> and all 15 standalone native iPadOS <code>.ipa</code> apps directly on your iPad.</p>
       </div>
       <div class="source-actions">
         <a class="source-btn primary" href="sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to SideStore</a>
         <a class="source-btn" href="altstore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to AltStore</a>
         <button type="button" id="copySourceBtn" class="source-btn" data-url="https://milanista86.github.io/craft-ipad-apps/apps.json">Copy Source URL</button>
+      </div>
+    </section>
+
+    <!-- 3-Way Setup Comparison -->
+    <section class="compare-grid" aria-label="Compare installation options">
+      <div class="compare-card featured">
+        <div class="compare-head">
+          <h3>All-in-One ArtCraft-iPad.ipa</h3>
+          <span class="aio-pill">Recommended</span>
+        </div>
+        <ul class="compare-list">
+          <li>✓ <strong>All 15 desktop apps in 1 slot</strong> (free Apple ID friendly)</li>
+          <li>✓ Tiny <strong>~212 KB</strong> download; caches apps 100% offline on tap</li>
+          <li>✓ True 0px fullscreen, haptics, Files Open-In &amp; Stage Manager</li>
+        </ul>
+      </div>
+      <div class="compare-card">
+        <div class="compare-head">
+          <h3>Standalone .IPA Apps</h3>
+          <span class="ver-pill">15 Separate Icons</span>
+        </div>
+        <ul class="compare-list">
+          <li>✓ Dedicated Home Screen icon &amp; App Switcher card per app</li>
+          <li>✓ 100% offline immediately out of the box</li>
+          <li>✓ Best for paid Apple Developer accounts or top 2–3 daily apps</li>
+        </ul>
+      </div>
+      <div class="compare-card">
+        <div class="compare-head">
+          <h3>Safari Home Screen PWA</h3>
+          <span class="ver-pill">Zero PC Needed</span>
+        </div>
+        <ul class="compare-list">
+          <li>✓ Instant 10-second install right from Safari (no sideloading)</li>
+          <li>✓ Includes full Pro Touch Controls, <code>⌘ Pad</code> &amp; Keyboard Bar</li>
+          <li>✓ Always runs the latest weekly Cloud Hub build</li>
+        </ul>
       </div>
     </section>
 
@@ -2593,10 +2941,25 @@ def generate_hub_index(
       </div>
     </section>
 
+    <!-- Star Conversion Banner -->
+    <section class="star-cta-banner" aria-label="Support on GitHub">
+      <div class="star-cta-copy">
+        <h3>Enjoying Desktop Apps on Your iPad?</h3>
+        <p>This entire 15-app suite, automated weekly builder, and SideStore/AltStore source are 100% free and open source. Leaving a ⭐ on GitHub helps more iPad artists, students, and engineers discover it!</p>
+      </div>
+      <div class="source-actions">
+        <a class="star-cta-btn" href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">
+          <span>⭐ Star on GitHub</span>
+          <span id="footerStarCount"></span>
+        </a>
+        <button type="button" id="shareHubBtn" class="source-btn">Copy Share Link</button>
+      </div>
+    </section>
+
     <!-- Clean Attribution Footer -->
     <footer class="site-footer">
       <div>
-        Unofficial, non-commercial iPadOS adaptation by <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a>. All 13 core applications &amp; icons are created by <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">ArtCraft (@storytold)</a> (MIT / Apache-2.0).
+        Unofficial, non-commercial iPadOS adaptation by <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a>. All 15 core applications &amp; icons are created by <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">ArtCraft (@storytold)</a> (MIT / Apache-2.0).
       </div>
       <div class="footer-links">
         <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">Official ArtCraft Site</a> &middot;
@@ -2751,8 +3114,61 @@ def generate_hub_index(
               stopSlideTimer();
             }}
           }});
+          var swipeX = null;
+          slideshowStage.addEventListener('touchstart', function(e) {{
+            if (e.touches && e.touches.length === 1) swipeX = e.touches[0].clientX;
+          }}, {{ passive: true }});
+          slideshowStage.addEventListener('touchend', function(e) {{
+            if (swipeX === null || !e.changedTouches || !e.changedTouches.length) return;
+            var dx = e.changedTouches[0].clientX - swipeX;
+            swipeX = null;
+            if (Math.abs(dx) > 40) {{
+              showSlide(dx < 0 ? activeSlide + 1 : activeSlide - 1);
+              startSlideTimer();
+            }}
+          }}, {{ passive: true }});
         }}
       }}
+      var shareHubBtn = document.getElementById('shareHubBtn');
+      if (shareHubBtn) {{
+        shareHubBtn.addEventListener('click', function() {{
+          var shareUrl = 'https://milanista86.github.io/craft-ipad-apps/';
+          if (navigator.clipboard && navigator.clipboard.writeText) {{
+            navigator.clipboard.writeText(shareUrl).then(function() {{
+              shareHubBtn.textContent = '✓ Link Copied';
+              setTimeout(function() {{ shareHubBtn.textContent = 'Copy Share Link'; }}, 1800);
+            }}).catch(function() {{ window.prompt('Share Craft for iPadOS:', shareUrl); }});
+          }} else {{
+            window.prompt('Share Craft for iPadOS:', shareUrl);
+          }}
+        }});
+      }}
+      // Live GitHub Star Counter (cached 10 minutes in sessionStorage, graceful fallback)
+      (function loadStarCount() {{
+        function applyStars(n) {{
+          if (typeof n !== 'number' || isNaN(n) || n <= 0) return;
+          var h = document.getElementById('headerStarCount');
+          var f = document.getElementById('footerStarCount');
+          if (h) {{ h.textContent = String(n); h.style.display = 'inline-block'; }}
+          if (f) {{ f.textContent = '(' + n + ')'; }}
+        }}
+        try {{
+          var cached = JSON.parse(sessionStorage.getItem('craft_gh_stars') || 'null');
+          if (cached && (Date.now() - cached.ts) < 600000) {{
+            applyStars(cached.stars);
+            return;
+          }}
+        }} catch (e) {{}}
+        fetch('https://api.github.com/repos/Milanista86/craft-ipad-apps')
+          .then(function(r) {{ return r.ok ? r.json() : null; }})
+          .then(function(data) {{
+            if (data && typeof data.stargazers_count === 'number') {{
+              applyStars(data.stargazers_count);
+              try {{ sessionStorage.setItem('craft_gh_stars', JSON.stringify({{ stars: data.stargazers_count, ts: Date.now() }})); }} catch (e) {{}}
+            }}
+          }})
+          .catch(function() {{}});
+      }})();
       if (lightbox) {{
         lightbox.addEventListener('click', function() {{
           lightbox.classList.remove('open');
@@ -2807,7 +3223,7 @@ def verify_site_output(out_root: Path):
     if total_bytes > MAX_TOTAL_SITE_BYTES:
         raise RuntimeError(f"Smoke test failed: total site size {total_bytes / (1024 * 1024):.1f} MB exceeds 900 MB budget")
     print(
-        f"Smoke test PASSED: 13 apps + apps.json verified "
+        f"Smoke test PASSED: {len(APPS)} apps + apps.json verified "
         f"(total: {total_bytes / (1024 * 1024):.2f} MB, largest: {max_file.relative_to(out_root)} "
         f"@ {max_file.stat().st_size / (1024 * 1024):.2f} MB)"
     )
@@ -2856,7 +3272,7 @@ def main():
     )
 
     verify_site_output(out_root)
-    print("Successfully built complete 13-app ArtCraft Suite for iPadOS in gh-pages-out/")
+    print(f"Successfully built complete {len(APPS)}-app ArtCraft Suite for iPadOS in gh-pages-out/")
 
 
 if __name__ == "__main__":

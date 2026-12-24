@@ -109,6 +109,7 @@ jobs:
                   "public.audio",
                   "public.midi-audio",
                   "public.movie",
+                  "public.3d-content",
                   "public.data",
               ],
           }]
@@ -191,6 +192,8 @@ jobs:
             "filmcraft|FilmCraft|com.craftsuite.filmcraft"
             "effectcraft|EffectCraft|com.craftsuite.effectcraft"
             "figcraft|FigCraft|com.craftsuite.figcraft"
+            "materialcraft|MaterialCraft|com.craftsuite.materialcraft"
+            "texturecraft|TextureCraft|com.craftsuite.texturecraft"
             "gridcraft|GridCraft|com.craftsuite.gridcraft"
             "deckcraft|DeckCraft|com.craftsuite.deckcraft"
             "soundcraft|SoundCraft|com.craftsuite.soundcraft"
@@ -238,6 +241,8 @@ jobs:
               "filmcraft": ("Video Project / Media", ["public.movie", "public.mpeg-4", "com.apple.quicktime-movie", "public.audio"]),
               "effectcraft": ("Motion / Video Media", ["public.movie", "public.image", "public.data"]),
               "figcraft": ("Design / SVG File", ["public.svg-image", "public.image", "public.json", "public.data"]),
+              "materialcraft": ("3D PBR Material / Texture", ["public.image", "public.3d-content", "public.data"]),
+              "texturecraft": ("3D Mesh / Texture Project", ["public.3d-content", "public.image", "public.data"]),
               "wordcraft": ("Word Document", ["org.openxmlformats.wordprocessingml.document", "com.microsoft.word.doc", "org.oasis-open.opendocument.text", "public.rtf", "public.plain-text"]),
               "gridcraft": ("Spreadsheet", ["org.openxmlformats.spreadsheetml.sheet", "com.microsoft.excel.xls", "public.comma-separated-values-text", "public.tab-separated-values-text"]),
               "deckcraft": ("Presentation", ["org.openxmlformats.presentationml.presentation", "com.microsoft.powerpoint.ppt", "com.adobe.pdf"]),

@@ -95,7 +95,7 @@ final class ArtCraftLauncherViewController: UIViewController, UICollectionViewDa
         headerBar.spacing = 12
         headerBar.translatesAutoresizingMaskIntoConstraints = false
 
-        segmentedControl = UISegmentedControl(items: ["All (13)", "Creative", "Office & CAD", "Offline"])
+        segmentedControl = UISegmentedControl(items: ["All (\(CraftAppCatalog.all.count))", "Creative & 3D", "Office & CAD", "Offline"])
         segmentedControl.selectedSegmentIndex = 0
         segmentedControl.selectedSegmentTintColor = UIColor(craftHex: "#2D81FF")
         segmentedControl.setTitleTextAttributes([.foregroundColor: UIColor(white: 0.72, alpha: 1.0)], for: .normal)
@@ -254,7 +254,7 @@ final class ArtCraftLauncherViewController: UIViewController, UICollectionViewDa
         let totalBytes = installedApps.reduce(Int64(0)) { $0 + OTABundleManager.shared.installedSizeBytes(appSlug: $1.id) }
         let totalMB = Double(totalBytes) / (1024.0 * 1024.0)
         if installedApps.isEmpty {
-            storageSummaryLabel?.text = "13 desktop apps · 1 App ID slot · Tap any app to download for offline use"
+            storageSummaryLabel?.text = "\(CraftAppCatalog.all.count) desktop apps · 1 App ID slot · Tap any app to download for offline use"
         } else {
             let mbText = String(format: "%.1f MB", totalMB)
             storageSummaryLabel?.text = "\(installedApps.count) of \(CraftAppCatalog.all.count) apps offline (\(mbText)) · Long-press any card to update or free space"
