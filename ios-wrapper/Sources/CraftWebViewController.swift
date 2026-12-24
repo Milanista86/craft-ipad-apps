@@ -223,7 +223,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
 
     @objc private func syncHardwareInputState() {
         let hasKeyboard = GCKeyboard.coalesced != nil
-        let hasMouse = GCMouse.coalesced != nil
+        let hasMouse = !GCMouse.mice().isEmpty
         evaluateJS("window.__craftSetHardwareInput && window.__craftSetHardwareInput(\(hasKeyboard ? "true" : "false"), \(hasMouse ? "true" : "false"));")
     }
 
