@@ -2153,16 +2153,16 @@ def generate_hub_index(
       border-color: rgba(245, 158, 11, 0.65);
       background: rgba(245, 158, 11, 0.12);
     }}
-    /* Real iPad Pro Visual Proof Gallery */
+    /* Interactive iPad Pro Slideshow */
     .showcase-section {{
       margin-top: 34px;
     }}
     .showcase-head {{
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 14px;
     }}
     .showcase-head h2 {{
@@ -2170,51 +2170,129 @@ def generate_hub_index(
       font-weight: 800;
       letter-spacing: -0.025em;
     }}
-    .showcase-head span {{
-      font-size: 13px;
-      color: var(--text-muted);
+    .slide-tabs {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }}
-    .showcase-grid {{
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }}
-    .shot-card {{
-      background: var(--surface);
+    .slide-tab {{
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: var(--shadow-card);
-      cursor: zoom-in;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }}
-    .shot-card:hover {{
-      transform: translateY(-2px);
+    .slide-tab:hover {{
+      color: var(--text);
       border-color: var(--border-strong);
+    }}
+    .slide-tab.active {{
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }}
+    .slideshow-card {{
+      position: relative;
+      max-width: 920px;
+      margin: 0 auto;
+      background: #0c0d10;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      overflow: hidden;
       box-shadow: var(--shadow-hover);
     }}
-    .shot-card img {{
+    .slideshow-stage {{
+      position: relative;
       width: 100%;
-      height: auto;
-      display: block;
+      aspect-ratio: 1200 / 920;
       background: #0c0d10;
+      cursor: zoom-in;
+      overflow: hidden;
     }}
-    .shot-caption {{
-      padding: 12px 16px;
+    .slideshow-slide {{
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }}
+    .slideshow-slide.active {{
+      opacity: 1;
+    }}
+    .slide-nav-btn {{
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(16, 18, 24, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }}
+    .slide-nav-btn:hover {{
+      background: rgba(45, 129, 255, 0.88);
+    }}
+    .slide-nav-btn.prev {{ left: 14px; }}
+    .slide-nav-btn.next {{ right: 14px; }}
+    .slideshow-footer {{
+      padding: 13px 18px;
+      background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 10px;
     }}
-    .shot-caption strong {{
-      color: var(--text);
+    .slideshow-meta strong {{
+      display: block;
+      font-size: 14px;
       font-weight: 700;
+      color: var(--text);
     }}
-    .shot-caption span {{
-      color: var(--text-muted);
-      font-size: 12px;
+    .slideshow-meta span {{
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }}
+    .slide-dots {{
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }}
+    .slide-dot {{
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: var(--border-strong);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }}
+    .slide-dot.active {{
+      width: 24px;
+      background: var(--accent);
     }}
     .lightbox {{
       position: fixed;
@@ -2237,11 +2315,6 @@ def generate_hub_index(
       max-height: 90vh;
       border-radius: 14px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-    }}
-    @media (max-width: 780px) {{
-      .showcase-grid {{
-        grid-template-columns: 1fr;
-      }}
     }}
     /* Compact 2-Column Info Section Below Grid */
     .info-grid {{
@@ -2424,41 +2497,38 @@ def generate_hub_index(
     </section>
     <div id="emptyState" class="empty-state">No matching applications found. Try clearing your search filter.</div>
 
-    <!-- Real iPad Pro Visual Proof Gallery -->
+    <!-- Real iPad Pro Interactive Slideshow -->
     <section id="screenshots" class="showcase-section" aria-label="Running Live on iPad Pro">
       <div class="showcase-head">
         <h2>Running Live on iPad Pro</h2>
-        <span>Real unedited iPadOS captures &middot; Click any screenshot to zoom</span>
+        <div class="slide-tabs" role="tablist" aria-label="Choose iPad Pro preview">
+          <button type="button" class="slide-tab active" data-slide="0">ArtCraft Studio</button>
+          <button type="button" class="slide-tab" data-slide="1">PdfCraft</button>
+          <button type="button" class="slide-tab" data-slide="2">WordCraft</button>
+          <button type="button" class="slide-tab" data-slide="3">PhotoCraft</button>
+        </div>
       </div>
-      <div class="showcase-grid">
-        <figure class="shot-card" data-full="./screenshots/artcraft-studio-ipad.png?v={build_stamp}">
-          <img src="./screenshots/artcraft-studio-ipad.png?v={build_stamp}" alt="ArtCraft Studio All-in-One Launcher on iPad Pro" loading="lazy">
-          <figcaption class="shot-caption">
-            <strong>ArtCraft Studio (All-in-One)</strong>
-            <span>13 desktop apps in 1 slot</span>
-          </figcaption>
-        </figure>
-        <figure class="shot-card" data-full="./screenshots/pdfcraft-ipad.png?v={build_stamp}">
-          <img src="./screenshots/pdfcraft-ipad.png?v={build_stamp}" alt="PdfCraft desktop PDF workbench on iPad Pro" loading="lazy">
-          <figcaption class="shot-caption">
-            <strong>PdfCraft</strong>
-            <span>PDF Editor, OCR &amp; Forms</span>
-          </figcaption>
-        </figure>
-        <figure class="shot-card" data-full="./screenshots/wordcraft-ipad.png?v={build_stamp}">
-          <img src="./screenshots/wordcraft-ipad.png?v={build_stamp}" alt="WordCraft desktop word processor on iPad Pro" loading="lazy">
-          <figcaption class="shot-caption">
-            <strong>WordCraft</strong>
-            <span>Desktop DOCX Word Processor</span>
-          </figcaption>
-        </figure>
-        <figure class="shot-card" data-full="./screenshots/photocraft-ipad.png?v={build_stamp}">
-          <img src="./screenshots/photocraft-ipad.png?v={build_stamp}" alt="PhotoCraft desktop photo editor on iPad Pro" loading="lazy">
-          <figcaption class="shot-caption">
-            <strong>PhotoCraft</strong>
-            <span>Layered PSD &amp; Raster Editor</span>
-          </figcaption>
-        </figure>
+      <div id="ipadSlideshow" class="slideshow-card">
+        <div id="slideshowStage" class="slideshow-stage" title="Click to view full size">
+          <img class="slideshow-slide active" src="./screenshots/artcraft-studio-ipad.png?v={build_stamp}" alt="ArtCraft Studio All-in-One Launcher on iPad Pro" data-title="ArtCraft Studio (All-in-One)" data-sub="All 13 desktop apps inside 1 single sideload slot · 100% offline caching">
+          <img class="slideshow-slide" src="./screenshots/pdfcraft-ipad.png?v={build_stamp}" alt="PdfCraft desktop PDF workbench on iPad Pro" data-title="PdfCraft — PDF Workbench" data-sub="Direct text editing, OCR, redaction, merge/split &amp; forms running edge-to-edge" loading="lazy">
+          <img class="slideshow-slide" src="./screenshots/wordcraft-ipad.png?v={build_stamp}" alt="WordCraft desktop word processor on iPad Pro" data-title="WordCraft — Word Processor" data-sub="Full desktop Ribbon layout with native DOCX / ODT templates &amp; Magic Keyboard shortcuts" loading="lazy">
+          <img class="slideshow-slide" src="./screenshots/photocraft-ipad.png?v={build_stamp}" alt="PhotoCraft desktop photo editor on iPad Pro" data-title="PhotoCraft — Layered Photo Editor" data-sub="Full desktop menu bar, PSD support, Apple Pencil double-tap &amp; Save to Files" loading="lazy">
+          <button type="button" id="slidePrev" class="slide-nav-btn prev" aria-label="Previous screenshot">&#8249;</button>
+          <button type="button" id="slideNext" class="slide-nav-btn next" aria-label="Next screenshot">&#8250;</button>
+        </div>
+        <div class="slideshow-footer">
+          <div class="slideshow-meta">
+            <strong id="slideTitle">ArtCraft Studio (All-in-One)</strong>
+            <span id="slideSub">All 13 desktop apps inside 1 single sideload slot · 100% offline caching</span>
+          </div>
+          <div class="slide-dots" aria-label="Slideshow pagination">
+            <button type="button" class="slide-dot active" data-slide="0" aria-label="Slide 1"></button>
+            <button type="button" class="slide-dot" data-slide="1" aria-label="Slide 2"></button>
+            <button type="button" class="slide-dot" data-slide="2" aria-label="Slide 3"></button>
+            <button type="button" class="slide-dot" data-slide="3" aria-label="Slide 4"></button>
+          </div>
+        </div>
       </div>
     </section>
     <div id="shotLightbox" class="lightbox" role="dialog" aria-label="Screenshot Preview">
@@ -2609,24 +2679,91 @@ def generate_hub_index(
           }}
         }});
       }}
+      var slides = document.querySelectorAll('.slideshow-slide');
+      var slideTabs = document.querySelectorAll('.slide-tab');
+      var slideDots = document.querySelectorAll('.slide-dot');
+      var slideTitleEl = document.getElementById('slideTitle');
+      var slideSubEl = document.getElementById('slideSub');
+      var slideshowCard = document.getElementById('ipadSlideshow');
+      var slideshowStage = document.getElementById('slideshowStage');
+      var slidePrev = document.getElementById('slidePrev');
+      var slideNext = document.getElementById('slideNext');
       var lightbox = document.getElementById('shotLightbox');
       var lightboxImg = document.getElementById('shotLightboxImg');
-      document.querySelectorAll('.shot-card').forEach(function(card) {{
-        card.addEventListener('click', function() {{
-          var src = card.getAttribute('data-full');
-          if (lightbox && lightboxImg && src) {{
-            lightboxImg.src = src;
-            lightbox.classList.add('open');
-          }}
+      var activeSlide = 0;
+      var slideTimer = null;
+
+      function showSlide(index) {{
+        if (!slides.length) return;
+        activeSlide = (index + slides.length) % slides.length;
+        slides.forEach(function(img, i) {{ img.classList.toggle('active', i === activeSlide); }});
+        slideTabs.forEach(function(tab, i) {{ tab.classList.toggle('active', i === activeSlide); }});
+        slideDots.forEach(function(dot, i) {{ dot.classList.toggle('active', i === activeSlide); }});
+        var cur = slides[activeSlide];
+        if (slideTitleEl && cur) slideTitleEl.textContent = cur.getAttribute('data-title') || '';
+        if (slideSubEl && cur) slideSubEl.textContent = cur.getAttribute('data-sub') || '';
+      }}
+      function startSlideTimer() {{
+        stopSlideTimer();
+        slideTimer = setInterval(function() {{ showSlide(activeSlide + 1); }}, 3500);
+      }}
+      function stopSlideTimer() {{
+        if (slideTimer) {{ clearInterval(slideTimer); slideTimer = null; }}
+      }}
+      if (slides.length) {{
+        startSlideTimer();
+        if (slideshowCard) {{
+          slideshowCard.addEventListener('mouseenter', stopSlideTimer);
+          slideshowCard.addEventListener('mouseleave', startSlideTimer);
+        }}
+        if (slidePrev) {{
+          slidePrev.addEventListener('click', function(e) {{
+            e.stopPropagation();
+            showSlide(activeSlide - 1);
+            startSlideTimer();
+          }});
+        }}
+        if (slideNext) {{
+          slideNext.addEventListener('click', function(e) {{
+            e.stopPropagation();
+            showSlide(activeSlide + 1);
+            startSlideTimer();
+          }});
+        }}
+        slideTabs.forEach(function(tab) {{
+          tab.addEventListener('click', function() {{
+            showSlide(parseInt(tab.getAttribute('data-slide') || '0', 10));
+            startSlideTimer();
+          }});
         }});
-      }});
+        slideDots.forEach(function(dot) {{
+          dot.addEventListener('click', function() {{
+            showSlide(parseInt(dot.getAttribute('data-slide') || '0', 10));
+            startSlideTimer();
+          }});
+        }});
+        if (slideshowStage) {{
+          slideshowStage.addEventListener('click', function() {{
+            var cur = slides[activeSlide];
+            if (lightbox && lightboxImg && cur) {{
+              lightboxImg.src = cur.getAttribute('src') || '';
+              lightbox.classList.add('open');
+              stopSlideTimer();
+            }}
+          }});
+        }}
+      }}
       if (lightbox) {{
         lightbox.addEventListener('click', function() {{
           lightbox.classList.remove('open');
+          startSlideTimer();
         }});
       }}
       document.addEventListener('keydown', function(e) {{
-        if (e.key === 'Escape' && lightbox) lightbox.classList.remove('open');
+        if (e.key === 'Escape' && lightbox && lightbox.classList.contains('open')) {{
+          lightbox.classList.remove('open');
+          startSlideTimer();
+        }}
       }});
     }})();
   </script>
