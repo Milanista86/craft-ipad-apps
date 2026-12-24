@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'scripts/build_cloud_hub.py'
+      - 'scripts/generate_altstore_source.py'
       - 'assets/social-preview.png'
       - '.github/workflows/auto-update-cloud.yml'
   schedule:
@@ -17,6 +18,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   deploy-cloud-suite:
@@ -33,7 +35,7 @@ jobs:
       - name: Install Python Pillow
         run: pip install --quiet Pillow
 
-      - name: Build All 13 ArtCraft iPad Web Apps & Hub Page
+      - name: Build All 13 ArtCraft iPad Web Apps, Hub, OTA Manifests & AltStore Source
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/build_cloud_hub.py
@@ -49,3 +51,17 @@ jobs:
           git add .
           git commit -m "Deploy complete 13-app ArtCraft Suite for iPadOS"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+
+      - name: Open Failure Alert Issue on Scheduled Outage
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="[CI Alert] Weekly Cloud Hub deploy failed"
+          EXISTING=$(gh issue list --repo "${{ github.repository }}" --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          BODY="The scheduled weekly Cloud Hub build failed on $(date -u +%Y-%m-%dT%H:%M:%SZ). Check logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "${{ github.repository }}" --body "$BODY"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$TITLE" --body "$BODY"
+          fi

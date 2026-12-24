@@ -23,9 +23,15 @@
 </p>
 
 <p align="center">
-  <a href="https://milanista86.github.io/craft-ipad-apps/"><strong>🚀 Launch Complete 13-App iPad Hub</strong></a> ·
+  <a href="https://github.com/Milanista86/craft-ipad-apps/actions/workflows/auto-update-cloud.yml"><img src="https://github.com/Milanista86/craft-ipad-apps/actions/workflows/auto-update-cloud.yml/badge.svg" alt="Cloud Hub Build Status"></a>
+  <a href="https://github.com/Milanista86/craft-ipad-apps/actions/workflows/build-ipad-apps.yml"><img src="https://github.com/Milanista86/craft-ipad-apps/actions/workflows/build-ipad-apps.yml/badge.svg" alt="Native .ipa Build Status"></a>
+</p>
+
+<p align="center">
+  <a href="https://milanista86.github.io/craft-ipad-apps/"><strong>🚀 Launch 13-App iPad Hub</strong></a> ·
+  <a href="https://milanista86.github.io/craft-ipad-apps/apps.json"><strong>📲 AltStore / SideStore Source</strong></a> ·
   <a href="https://github.com/Milanista86/craft-ipad-apps/releases"><strong>📦 Download All 13 .ipa Releases</strong></a> ·
-  <a href="https://github.com/storytold"><strong>✨ Original ArtCraft Repositories (@storytold)</strong></a>
+  <a href="https://github.com/storytold"><strong>✨ Original ArtCraft (@storytold)</strong></a>
 </p>
 
 ---
@@ -80,9 +86,12 @@ The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an a
    * **Two-Finger Tap:** Instant **Undo (`Ctrl+Z`)** with a visual toast indicator.
    * **Three-Finger Tap:** Instant **Redo (`Ctrl+Y`)** with a visual toast indicator.
    * **Two-Finger Pinch:** Smoothly zooms the canvas in and out centered between your fingers (translating touch pinch into desktop `Ctrl + Wheel` zoom).
-4. **Native iPadOS "Save to Files" & Share Sheet Integration:** Intercepts WebAssembly `<a download>` and `showSaveFilePicker` exports on iPadOS to open the native **iPadOS Share / Save to Files sheet** (`On My iPad`, `iCloud Drive`, AirDrop, and external USB-C drives) directly over the app without leaving your workspace.
-5. **Persistent iPadOS Storage Lock:** Automatically requests `navigator.storage.persist()` so iPadOS treats your Home Screen apps as protected local storage.
-6. **Official Full-Bleed App Icons:** Automatically formats `storytold`'s official `1024x1024` app icons edge-to-edge for iPadOS Home Screen squircle masking.
+4. **Native iPadOS Files Integration (Open In & Streaming Save):**
+   * **Save to Files:** Native `.ipa` apps stream exports directly to disk via localhost binary POST (zero Base64 memory spikes even on huge PSD/PDF files) and open iPadOS's native `UIDocumentPickerViewController` (`On My iPad`, `iCloud Drive`, USB-C drives). Web apps open the native iPadOS Share / Save to Files sheet.
+   * **Open In from Files App:** Each `.ipa` registers its native document types (`.psd`, `.docx`, `.pdf`, `.svg`, `.xlsx`, etc.) so you can open files straight from the iPad **Files** app or AirDrop into the matching Craft app.
+5. **Zero-PC Offline OTA Updates (Native `.ipa`):** Native `.ipa` apps check `version.json` in the background, show a green update dot on `⚙️` when a new upstream release drops, and download SHA-256-verified offline updates directly into `Application Support`—preserving all local settings and `IndexedDB` data without needing a PC.
+6. **Laptop-Class Hardware Integration:** Auto-fades the `⚙️` dock when a **Magic Keyboard / mouse** is connected (`GCKeyboard` / `GCMouse`), supports **Apple Pencil double-tap** (`UIPencilInteraction`), full **Stage Manager & external monitor multi-window** (`UIApplicationSupportsMultipleScenes`), and persistent `IndexedDB` storage across launches via deterministic localhost ports.
+7. **Official Full-Bleed App Icons:** Automatically formats `storytold`'s official `1024x1024` app icons edge-to-edge for iPadOS Home Screen squircle masking.
 
 ---
 
@@ -94,11 +103,16 @@ The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an a
 3. Tap the **Share** button in Safari (the square with an arrow pointing up) and select **Add to Home Screen**.
 4. Tap **Add**. Each app installs onto your iPad Home Screen with its official icon and runs **100% fullscreen** without browser bars.
 
-### Method 2: Sideloading the Native `.ipa` Packages
-If you prefer installing the standalone native Swift + `WKWebView` + `NWListener` `.ipa` packages using an Apple Developer account:
+### Method 2: 1-Tap SideStore, AltStore & Feather Repository (Recommended for Native `.ipa`s)
+Add our auto-updating AltStore Source v2 feed once to install and update all 13 native `.ipa` apps directly on your iPad:
+
+* **Source URL:** `https://milanista86.github.io/craft-ipad-apps/apps.json`
+* **1-Tap Links (open on iPad):** [Add to SideStore](sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json) · [Add to AltStore](altstore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json)
+
+### Method 3: Manual Sideloading (Sideloadly / Xcode)
 1. Download any of the 13 `.ipa` files from the [**Releases**](https://github.com/Milanista86/craft-ipad-apps/releases) page.
-2. Sign and install them onto your iPad using [Sideloadly](https://sideloadly.io/), AltStore, Feather, or Xcode.
-3. Each app has its own unique Bundle Identifier (`com.craftsuite.<app>`) so all 13 can be installed side-by-side.
+2. Sign and install them onto your iPad using [Sideloadly](https://sideloadly.io/), AltStore, SideStore, Feather, or Xcode.
+3. Each app has its own unique Bundle Identifier (`com.craftsuite.<app>`) so all 13 can be installed side-by-side, and includes built-in offline OTA updates (`⚙️ → 🔄`).
 
 ---
 

@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'ios-wrapper/**'
+      - 'scripts/generate_altstore_source.py'
       - '.github/workflows/build-ipad-apps.yml'
   schedule:
     - cron: '0 4 * * 0'
@@ -21,6 +22,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build-ipas:
@@ -45,6 +47,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/dist-ipas"
+          cp ios-wrapper/Sources/Info.plist /tmp/Info.plist.base
+          echo "{}" > /tmp/built-versions.json
+          BUILD_NUM="$(date -u +%Y%m%d%H)"
+          echo "BUILD_NUM=$BUILD_NUM" >> "$GITHUB_ENV"
 
           if ! gh release view v1.0.0 >/dev/null 2>&1; then
             gh release create v1.0.0 --title "ArtCraft Suite for iPadOS (All 13 Apps)" --notes "Complete 13-app iPadOS .ipa suite and live Web App Hub." || true
@@ -81,9 +87,52 @@ jobs:
                    ios-wrapper/www ios-wrapper/build ios-wrapper/Payload \
                    ios-wrapper/CraftiPadApp.xcodeproj \
                    ios-wrapper/Sources/Assets.xcassets/AppIcon.appiconset
+            cp /tmp/Info.plist.base ios-wrapper/Sources/Info.plist
             mkdir -p ios-wrapper/www /tmp/web-release /tmp/web-extracted
 
             REPO="storytold/$APP_ID"
+            RAW_TAG=$(gh release view --repo "$REPO" --json tagName --jq '.tagName' || echo "1.0.0")
+            APP_VER=$(python3 -c "import sys; sys.path.insert(0, 'scripts'); import generate_altstore_source as g; print(g.normalize_version(sys.argv[1]))" "$RAW_TAG")
+            echo "Upstream tag: $RAW_TAG -> CFBundleShortVersionString=$APP_VER (build $BUILD_NUM)"
+
+            python3 - "$APP_ID" "$APP_VER" << 'PYVER'
+          import json, plistlib, sys
+          app_id, app_ver = sys.argv[1], sys.argv[2]
+          with open("/tmp/built-versions.json", "r", encoding="utf-8") as f:
+              vmap = json.load(f)
+          vmap[app_id] = app_ver
+          with open("/tmp/built-versions.json", "w", encoding="utf-8") as f:
+              json.dump(vmap, f)
+
+          # Configure per-app iPadOS Files "Open In..." UTIs
+          DOC_TYPES = {
+              "photocraft": ("Image / PSD Document", ["public.image", "public.png", "public.jpeg", "com.adobe.photoshop-image", "public.tiff", "org.webmproject.webp"]),
+              "vectorcraft": ("Vector Artwork", ["public.svg-image", "com.adobe.pdf", "com.adobe.illustrator.ai-image", "com.adobe.encapsulated-postscript"]),
+              "designcraft": ("Page Layout Document", ["com.adobe.pdf", "public.data"]),
+              "lightcraft": ("RAW / Photo Image", ["public.camera-raw-image", "public.image", "public.jpeg", "public.png", "public.tiff"]),
+              "filmcraft": ("Video Project / Media", ["public.movie", "public.mpeg-4", "com.apple.quicktime-movie", "public.audio"]),
+              "effectcraft": ("Motion / Video Media", ["public.movie", "public.image", "public.data"]),
+              "figcraft": ("Design / SVG File", ["public.svg-image", "public.image", "public.json", "public.data"]),
+              "wordcraft": ("Word Document", ["org.openxmlformats.wordprocessingml.document", "com.microsoft.word.doc", "org.oasis-open.opendocument.text", "public.rtf", "public.plain-text"]),
+              "gridcraft": ("Spreadsheet", ["org.openxmlformats.spreadsheetml.sheet", "com.microsoft.excel.xls", "public.comma-separated-values-text", "public.tab-separated-values-text"]),
+              "deckcraft": ("Presentation", ["org.openxmlformats.presentationml.presentation", "com.microsoft.powerpoint.ppt", "com.adobe.pdf"]),
+              "pdfcraft": ("PDF Document", ["com.adobe.pdf"]),
+              "soundcraft": ("Audio / MIDI File", ["public.audio", "com.microsoft.waveform-audio", "public.mp3", "org.xiph.flac", "public.midi-audio"]),
+              "cadcraft": ("CAD Drawing", ["public.data", "public.svg-image"]),
+          }
+          type_name, utis = DOC_TYPES.get(app_id, ("Document", ["public.data"]))
+          plist_path = "ios-wrapper/Sources/Info.plist"
+          with open(plist_path, "rb") as f:
+              pl = plistlib.load(f)
+          pl["CFBundleDocumentTypes"] = [{
+              "CFBundleTypeName": type_name,
+              "LSHandlerRank": "Alternate",
+              "LSItemContentTypes": utis,
+          }]
+          with open(plist_path, "wb") as f:
+              plistlib.dump(pl, f)
+          PYVER
+
             ASSET_NAME=$(gh release view --repo "$REPO" --json assets --jq '.assets[].name' | grep -iE 'web.*\.zip$' | head -n 1 || true)
             if [ -z "$ASSET_NAME" ]; then
               echo "::error::No web zip release asset found for $REPO"
@@ -166,6 +215,8 @@ jobs:
                 APP_NAME="$APP_NAME" \
                 APP_DISPLAY_NAME="$APP_NAME" \
                 APP_BUNDLE_ID="$BUNDLE_ID" \
+                APP_VERSION="$APP_VER" \
+                APP_BUILD_NUMBER="$BUILD_NUM" \
                 CODE_SIGNING_ALLOWED=NO \
                 CODE_SIGNING_REQUIRED=NO \
                 CODE_SIGN_IDENTITY="" \
@@ -190,6 +241,44 @@ jobs:
               exit 1
             fi
           done
+          cp /tmp/Info.plist.base ios-wrapper/Sources/Info.plist
+
+      - name: Sync AltStore / SideStore Source (apps.json) to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/gh-pages-sync
+          git clone --depth=1 --single-branch --branch gh-pages \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            /tmp/gh-pages-sync
+          python3 scripts/generate_altstore_source.py \
+            --output /tmp/gh-pages-sync/apps.json \
+            --versions-json /tmp/built-versions.json \
+            --build-number "$BUILD_NUM"
+          cd /tmp/gh-pages-sync
+          if ! git diff --quiet apps.json || [ -n "$(git ls-files --others --exclude-standard apps.json)" ]; then
+            git config user.name "ArtCraft iPad Builder"
+            git config user.email "builder@local"
+            git add apps.json
+            git commit -m "Update AltStore/SideStore apps.json source (build $BUILD_NUM)"
+            for attempt in 1 2 3; do
+              if git push origin gh-pages; then
+                break
+              fi
+              echo "gh-pages push conflict (attempt $attempt), retrying after fetch..."
+              git fetch --depth=1 origin gh-pages
+              git reset --soft origin/gh-pages
+              python3 "$GITHUB_WORKSPACE/scripts/generate_altstore_source.py" \
+                --output /tmp/gh-pages-sync/apps.json \
+                --versions-json /tmp/built-versions.json \
+                --build-number "$BUILD_NUM"
+              git add apps.json
+              git commit -m "Update AltStore/SideStore apps.json source (build $BUILD_NUM)" || true
+            done
+          else
+            echo "apps.json is already up to date."
+          fi
 
       - name: Upload Built .ipa Workflow Artifacts
         uses: actions/upload-artifact@v4
@@ -197,3 +286,17 @@ jobs:
           name: ArtCraft-iPad-IPAs
           path: dist-ipas/*.ipa
           retention-days: 30
+
+      - name: Open Failure Alert Issue on Scheduled Outage
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="[CI Alert] Weekly Native .ipa Suite build failed"
+          EXISTING=$(gh issue list --repo "${{ github.repository }}" --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          BODY="The scheduled weekly Native .ipa build failed on $(date -u +%Y-%m-%dT%H:%M:%SZ). Check logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "${{ github.repository }}" --body "$BODY"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$TITLE" --body "$BODY"
+          fi

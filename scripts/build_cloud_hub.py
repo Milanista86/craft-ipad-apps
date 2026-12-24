@@ -6,20 +6,27 @@ applies iPadOS Home Screen full-bleed icon formatting, Status Bar safe-area offs
 and the floating Touch/Apple Pencil helper, and generates the main hub index.html.
 """
 
+import datetime
 import gzip
+import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import generate_altstore_source as altstore_gen
+
 CHUNK_THRESHOLD_BYTES = 20 * 1024 * 1024  # Gzip-split any .wasm > 20 MB to stay well under GitHub's 100 MB file & 1 GB Pages limits
 CHUNK_PART_BYTES = 18 * 1024 * 1024       # 18 MB per .gz.part-XX chunk
 MAX_ALLOWED_FILE_BYTES = 50 * 1024 * 1024 # Hard safety guard before pushing to gh-pages
+MAX_TOTAL_SITE_BYTES = 900 * 1024 * 1024  # Keep comfortably under GitHub Pages' 1 GB limit
 
 APPS = [
     # Creative & Design Suite
@@ -868,7 +875,43 @@ def chunk_large_wasm_files(app_id: str, app_name: str, app_dir: Path) -> str:
 </script>"""
 
 
-def process_app(app_meta: dict, out_root: Path):
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def write_ota_version_manifest(app_id: str, app_name: str, version: str, build_id: str, app_dir: Path):
+    """Write version.json with SHA-256 checksums for zero-PC OTA offline updates inside native .ipa apps."""
+    excluded = {"icon.png", "apple-touch-icon.png", "apple-touch-icon-precomposed.png", "manifest.json", "version.json"}
+    files_manifest = []
+    for f in sorted(app_dir.rglob("*")):
+        if not f.is_file():
+            continue
+        rel = f.relative_to(app_dir).as_posix()
+        if rel in excluded:
+            continue
+        files_manifest.append({
+            "path": rel,
+            "size": f.stat().st_size,
+            "sha256": sha256_file(f),
+        })
+    manifest = {
+        "appId": app_id,
+        "appName": app_name,
+        "version": version,
+        "buildId": build_id,
+        "files": files_manifest,
+    }
+    (app_dir / "version.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def process_app(app_meta: dict, out_root: Path, build_id: str, build_stamp: str) -> str:
     app_id = app_meta["id"]
     app_name = app_meta["name"]
     repo = f"storytold/{app_id}"
@@ -876,16 +919,19 @@ def process_app(app_meta: dict, out_root: Path):
     app_dir = out_root / app_id
     shutil.rmtree(app_dir, ignore_errors=True)
     app_dir.mkdir(parents=True, exist_ok=True)
-    # 1. Download latest *-web-*.zip release
+    # 1. Fetch latest release tagName + assets
     res = subprocess.run(
-        ["gh", "release", "view", "--repo", repo, "--json", "assets", "--jq", ".assets[].name"],
+        ["gh", "release", "view", "--repo", repo, "--json", "tagName,assets"],
         capture_output=True, text=True, check=True
     )
-    assets = [line.strip() for line in res.stdout.splitlines() if re.search(r"web.*\.zip$", line, re.I)]
+    rel_info = json.loads(res.stdout)
+    raw_tag = rel_info.get("tagName") or "1.0.0"
+    version_str = altstore_gen.normalize_version(raw_tag)
+    assets = [a["name"].strip() for a in rel_info.get("assets", []) if re.search(r"web.*\.zip$", a.get("name", ""), re.I)]
     if not assets:
         raise RuntimeError(f"No web zip asset found for {repo}")
     asset_name = assets[0]
-    print(f"  Downloading {asset_name}...")
+    print(f"  Upstream {raw_tag} (v{version_str}) — downloading {asset_name}...")
     with tempfile.TemporaryDirectory(prefix=f"{app_id}-") as tmp_str:
         tmp_path = Path(tmp_str)
         dl_dir = tmp_path / "dl"
@@ -921,15 +967,15 @@ def process_app(app_meta: dict, out_root: Path):
         "name": app_name,
         "short_name": app_name,
         "description": app_meta["desc"],
-        "start_url": "./?v=4",
+        "start_url": f"./?v={build_stamp}",
         "scope": "./",
         "display": "standalone",
         "orientation": "any",
         "background_color": bg_hex,
         "theme_color": "#1c1c1e",
         "icons": [
-            {"src": "./apple-touch-icon.png?v=4", "sizes": "180x180", "type": "image/png"},
-            {"src": "./icon.png?v=4", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+            {"src": f"./apple-touch-icon.png?v={build_stamp}", "sizes": "180x180", "type": "image/png"},
+            {"src": f"./icon.png?v={build_stamp}", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
         ],
     }
     (app_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -946,23 +992,33 @@ def process_app(app_meta: dict, out_root: Path):
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="{app_name}">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=4">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon.png?v=4">
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=4">
-  <link rel="manifest" href="./manifest.json?v=4">"""
-    html = re.sub(r"(<title>[^<]+</title>)", r"\1" + pwa_head, html, count=1)
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v={build_stamp}">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon.png?v={build_stamp}">
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v={build_stamp}">
+  <link rel="manifest" href="./manifest.json?v={build_stamp}">"""
+    html = re.sub(r"(<title>[^<]+</title>)", lambda m: m.group(1) + pwa_head, html, count=1)
     html = html.replace("</head>", TOUCH_HELPER_SCRIPT + "\n</head>")
     index_path.write_text(html, encoding="utf-8")
-    # Safety check: verify no single file exceeds GitHub's file size guard
+    # 6. Write OTA version.json manifest (after final index.html is written)
+    write_ota_version_manifest(app_id, app_name, version_str, build_id, app_dir)
+    # 7. Safety check: verify no single file exceeds GitHub's file size guard
     for f in app_dir.rglob("*"):
         if f.is_file() and f.stat().st_size > MAX_ALLOWED_FILE_BYTES:
             raise RuntimeError(
                 f"File {f.relative_to(out_root)} is {f.stat().st_size / (1024 * 1024):.2f} MB "
                 f"(exceeds {MAX_ALLOWED_FILE_BYTES / (1024 * 1024):.0f} MB safety limit)"
             )
+    return version_str
 
 
-def generate_hub_index(out_root: Path):
+def generate_hub_index(
+    out_root: Path,
+    versions_by_id: dict | None = None,
+    synced_label: str | None = None,
+    build_stamp: str = "5",
+):
+    versions_map = versions_by_id or {}
+    synced_text = synced_label or datetime.datetime.now(datetime.timezone.utc).strftime("%b %d, %Y")
     # Audited 100/100 geometric SVG mark (C-Frame + 45-degree Apple Pencil barrel & nib cone)
     logo_svg_inline = """<svg class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Craft for iPadOS Logo">
             <path class="logo-frame" d="M 80 32 H 172 L 128 76 H 88 A 12 12 0 0 0 76 88 V 168 A 12 12 0 0 0 88 180 H 192 L 192 224 H 80 A 48 48 0 0 1 32 176 V 80 A 48 48 0 0 1 80 32 Z"/>
@@ -982,19 +1038,24 @@ def generate_hub_index(out_root: Path):
         cat_slug = "creative" if app["category"] == "Creative & Design" else "office"
         short_equiv = app["equiv"].replace("Adobe ", "").replace("Microsoft ", "").replace("Avid ", "")
         tags_html = "".join(f'<span class="tag">{t}</span>' for t in app["tags"][:2])
+        ver_str = versions_map.get(app["id"])
+        ver_badge_html = f'<span class="ver-pill">v{ver_str}</span>' if ver_str else ""
         search_blob = f"{app['name']} {app['role']} {app['equiv']} {app['desc']} {' '.join(app['tags'])}".lower()
         hex_col = app["color"].lstrip("#")
         r, g, b = int(hex_col[0:2], 16), int(hex_col[2:4], 16), int(hex_col[4:6], 16)
         hover_fg = "#000000" if (0.299 * r + 0.587 * g + 0.114 * b) > 160 else "#ffffff"
         lineup_cards.append(f"""        <article id="app-{app['id']}" class="app-card" data-cat="{cat_slug}" data-search="{search_blob}" style="--app: {app['color']}; --app-dark: {app['ink_dark']}; --app-light: {app['ink_light']}; --app-hover-fg: {hover_fg};">
           <div class="card-top">
-            <a href="./{app['id']}/?v=4" class="card-icon" aria-label="Launch {app['name']}">
-              <img src="./{app['id']}/icon.png?v=4" alt="{app['name']} icon" loading="lazy">
+            <a href="./{app['id']}/?v={build_stamp}" class="card-icon" aria-label="Launch {app['name']}">
+              <img src="./{app['id']}/icon.png?v={build_stamp}" alt="{app['name']} icon" loading="lazy">
             </a>
             <div class="card-heading">
-              <h2 class="card-title">
-                <a href="./{app['id']}/?v=4">{app['prefix']}<span class="craft-tint">{app['suffix']}</span></a>
-              </h2>
+              <div class="card-title-line">
+                <h2 class="card-title">
+                  <a href="./{app['id']}/?v={build_stamp}">{app['prefix']}<span class="craft-tint">{app['suffix']}</span></a>
+                </h2>
+                {ver_badge_html}
+              </div>
               <div class="card-equiv" title="{app['role']}">{short_equiv}</div>
             </div>
           </div>
@@ -1003,7 +1064,7 @@ def generate_hub_index(out_root: Path):
             {tags_html}
           </div>
           <div class="card-footer">
-            <a class="btn-launch" href="./{app['id']}/?v=4">
+            <a class="btn-launch" href="./{app['id']}/?v={build_stamp}">
               <span>Launch App</span>
               <span class="launch-arrow">↗</span>
             </a>
@@ -1532,6 +1593,78 @@ def generate_hub_index(out_root: Path):
       font-size: 14px;
       margin-top: 12px;
     }}
+    .ver-pill {{
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+    .source-banner {{
+      margin-top: 28px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }}
+    .source-banner-copy h3 {{
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }}
+    .source-banner-copy p {{
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }}
+    .source-actions {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }}
+    .source-btn {{
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }}
+    .source-btn:hover {{
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }}
+    .source-btn.primary {{
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }}
+    .source-btn.primary:hover {{
+      filter: brightness(1.08);
+      color: #ffffff;
+    }}
     /* Compact 2-Column Info Section Below Grid */
     .info-grid {{
       display: grid;
@@ -1668,7 +1801,7 @@ def generate_hub_index(out_root: Path):
       </p>
       <div class="credit-pill">
         <span class="dot-live"></span>
-        <span>Upstream engines &amp; icons by <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer">@storytold</a> &middot; Unofficial iPadOS adaptation by <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a></span>
+        <span>Synced <strong>{synced_text}</strong> &middot; Upstream by <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer">@storytold</a> &middot; iPadOS port by <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a></span>
       </div>
     </section>
 
@@ -1690,6 +1823,19 @@ def generate_hub_index(out_root: Path):
     </section>
     <div id="emptyState" class="empty-state">No matching applications found. Try clearing your search filter.</div>
 
+    <!-- AltStore / SideStore / Feather 1-Tap Source Banner -->
+    <section class="source-banner" aria-label="AltStore and SideStore Repository">
+      <div class="source-banner-copy">
+        <h3>1-Tap SideStore, AltStore &amp; Feather Source</h3>
+        <p>Add our official repository once to install &amp; auto-update all 13 native iPadOS <code>.ipa</code> apps directly on your iPad.</p>
+      </div>
+      <div class="source-actions">
+        <a class="source-btn primary" href="sidestore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to SideStore</a>
+        <a class="source-btn" href="altstore://source?url=https://milanista86.github.io/craft-ipad-apps/apps.json">Add to AltStore</a>
+        <button type="button" id="copySourceBtn" class="source-btn" data-url="https://milanista86.github.io/craft-ipad-apps/apps.json">Copy Source URL</button>
+      </div>
+    </section>
+
     <!-- Compact 2-Column Guide & Features -->
     <section id="guide" class="info-grid">
       <div class="info-card">
@@ -1708,7 +1854,7 @@ def generate_hub_index(out_root: Path):
           </li>
           <li>
             <span class="step-dot">03</span>
-            <div><strong>Automatic Weekly Updates:</strong> Synced every Sunday from <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">@storytold</a>. Tap <strong>⚙️ &rarr; 🔄</strong> inside any app to pull the latest version on demand.</div>
+            <div><strong>Zero-PC Weekly Updates:</strong> Synced every Sunday from <a href="https://github.com/storytold" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">@storytold</a>. Native <code>.ipa</code> apps include built-in offline OTA updates (tap <strong>⚙️ &rarr; 🔄</strong>) plus automatic SideStore/AltStore update feeds.</div>
           </li>
         </ul>
       </div>
@@ -1805,13 +1951,76 @@ def generate_hub_index(out_root: Path):
       if (searchInput) {{
         searchInput.addEventListener('input', applyFilter);
       }}
+      var copySourceBtn = document.getElementById('copySourceBtn');
+      if (copySourceBtn) {{
+        copySourceBtn.addEventListener('click', function() {{
+          var srcUrl = copySourceBtn.getAttribute('data-url') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {{
+            navigator.clipboard.writeText(srcUrl).then(function() {{
+              copySourceBtn.textContent = '✓ Copied URL';
+              setTimeout(function() {{ copySourceBtn.textContent = 'Copy Source URL'; }}, 1800);
+            }}).catch(function() {{
+              window.prompt('Copy AltStore / SideStore Source URL:', srcUrl);
+            }});
+          }} else {{
+            window.prompt('Copy AltStore / SideStore Source URL:', srcUrl);
+          }}
+        }});
+      }}
     }})();
   </script>
 </body>
 </html>
 """
     (out_root / "index.html").write_text(hub_html, encoding="utf-8")
+def verify_site_output(out_root: Path):
+    """Run strict CI smoke tests before publishing gh-pages-out/."""
+    required_root = ["index.html", "apps.json", ".nojekyll", ".gitattributes"]
+    for name in required_root:
+        if not (out_root / name).is_file():
+            raise RuntimeError(f"Smoke test failed: missing root file {name}")
+
+    source = json.loads((out_root / "apps.json").read_text(encoding="utf-8"))
+    errs = altstore_gen.validate_altstore_source(source)
+    if errs:
+        raise RuntimeError("Smoke test failed: invalid apps.json:\n  - " + "\n  - ".join(errs))
+
+    for app in APPS:
+        app_id = app["id"]
+        app_dir = out_root / app_id
+        for req in ("index.html", "icon.png", "apple-touch-icon.png", "manifest.json", "version.json"):
+            p = app_dir / req
+            if not p.is_file() or p.stat().st_size == 0:
+                raise RuntimeError(f"Smoke test failed: missing or empty {app_id}/{req}")
+        vdata = json.loads((app_dir / "version.json").read_text(encoding="utf-8"))
+        for entry in vdata.get("files", []):
+            if not (app_dir / entry["path"]).is_file():
+                raise RuntimeError(f"Smoke test failed: version.json references missing file {app_id}/{entry['path']}")
+        html = (app_dir / "index.html").read_text(encoding="utf-8")
+        for m in re.finditer(r'"(\./[^"]+\.part-[^"]+)"', html):
+            rel = m.group(1)[2:]
+            if not (app_dir / rel).is_file():
+                raise RuntimeError(f"Smoke test failed: index.html references missing chunk {app_id}/{rel}")
+
+    total_bytes = sum(f.stat().st_size for f in out_root.rglob("*") if f.is_file())
+    max_file = max((f for f in out_root.rglob("*") if f.is_file()), key=lambda p: p.stat().st_size)
+    if max_file.stat().st_size > MAX_ALLOWED_FILE_BYTES:
+        raise RuntimeError(f"Smoke test failed: {max_file.relative_to(out_root)} exceeds {MAX_ALLOWED_FILE_BYTES} bytes")
+    if total_bytes > MAX_TOTAL_SITE_BYTES:
+        raise RuntimeError(f"Smoke test failed: total site size {total_bytes / (1024 * 1024):.1f} MB exceeds 900 MB budget")
+    print(
+        f"Smoke test PASSED: 13 apps + apps.json verified "
+        f"(total: {total_bytes / (1024 * 1024):.2f} MB, largest: {max_file.relative_to(out_root)} "
+        f"@ {max_file.stat().st_size / (1024 * 1024):.2f} MB)"
+    )
+
+
 def main():
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    build_id = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    build_stamp = now_utc.strftime("%Y%m%d")
+    synced_label = now_utc.strftime("%b %d, %Y")
+
     out_root = Path("gh-pages-out")
     shutil.rmtree(out_root, ignore_errors=True)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -1820,15 +2029,30 @@ def main():
     social_src = Path("assets/social-preview.png")
     if social_src.is_file():
         shutil.copy2(social_src, out_root / "social-preview.png")
+
+    versions_by_id = {}
     for app_meta in APPS:
-        process_app(app_meta, out_root)
-    generate_hub_index(out_root)
-    total_bytes = sum(f.stat().st_size for f in out_root.rglob("*") if f.is_file())
-    max_file = max((f for f in out_root.rglob("*") if f.is_file()), key=lambda p: p.stat().st_size)
-    print(
-        f"Successfully built complete 13-app ArtCraft Suite for iPadOS in gh-pages-out/ "
-        f"(total: {total_bytes / (1024 * 1024):.2f} MB, largest file: {max_file.relative_to(out_root)} "
-        f"@ {max_file.stat().st_size / (1024 * 1024):.2f} MB)"
+        versions_by_id[app_meta["id"]] = process_app(app_meta, out_root, build_id=build_id, build_stamp=build_stamp)
+
+    generate_hub_index(
+        out_root,
+        versions_by_id=versions_by_id,
+        synced_label=synced_label,
+        build_stamp=build_stamp,
     )
+
+    altstore_source = altstore_gen.build_altstore_source(
+        versions_by_id=versions_by_id,
+        build_number=now_utc.strftime("%Y%m%d%H"),
+    )
+    (out_root / "apps.json").write_text(
+        json.dumps(altstore_source, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+    verify_site_output(out_root)
+    print("Successfully built complete 13-app ArtCraft Suite for iPadOS in gh-pages-out/")
+
+
 if __name__ == "__main__":
     main()

@@ -1,0 +1,50 @@
+name: Bug Report
+description: Report a bug in any of the 13 iPadOS Web Apps, Native .ipa wrappers, or AltStore/SideStore source
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Affected Application
+      options:
+        - PhotoCraft
+        - VectorCraft
+        - DesignCraft
+        - LightCraft
+        - FilmCraft
+        - EffectCraft
+        - FigCraft
+        - WordCraft
+        - GridCraft
+        - DeckCraft
+        - PdfCraft
+        - SoundCraft
+        - CADCraft
+        - Cloud Hub / All Apps
+        - AltStore / SideStore Source (apps.json)
+    validations:
+      required: true
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Installation Method
+      options:
+        - Safari / Home Screen Web App (Cloud Hub)
+        - Native .ipa via SideStore / AltStore / Feather
+        - Native .ipa via Sideloadly / Xcode
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: iPad Model & iPadOS Version
+      placeholder: e.g. iPad Pro M1 12.9", iPadOS 18.4 / 27.3
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce it.
+    validations:
+      required: true

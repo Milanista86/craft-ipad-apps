@@ -1,12 +1,20 @@
 import UIKit
 import WebKit
+import GameController
 import UniformTypeIdentifiers
 
-final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate, UIDocumentPickerDelegate {
+final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate, UIDocumentPickerDelegate, UIPencilInteractionDelegate {
+    private static weak var activeController: CraftWebViewController?
+
     private var webView: WKWebView!
-    private var server: LocalAssetServer?
+    private var loadingOverlay: UIView!
+    private var loadingStatusLabel: UILabel!
     private var preferredPort: UInt16 = 18000
     private var pendingExportDir: URL?
+    private var pendingExternalFiles: [URL] = []
+    private var isPageLoaded = false
+    private var isCheckingUpdate = false
+    private var availableManifest: OTABundleManager.RemoteVersionManifest?
 
     override var prefersStatusBarHidden: Bool {
         return true
@@ -18,26 +26,36 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-        server?.stop()
         cleanupPendingExportDir()
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1.0)
+        Self.activeController = self
+        view.backgroundColor = UIColor(red: 0.11, green: 0.11, blue: 0.118, alpha: 1.0)
         setupWebView()
-        observeAppLifecycle()
+        setupLoadingOverlay()
+        setupPencilInteraction()
+        observeAppAndHardwareEvents()
         startLocalServerAndLoad()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        markAsActiveController()
         setNeedsStatusBarAppearanceUpdate()
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
     }
 
+    func markAsActiveController() {
+        Self.activeController = self
+        LocalAssetServer.shared.onExportedFile = { [weak self] exportDir, fileURL in
+            self?.presentExportPicker(exportDir: exportDir, fileURL: fileURL)
+        }
+    }
+
     private static func deterministicPort(for bundleId: String) -> UInt16 {
-        // Stable 32-bit FNV-1a hash across launches (Swift's String.hashValue is randomly seeded per launch!)
+        // Stable 32-bit FNV-1a hash across launches (Swift's String.hashValue is randomly seeded per launch)
         var hash: UInt32 = 2166136261
         for byte in bundleId.utf8 {
             hash ^= UInt32(byte)
@@ -53,6 +71,14 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         return cleaned.isEmpty ? "photocraft" : cleaned
     }
 
+    private static var appDisplayName: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
+            ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String)
+            ?? "Craft"
+    }
+
+    // MARK: - Setup UI & Native iPadOS Interactions
+
     private func setupWebView() {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
@@ -61,11 +87,14 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
 
         let contentController = WKUserContentController()
         contentController.add(self, name: "craftSaveFile")
+        contentController.add(self, name: "craftCheckUpdate")
+        contentController.add(self, name: "craftCanvasReady")
+        contentController.add(self, name: "craftInboxConsumed")
 
-        let bridgeSource = Self.injectedDesktopBridgeJS.replacingOccurrences(
-            of: "__CRAFT_APP_SLUG__",
-            with: Self.appSlug
-        )
+        let bridgeSource = Self.injectedDesktopBridgeJS
+            .replacingOccurrences(of: "__CRAFT_APP_SLUG__", with: Self.appSlug)
+            .replacingOccurrences(of: "__CRAFT_APP_VERSION__", with: OTABundleManager.shared.activeVersion)
+
         let bridgeScript = WKUserScript(
             source: bridgeSource,
             injectionTime: .atDocumentStart,
@@ -73,8 +102,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         )
         contentController.addUserScript(bridgeScript)
         config.userContentController = contentController
-
-        // Enable full desktop storage & WebGL/WebGPU acceleration
         config.websiteDataStore = .default()
 
         webView = WKWebView(frame: view.bounds, configuration: config)
@@ -106,51 +133,275 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         ])
     }
 
-    private func observeAppLifecycle() {
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleWillEnterForeground),
-            name: UIApplication.willEnterForegroundNotification,
-            object: nil
-        )
+    private func setupLoadingOverlay() {
+        let overlay = UIView()
+        overlay.translatesAutoresizingMaskIntoConstraints = false
+        overlay.backgroundColor = view.backgroundColor
+
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 12
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        let titleLabel = UILabel()
+        titleLabel.text = Self.appDisplayName
+        titleLabel.font = .systemFont(ofSize: 22, weight: .bold)
+        titleLabel.textColor = .white
+
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.color = UIColor(white: 0.78, alpha: 1.0)
+        spinner.startAnimating()
+
+        let statusLabel = UILabel()
+        statusLabel.text = "Starting v\(OTABundleManager.shared.activeVersion)…"
+        statusLabel.font = .monospacedSystemFont(ofSize: 12, weight: .medium)
+        statusLabel.textColor = UIColor(white: 0.62, alpha: 1.0)
+
+        stack.addArrangedSubview(titleLabel)
+        stack.addArrangedSubview(spinner)
+        stack.addArrangedSubview(statusLabel)
+        overlay.addSubview(stack)
+        view.addSubview(overlay)
+
+        NSLayoutConstraint.activate([
+            overlay.topAnchor.constraint(equalTo: view.topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            overlay.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            stack.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: overlay.centerYAnchor)
+        ])
+
+        self.loadingOverlay = overlay
+        self.loadingStatusLabel = statusLabel
+    }
+
+    private func hideLoadingOverlay() {
+        guard loadingOverlay != nil, !loadingOverlay.isHidden else { return }
+        UIView.animate(withDuration: 0.22, animations: {
+            self.loadingOverlay.alpha = 0
+        }, completion: { _ in
+            self.loadingOverlay.isHidden = true
+        })
+    }
+
+    private func setupPencilInteraction() {
+        let pencilInteraction = UIPencilInteraction()
+        pencilInteraction.delegate = self
+        webView.addInteraction(pencilInteraction)
+    }
+
+    func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
+        let action = UIPencilInteraction.preferredTapAction
+        switch action {
+        case .switchEraser:
+            evaluateJS("window.__craftPencilAction && window.__craftPencilAction('eraser');")
+        case .switchPrevious:
+            evaluateJS("window.__craftPencilAction && window.__craftPencilAction('previous');")
+        case .showColorPalette:
+            evaluateJS("window.__craftPencilAction && window.__craftPencilAction('eyedropper');")
+        default:
+            break
+        }
+    }
+
+    private func observeAppAndHardwareEvents() {
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(handleWillEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
+        nc.addObserver(self, selector: #selector(syncHardwareInputState), name: .GCKeyboardDidConnect, object: nil)
+        nc.addObserver(self, selector: #selector(syncHardwareInputState), name: .GCKeyboardDidDisconnect, object: nil)
+        nc.addObserver(self, selector: #selector(syncHardwareInputState), name: .GCMouseDidConnect, object: nil)
+        nc.addObserver(self, selector: #selector(syncHardwareInputState), name: .GCMouseDidDisconnect, object: nil)
     }
 
     @objc private func handleWillEnterForeground() {
-        let portToRestore = (server?.port ?? 0) != 0 ? (server?.port ?? preferredPort) : preferredPort
-        server?.restartIfNeeded(preferredPort: portToRestore)
+        let activePort = LocalAssetServer.shared.port != 0 ? LocalAssetServer.shared.port : preferredPort
+        LocalAssetServer.shared.restartIfNeeded(preferredPort: activePort)
+        syncHardwareInputState()
     }
 
+    @objc private func syncHardwareInputState() {
+        let hasKeyboard = GCKeyboard.coalesced != nil
+        let hasMouse = GCMouse.coalesced != nil
+        evaluateJS("window.__craftSetHardwareInput && window.__craftSetHardwareInput(\(hasKeyboard ? "true" : "false"), \(hasMouse ? "true" : "false"));")
+    }
+
+    // MARK: - Local Server & Initial Load
+
     private func startLocalServerAndLoad() {
-        guard let wwwURL = Bundle.main.url(forResource: "www", withExtension: nil) else {
+        guard let bundledWWW = Bundle.main.url(forResource: "www", withExtension: nil) else {
             showError("Missing bundled 'www' directory inside the app bundle.")
             return
         }
 
-        // Deterministic preferred port per app bundle so IndexedDB/localStorage persists across launches
+        let activeWWW = OTABundleManager.shared.activeWebRoot(bundledWWW: bundledWWW)
         let bundleId = Bundle.main.bundleIdentifier ?? "com.craftsuite.craft"
         self.preferredPort = Self.deterministicPort(for: bundleId)
 
-        let localServer = LocalAssetServer(rootDirectory: wwwURL)
-        self.server = localServer
-
-        localServer.start(preferredPort: self.preferredPort) { [weak self] result in
+        markAsActiveController()
+        LocalAssetServer.shared.startIfNeeded(rootDirectory: activeWWW, preferredPort: self.preferredPort) { [weak self] result in
+            guard let self = self else { return }
             switch result {
             case .success(let port):
                 if let url = URL(string: "http://127.0.0.1:\(port)/index.html") {
                     let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
-                    self?.webView.load(request)
+                    self.webView.load(request)
+                }
+                // Safety fallback: ensure overlay clears even if custom ready event doesn't fire
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
+                    self?.hideLoadingOverlay()
+                }
+                // Silent background OTA check (throttled to once every 12h)
+                if OTABundleManager.shared.shouldRunBackgroundCheck() {
+                    self.checkForOTAUpdate(userInitiated: false)
                 }
             case .failure(let error):
-                self?.showError("Failed to start local Wasm server: \(error.localizedDescription)")
+                self.hideLoadingOverlay()
+                self.showError("Failed to start local Wasm server: \(error.localizedDescription)")
             }
         }
     }
 
-    // MARK: - WKNavigationDelegate (WebContent Process Crash Recovery)
+    // MARK: - Zero-PC Over-The-Air (OTA) Offline Updater
+
+    private func checkForOTAUpdate(userInitiated: Bool) {
+        if isCheckingUpdate { return }
+        isCheckingUpdate = true
+        if userInitiated {
+            evaluateJS("window.__craftShowToast && window.__craftShowToast('Checking for updates…');")
+        }
+
+        OTABundleManager.shared.checkForUpdate(appSlug: Self.appSlug) { [weak self] result in
+            guard let self = self else { return }
+            self.isCheckingUpdate = false
+            OTABundleManager.shared.markBackgroundCheckDone()
+
+            switch result {
+            case .upToDate(let currentVersion):
+                self.availableManifest = nil
+                self.evaluateJS("window.__craftSetUpdateBadge && window.__craftSetUpdateBadge(false);")
+                if userInitiated {
+                    self.evaluateJS("window.__craftShowToast && window.__craftShowToast('✓ Up to date (v\(currentVersion))');")
+                }
+            case .updateAvailable(let currentVersion, let manifest):
+                self.availableManifest = manifest
+                self.evaluateJS("window.__craftSetUpdateBadge && window.__craftSetUpdateBadge(true);")
+                if userInitiated {
+                    self.promptAndInstallOTA(currentVersion: currentVersion, manifest: manifest)
+                } else {
+                    self.evaluateJS("window.__craftShowToast && window.__craftShowToast('Update v\(manifest.version) available in ⚙️');")
+                }
+            case .failed(let message):
+                if userInitiated {
+                    self.evaluateJS("window.__craftShowToast && window.__craftShowToast('Offline — using bundled v\(OTABundleManager.shared.activeVersion)');")
+                    print("OTA check failed: \(message)")
+                }
+            }
+        }
+    }
+
+    private func promptAndInstallOTA(currentVersion: String, manifest: OTABundleManager.RemoteVersionManifest) {
+        let totalMB = Double(manifest.files.reduce(0) { $0 + $1.size }) / (1024.0 * 1024.0)
+        let sizeText = String(format: "%.1f MB", totalMB)
+        let alert = UIAlertController(
+            title: "Update Available",
+            message: "\(Self.appDisplayName) v\(manifest.version) is ready (currently v\(currentVersion), \(sizeText)). Update offline bundle now without needing a PC?",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Later", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Update Now", style: .default) { [weak self] _ in
+            self?.performOTAInstall(manifest: manifest)
+        })
+        present(alert, animated: true)
+    }
+
+    private func performOTAInstall(manifest: OTABundleManager.RemoteVersionManifest) {
+        loadingOverlay.isHidden = false
+        loadingOverlay.alpha = 1
+        loadingStatusLabel.text = "Downloading v\(manifest.version)…"
+
+        OTABundleManager.shared.installUpdate(
+            appSlug: Self.appSlug,
+            manifest: manifest,
+            progress: { [weak self] current, total, _ in
+                self?.loadingStatusLabel.text = "Updating v\(manifest.version) (\(current)/\(total))…"
+            },
+            completion: { [weak self] result in
+                guard let self = self else { return }
+                switch result {
+                case .success(let newWWWRoot):
+                    self.availableManifest = nil
+                    self.evaluateJS("window.__craftSetUpdateBadge && window.__craftSetUpdateBadge(false);")
+                    LocalAssetServer.shared.setRootDirectory(newWWWRoot)
+                    self.loadingStatusLabel.text = "Starting v\(manifest.version)…"
+                    let port = LocalAssetServer.shared.port != 0 ? LocalAssetServer.shared.port : self.preferredPort
+                    if let url = URL(string: "http://127.0.0.1:\(port)/index.html") {
+                        self.webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { [weak self] in
+                        self?.hideLoadingOverlay()
+                    }
+                case .failure(let error):
+                    self.hideLoadingOverlay()
+                    self.showError("Update failed (your current version is safe): \(error.localizedDescription)")
+                }
+            }
+        )
+    }
+
+    // MARK: - Files App "Open In..." Support
+
+    func openExternalFile(at url: URL) {
+        if !isPageLoaded {
+            pendingExternalFiles.append(url)
+            return
+        }
+        deliverExternalFileToWebView(url)
+    }
+
+    private func deliverExternalFileToWebView(_ url: URL) {
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if didAccess { url.stopAccessingSecurityScopedResource() }
+        }
+
+        let filename = url.lastPathComponent.isEmpty ? "document" : url.lastPathComponent
+        let tempCopy = FileManager.default.temporaryDirectory.appendingPathComponent("inbox-\(UUID().uuidString)-\(filename)")
+        do {
+            try FileManager.default.copyItem(at: url, to: tempCopy)
+            let inboxId = LocalAssetServer.shared.registerInboxFile(url: tempCopy, filename: filename)
+            let escapedName = filename
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "'", with: "\\'")
+            evaluateJS("window.__craftOpenInboxFile && window.__craftOpenInboxFile('\(inboxId)', '\(escapedName)');")
+        } catch {
+            showError("Could not open file '\(filename)': \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: - WKNavigationDelegate
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        isPageLoaded = true
+        syncHardwareInputState()
+        if availableManifest != nil {
+            evaluateJS("window.__craftSetUpdateBadge && window.__craftSetUpdateBadge(true);")
+        }
+        if !pendingExternalFiles.isEmpty {
+            let queued = pendingExternalFiles
+            pendingExternalFiles.removeAll()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                for fileURL in queued {
+                    self?.deliverExternalFileToWebView(fileURL)
+                }
+            }
+        }
+    }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        let portToRestore = (server?.port ?? 0) != 0 ? (server?.port ?? preferredPort) : preferredPort
-        server?.restartIfNeeded(preferredPort: portToRestore) { [weak self] _ in
+        let portToRestore = LocalAssetServer.shared.port != 0 ? LocalAssetServer.shared.port : preferredPort
+        LocalAssetServer.shared.restartIfNeeded(preferredPort: portToRestore) { [weak self] _ in
             guard let self = self else { return }
             if let currentURL = self.webView.url {
                 self.webView.load(URLRequest(url: currentURL, cachePolicy: .reloadIgnoringLocalCacheData))
@@ -160,7 +411,7 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         }
     }
 
-    // MARK: - Native File Export Bridge (Save to iPadOS Files App)
+    // MARK: - Native File Export Bridge (Streaming + Base64 Fallback)
 
     private func cleanupPendingExportDir() {
         if let dir = pendingExportDir {
@@ -169,31 +420,49 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         }
     }
 
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "craftSaveFile",
-              let body = message.body as? [String: Any],
-              let filename = body["filename"] as? String,
-              let base64 = body["base64"] as? String,
-              let fileData = Data(base64Encoded: base64, options: .ignoreUnknownCharacters) else {
-            return
-        }
-
+    private func presentExportPicker(exportDir: URL, fileURL: URL) {
         cleanupPendingExportDir()
-        let safeName = filename.isEmpty ? "Untitled" : (filename as NSString).lastPathComponent
-        let exportDir = FileManager.default.temporaryDirectory.appendingPathComponent("craft-export-\(UUID().uuidString)", isDirectory: true)
-        let tempURL = exportDir.appendingPathComponent(safeName)
+        self.pendingExportDir = exportDir
+        let picker = UIDocumentPickerViewController(forExporting: [fileURL], asCopy: true)
+        picker.delegate = self
+        picker.modalPresentationStyle = .formSheet
+        present(picker, animated: true)
+    }
 
-        do {
-            try FileManager.default.createDirectory(at: exportDir, withIntermediateDirectories: true)
-            try fileData.write(to: tempURL, options: .atomic)
-            self.pendingExportDir = exportDir
-            let picker = UIDocumentPickerViewController(forExporting: [tempURL], asCopy: true)
-            picker.delegate = self
-            picker.modalPresentationStyle = .formSheet
-            present(picker, animated: true)
-        } catch {
-            try? FileManager.default.removeItem(at: exportDir)
-            showError("Could not save file: \(error.localizedDescription)")
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        switch message.name {
+        case "craftCanvasReady":
+            hideLoadingOverlay()
+        case "craftCheckUpdate":
+            if let manifest = availableManifest {
+                promptAndInstallOTA(currentVersion: OTABundleManager.shared.activeVersion, manifest: manifest)
+            } else {
+                checkForOTAUpdate(userInitiated: true)
+            }
+        case "craftInboxConsumed":
+            if let id = message.body as? String {
+                LocalAssetServer.shared.removeInboxFile(id: id)
+            }
+        case "craftSaveFile":
+            guard let body = message.body as? [String: Any],
+                  let filename = body["filename"] as? String,
+                  let base64 = body["base64"] as? String,
+                  let fileData = Data(base64Encoded: base64, options: .ignoreUnknownCharacters) else {
+                return
+            }
+            let safeName = filename.isEmpty ? "Untitled" : (filename as NSString).lastPathComponent
+            let exportDir = FileManager.default.temporaryDirectory.appendingPathComponent("craft-export-\(UUID().uuidString)", isDirectory: true)
+            let tempURL = exportDir.appendingPathComponent(safeName)
+            do {
+                try FileManager.default.createDirectory(at: exportDir, withIntermediateDirectories: true)
+                try fileData.write(to: tempURL, options: .atomic)
+                presentExportPicker(exportDir: exportDir, fileURL: tempURL)
+            } catch {
+                try? FileManager.default.removeItem(at: exportDir)
+                showError("Could not save file: \(error.localizedDescription)")
+            }
+        default:
+            break
         }
     }
 
@@ -232,24 +501,31 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
         present(alert, animated: true)
     }
 
+    private func evaluateJS(_ js: String) {
+        DispatchQueue.main.async { [weak self] in
+            self?.webView?.evaluateJavaScript(js, completionHandler: nil)
+        }
+    }
+
     private func showError(_ text: String) {
         DispatchQueue.main.async {
-            let alert = UIAlertController(title: "Craft iPad Wrapper", message: text, preferredStyle: .alert)
+            let alert = UIAlertController(title: Self.appDisplayName, message: text, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "OK", style: .default))
             self.present(alert, animated: true)
         }
     }
 
-    // MARK: - Injected iPadOS Desktop Bridge (File Saving + Touch/Pencil Ergonomics)
+    // MARK: - Injected iPadOS Desktop Bridge (Streaming Export + OTA + Pencil + Hardware KB + Files Open-In)
 
     private static let injectedDesktopBridgeJS = #"""
     (function() {
         if (window.__craftNativeBridgeInstalled) return;
         window.__craftNativeBridgeInstalled = true;
         const CRAFT_APP_SLUG = "__CRAFT_APP_SLUG__";
+        const CRAFT_APP_VERSION = "__CRAFT_APP_VERSION__";
 
-        // 1. Helper to convert a Blob to Base64 and send to Swift's UIDocumentPickerViewController
-        function sendBlobToNativeFiles(blob, filename) {
+        // 1. Streaming binary export directly to LocalAssetServer (zero Base64 RAM overhead for huge PSD/PDF files)
+        function sendBlobBase64Fallback(blob, filename) {
             const reader = new FileReader();
             reader.onloadend = function() {
                 const dataUrl = reader.result || "";
@@ -263,6 +539,22 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 }
             };
             reader.readAsDataURL(blob);
+        }
+
+        function sendBlobToNativeFiles(blob, filename) {
+            const safeName = filename || "download";
+            if (window.location.hostname === "127.0.0.1") {
+                fetch("/__craft_export?name=" + encodeURIComponent(safeName), {
+                    method: "POST",
+                    body: blob
+                }).then(function(r) {
+                    if (!r.ok) throw new Error("HTTP " + r.status);
+                }).catch(function() {
+                    sendBlobBase64Fallback(blob, safeName);
+                });
+                return;
+            }
+            sendBlobBase64Fallback(blob, safeName);
         }
 
         // 2. Intercept <a download="filename" href="blob:..."> clicks used by rfd / eframe on WebAssembly
@@ -307,7 +599,20 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             };
         }
 
-        // 4. Lock viewport & add optional floating Touch Helper for right-click & on-screen keyboard
+        // Notify native overlay to fade out once the Wasm app signals ready (or canvas starts painting)
+        let signaledReady = false;
+        function notifyCanvasReady() {
+            if (signaledReady) return;
+            signaledReady = true;
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftCanvasReady) {
+                window.webkit.messageHandlers.craftCanvasReady.postMessage({});
+            }
+        }
+        window.addEventListener("TrunkApplicationStarted", function() {
+            setTimeout(notifyCanvasReady, 180);
+        });
+
+        // 4. Lock viewport & mount native-feeling iPadOS desktop helper
         window.addEventListener("DOMContentLoaded", function() {
             let meta = document.querySelector('meta[name="viewport"]');
             if (!meta) {
@@ -334,9 +639,9 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     display: flex;
                     align-items: center;
                     gap: 6px;
-                    background: rgba(24, 24, 28, 0.82);
-                    backdrop-filter: blur(10px);
-                    -webkit-backdrop-filter: blur(10px);
+                    background: rgba(24, 24, 28, 0.84);
+                    backdrop-filter: blur(12px);
+                    -webkit-backdrop-filter: blur(12px);
                     border: 1px solid rgba(255, 255, 255, 0.16);
                     border-radius: 999px;
                     padding: 4px 8px;
@@ -346,11 +651,19 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     touch-action: none;
                     user-select: none;
                     -webkit-user-select: none;
+                    transition: opacity 0.2s ease;
+                }
+                #craft-ipad-helper.desktop-subtle.collapsed {
+                    opacity: 0.24;
+                }
+                #craft-ipad-helper.desktop-subtle.collapsed:hover {
+                    opacity: 0.95;
                 }
                 #craft-ipad-helper.collapsed .helper-btn {
                     display: none;
                 }
                 #craft-ipad-helper button {
+                    position: relative;
                     appearance: none;
                     border: none;
                     background: rgba(255, 255, 255, 0.1);
@@ -365,22 +678,46 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     background: #0a84ff;
                     color: #fff;
                 }
+                #craft-ipad-helper.has-update #craft-toggle-btn::after,
+                #craft-ipad-helper.has-update #craft-reload-btn::after {
+                    content: "";
+                    position: absolute;
+                    top: 2px;
+                    right: 2px;
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 50%;
+                    background: #30d158;
+                    box-shadow: 0 0 6px #30d158;
+                }
             `;
             document.head.appendChild(style);
+
+            // Detect non-Trunk apps (like EffectCraft / FilmCraft / LightCraft) finishing load
+            const checkCanvasInterval = setInterval(function() {
+                const canvas = document.querySelector("canvas");
+                const loading = document.getElementById(CRAFT_APP_SLUG + "_loading") || document.getElementById("loading");
+                if (canvas && (!loading || loading.style.display === "none")) {
+                    notifyCanvasReady();
+                    clearInterval(checkCanvasInterval);
+                }
+            }, 250);
+            setTimeout(function() { clearInterval(checkCanvasInterval); notifyCanvasReady(); }, 4500);
 
             if (document.getElementById("craft-ipad-helper")) return;
 
             const toast = document.createElement("div");
             toast.id = "craft-ipad-toast";
-            toast.style.cssText = "position:fixed;top:34px;left:50%;transform:translateX(-50%);z-index:2147483647;background:rgba(20,20,24,0.88);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:6px 14px;font:600 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none;opacity:0;transition:opacity 0.15s ease;box-shadow:0 4px 12px rgba(0,0,0,0.35);";
+            toast.style.cssText = "position:fixed;top:34px;left:50%;transform:translateX(-50%);z-index:2147483647;background:rgba(20,20,24,0.9);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:7px 15px;font:600 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none;opacity:0;transition:opacity 0.15s ease;box-shadow:0 4px 12px rgba(0,0,0,0.35);";
             document.body.appendChild(toast);
             let toastTimer = null;
             function showToast(text) {
                 toast.textContent = text;
                 toast.style.opacity = "1";
                 if (toastTimer) clearTimeout(toastTimer);
-                toastTimer = setTimeout(function() { toast.style.opacity = "0"; }, 650);
+                toastTimer = setTimeout(function() { toast.style.opacity = "0"; }, 1400);
             }
+            window.__craftShowToast = showToast;
 
             function sendKeyShortcut(key, code, keyCode, ctrlOrCmd, shift) {
                 const opts = {
@@ -388,7 +725,6 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                     ctrlKey: Boolean(ctrlOrCmd), metaKey: Boolean(ctrlOrCmd), shiftKey: Boolean(shift),
                     bubbles: true, cancelable: true
                 };
-                // Dispatch once on canvas (bubbles up to window) or on window if canvas is absent
                 const target = document.querySelector("canvas") || window;
                 target.dispatchEvent(new KeyboardEvent("keydown", opts));
                 setTimeout(function() {
@@ -396,20 +732,63 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
                 }, 20);
             }
 
+            window.__craftPencilAction = function(action) {
+                if (action === "eraser") {
+                    sendKeyShortcut("e", "KeyE", 69, false, false);
+                    showToast("✏️ Eraser");
+                } else if (action === "previous") {
+                    sendKeyShortcut("b", "KeyB", 66, false, false);
+                    showToast("✏️ Brush");
+                } else if (action === "eyedropper") {
+                    sendKeyShortcut("i", "KeyI", 73, false, false);
+                    showToast("🎨 Eyedropper");
+                }
+            };
+
+            // Deliver files opened from iPadOS Files app directly into the Wasm canvas drop handler
+            window.__craftOpenInboxFile = async function(inboxId, filename) {
+                try {
+                    const resp = await fetch("/__craft_inbox/" + encodeURIComponent(inboxId));
+                    if (!resp.ok) throw new Error("HTTP " + resp.status);
+                    const blob = await resp.blob();
+                    const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    const target = document.querySelector("canvas") || document.body;
+                    target.dispatchEvent(new DragEvent("dragenter", { bubbles: true, cancelable: true, dataTransfer: dt }));
+                    target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: dt }));
+                    target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
+                    showToast("📂 Opened " + filename);
+                } catch (err) {
+                    showToast("Could not open " + filename);
+                } finally {
+                    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftInboxConsumed) {
+                        window.webkit.messageHandlers.craftInboxConsumed.postMessage(inboxId);
+                    }
+                }
+            };
+
             let isRightClickArmed = false;
             const bar = document.createElement("div");
             bar.id = "craft-ipad-helper";
             bar.className = "collapsed";
             bar.innerHTML = `
-                <button id="craft-undo-btn" class="helper-btn" title="Undo (Ctrl+Z)">↩️</button>
-                <button id="craft-redo-btn" class="helper-btn" title="Redo (Ctrl+Y)">↪️</button>
+                <button id="craft-undo-btn" class="helper-btn" title="Undo (Cmd+Z)">↩️</button>
+                <button id="craft-redo-btn" class="helper-btn" title="Redo (Cmd+Y)">↪️</button>
                 <button id="craft-del-btn" class="helper-btn" title="Delete Selected">⌫</button>
                 <button id="craft-rc-btn" class="helper-btn" title="Tap then touch canvas to Right-Click">Right-Click</button>
                 <button id="craft-kb-btn" class="helper-btn" title="Toggle iPad On-Screen Keyboard">⌨️</button>
-                <button id="craft-reload-btn" class="helper-btn" title="Fetch Latest Cloud Update">🔄</button>
+                <button id="craft-reload-btn" class="helper-btn" title="Check for Offline OTA Update (v${CRAFT_APP_VERSION})">🔄</button>
                 <button id="craft-toggle-btn" title="Tap to open tools, or drag to move">⚙️</button>
             `;
             document.body.appendChild(bar);
+
+            window.__craftSetHardwareInput = function(hasKeyboard, hasMouse) {
+                bar.classList.toggle("desktop-subtle", Boolean(hasKeyboard || hasMouse));
+            };
+            window.__craftSetUpdateBadge = function(hasUpdate) {
+                bar.classList.toggle("has-update", Boolean(hasUpdate));
+            };
 
             function clampBarToViewport() {
                 if (bar.style.left && bar.style.left !== "auto") {
@@ -522,8 +901,8 @@ final class CraftWebViewController: UIViewController, WKScriptMessageHandler, WK
             reloadBtn.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
                 e.preventDefault();
-                if (navigator.onLine && CRAFT_APP_SLUG) {
-                    window.location.replace("https://milanista86.github.io/craft-ipad-apps/" + CRAFT_APP_SLUG + "/?ipa=1&v=" + Date.now());
+                if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftCheckUpdate) {
+                    window.webkit.messageHandlers.craftCheckUpdate.postMessage({});
                 } else {
                     window.location.reload();
                 }
