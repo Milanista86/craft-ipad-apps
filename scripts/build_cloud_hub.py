@@ -1742,6 +1742,96 @@ def generate_hub_index(
       border-color: rgba(245, 158, 11, 0.65);
       background: rgba(245, 158, 11, 0.12);
     }}
+    /* Real iPad Pro Visual Proof Gallery */
+    .showcase-section {{
+      margin-top: 34px;
+    }}
+    .showcase-head {{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }}
+    .showcase-head h2 {{
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }}
+    .showcase-head span {{
+      font-size: 13px;
+      color: var(--text-muted);
+    }}
+    .showcase-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }}
+    .shot-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      cursor: zoom-in;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }}
+    .shot-card:hover {{
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
+    }}
+    .shot-card img {{
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #0c0d10;
+    }}
+    .shot-caption {{
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }}
+    .shot-caption strong {{
+      color: var(--text);
+      font-weight: 700;
+    }}
+    .shot-caption span {{
+      color: var(--text-muted);
+      font-size: 12px;
+    }}
+    .lightbox {{
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(8, 10, 14, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }}
+    .lightbox.open {{
+      display: flex;
+    }}
+    .lightbox img {{
+      max-width: min(1120px, 95vw);
+      max-height: 90vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }}
+    @media (max-width: 780px) {{
+      .showcase-grid {{
+        grid-template-columns: 1fr;
+      }}
+    }}
     /* Compact 2-Column Info Section Below Grid */
     .info-grid {{
       display: grid;
@@ -1892,7 +1982,7 @@ def generate_hub_index(
           <div class="aio-title-row">
             <h2>ArtCraft Studio — All-in-One <code>.IPA</code></h2>
             <span class="aio-pill">NEW · 13 Apps in 1 Slot</span>
-            <span class="aio-pill">~1.5 MB · Free Apple ID Friendly</span>
+            <span class="aio-pill">206 KB · Free Apple ID Friendly</span>
           </div>
           <p>
             Run all 13 desktop apps inside <strong>one single sideloaded App ID</strong>. Downloads and caches only the apps you use for 100% offline work, with automatic Files app routing, built-in OTA updates, and per-app storage cleanup.
@@ -1922,6 +2012,47 @@ def generate_hub_index(
 {lineup_html}
     </section>
     <div id="emptyState" class="empty-state">No matching applications found. Try clearing your search filter.</div>
+
+    <!-- Real iPad Pro Visual Proof Gallery -->
+    <section id="screenshots" class="showcase-section" aria-label="Running Live on iPad Pro">
+      <div class="showcase-head">
+        <h2>Running Live on iPad Pro</h2>
+        <span>Real unedited iPadOS captures &middot; Click any screenshot to zoom</span>
+      </div>
+      <div class="showcase-grid">
+        <figure class="shot-card" data-full="./screenshots/artcraft-studio-ipad.png?v={build_stamp}">
+          <img src="./screenshots/artcraft-studio-ipad.png?v={build_stamp}" alt="ArtCraft Studio All-in-One Launcher on iPad Pro" loading="lazy">
+          <figcaption class="shot-caption">
+            <strong>ArtCraft Studio (All-in-One)</strong>
+            <span>13 desktop apps in 1 slot</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card" data-full="./screenshots/pdfcraft-ipad.png?v={build_stamp}">
+          <img src="./screenshots/pdfcraft-ipad.png?v={build_stamp}" alt="PdfCraft desktop PDF workbench on iPad Pro" loading="lazy">
+          <figcaption class="shot-caption">
+            <strong>PdfCraft</strong>
+            <span>PDF Editor, OCR &amp; Forms</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card" data-full="./screenshots/wordcraft-ipad.png?v={build_stamp}">
+          <img src="./screenshots/wordcraft-ipad.png?v={build_stamp}" alt="WordCraft desktop word processor on iPad Pro" loading="lazy">
+          <figcaption class="shot-caption">
+            <strong>WordCraft</strong>
+            <span>Desktop DOCX Word Processor</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card" data-full="./screenshots/photocraft-ipad.png?v={build_stamp}">
+          <img src="./screenshots/photocraft-ipad.png?v={build_stamp}" alt="PhotoCraft desktop photo editor on iPad Pro" loading="lazy">
+          <figcaption class="shot-caption">
+            <strong>PhotoCraft</strong>
+            <span>Layered PSD &amp; Raster Editor</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <div id="shotLightbox" class="lightbox" role="dialog" aria-label="Screenshot Preview">
+      <img id="shotLightboxImg" src="" alt="Full-size iPad Pro screenshot">
+    </div>
 
     <!-- AltStore / SideStore / Feather 1-Tap Source Banner -->
     <section class="source-banner" aria-label="AltStore and SideStore Repository">
@@ -2067,6 +2198,25 @@ def generate_hub_index(
           }}
         }});
       }}
+      var lightbox = document.getElementById('shotLightbox');
+      var lightboxImg = document.getElementById('shotLightboxImg');
+      document.querySelectorAll('.shot-card').forEach(function(card) {{
+        card.addEventListener('click', function() {{
+          var src = card.getAttribute('data-full');
+          if (lightbox && lightboxImg && src) {{
+            lightboxImg.src = src;
+            lightbox.classList.add('open');
+          }}
+        }});
+      }});
+      if (lightbox) {{
+        lightbox.addEventListener('click', function() {{
+          lightbox.classList.remove('open');
+        }});
+      }}
+      document.addEventListener('keydown', function(e) {{
+        if (e.key === 'Escape' && lightbox) lightbox.classList.remove('open');
+      }});
     }})();
   </script>
 </body>
@@ -2129,6 +2279,12 @@ def main():
     social_src = Path("assets/social-preview.png")
     if social_src.is_file():
         shutil.copy2(social_src, out_root / "social-preview.png")
+    demo_gif_src = Path("assets/demo-ipad.gif")
+    if demo_gif_src.is_file():
+        shutil.copy2(demo_gif_src, out_root / "demo-ipad.gif")
+    shots_src = Path("assets/screenshots")
+    if shots_src.is_dir():
+        shutil.copytree(shots_src, out_root / "screenshots", dirs_exist_ok=True)
     altstore_gen.render_artcraft_icon(out_root / "artcraft-icon.png", size=512)
 
     versions_by_id = {}

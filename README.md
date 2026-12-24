@@ -23,22 +23,33 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Milanista86/craft-ipad-apps/stargazers"><img src="https://img.shields.io/github/stars/Milanista86/craft-ipad-apps?style=flat-square&logo=github&color=f59e0b" alt="GitHub Stars"></a>
+  <a href="https://github.com/Milanista86/craft-ipad-apps/releases"><img src="https://img.shields.io/github/downloads/Milanista86/craft-ipad-apps/total?style=flat-square&logo=apple&color=2d81ff" alt="Total .IPA Downloads"></a>
+  <a href="https://milanista86.github.io/craft-ipad-apps/apps.json"><img src="https://img.shields.io/badge/SideStore%20%2F%20AltStore-Source%20v2-10b981?style=flat-square" alt="SideStore / AltStore Source"></a>
   <a href="https://github.com/Milanista86/craft-ipad-apps/actions/workflows/auto-update-cloud.yml"><img src="https://github.com/Milanista86/craft-ipad-apps/actions/workflows/auto-update-cloud.yml/badge.svg" alt="Cloud Hub Build Status"></a>
   <a href="https://github.com/Milanista86/craft-ipad-apps/actions/workflows/build-ipad-apps.yml"><img src="https://github.com/Milanista86/craft-ipad-apps/actions/workflows/build-ipad-apps.yml/badge.svg" alt="Native .ipa Build Status"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa"><strong>✨ Download All-in-One ArtCraft-iPad.ipa (~1.5 MB)</strong></a> ·
+  <a href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa"><strong>✨ Download All-in-One ArtCraft-iPad.ipa (206 KB)</strong></a> ·
   <a href="https://milanista86.github.io/craft-ipad-apps/"><strong>🚀 Launch 13-App iPad Hub</strong></a> ·
   <a href="https://milanista86.github.io/craft-ipad-apps/apps.json"><strong>📲 SideStore / AltStore Source</strong></a> ·
   <a href="https://github.com/Milanista86/craft-ipad-apps/releases"><strong>📦 All Releases</strong></a>
+</p>
+
+<p align="center">
+  <a href="https://milanista86.github.io/craft-ipad-apps/">
+    <img src="assets/demo-ipad.gif" width="880" alt="ArtCraft Studio, PdfCraft, WordCraft, and PhotoCraft running natively fullscreen on iPad Pro" style="border-radius: 16px;" />
+  </a>
+  <br>
+  <sub><em>Real unedited captures on iPad Pro (iPadOS) — ArtCraft Studio (all 13 apps in 1 slot), PdfCraft, WordCraft &amp; PhotoCraft running natively fullscreen.</em></sub>
 </p>
 
 ---
 
 ## ✨ NEW: All-in-One `ArtCraft-iPad.ipa` (All 13 Apps in 1 Slot!)
 
-> **Free Apple ID?** Apple limits free Apple IDs to **3 sideloaded apps** at once. **`ArtCraft-iPad.ipa`** solves that completely: install **one tiny ~1.5 MB app** (`ArtCraft Studio`) to access **all 13 desktop ArtCraft apps** inside **1 single App ID slot**!
+> **Free Apple ID?** Apple limits free Apple IDs to **3 sideloaded apps** at once. **`ArtCraft-iPad.ipa`** solves that completely: install **one tiny 206 KB app** (`ArtCraft Studio`) to access **all 13 desktop ArtCraft apps** inside **1 single App ID slot**!
 >
 > * **On-Demand Offline Caching:** Tap any app card to download its SHA-256 verified offline engine once—after that it opens 100% offline with zero internet required.
 > * **Per-App Isolated Storage & Cleanup:** Every app runs on its own isolated localhost origin (keeping its own settings/data) and can be updated or removed anytime with a long-press.
@@ -46,6 +57,33 @@
 > * **Quick App Switcher:** Tap **`⚙️ → 🏠 Apps`** inside any app to switch instantly to another tool.
 >
 > 👉 **[Download `ArtCraft-iPad.ipa`](https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa)** or add our **[SideStore / AltStore Source](https://milanista86.github.io/craft-ipad-apps/apps.json)** (listed #1 as **ArtCraft Studio**).
+
+---
+
+## 📸 Running Live on iPad Pro
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="assets/screenshots/artcraft-studio-ipad.png"><img src="assets/screenshots/artcraft-studio-ipad.png" alt="ArtCraft Studio All-in-One Launcher on iPad Pro" /></a><br>
+      <strong>ArtCraft Studio (All-in-One)</strong> — All 13 desktop apps in 1 sideload slot with offline caching
+    </td>
+    <td width="50%" align="center">
+      <a href="assets/screenshots/pdfcraft-ipad.png"><img src="assets/screenshots/pdfcraft-ipad.png" alt="PdfCraft desktop PDF workbench on iPad Pro" /></a><br>
+      <strong>PdfCraft</strong> — Desktop PDF editor, OCR, redaction &amp; forms running edge-to-edge
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="assets/screenshots/wordcraft-ipad.png"><img src="assets/screenshots/wordcraft-ipad.png" alt="WordCraft desktop word processor on iPad Pro" /></a><br>
+      <strong>WordCraft</strong> — Desktop Ribbon word processor with native DOCX / ODT templates
+    </td>
+    <td width="50%" align="center">
+      <a href="assets/screenshots/photocraft-ipad.png"><img src="assets/screenshots/photocraft-ipad.png" alt="PhotoCraft desktop photo editor on iPad Pro" /></a><br>
+      <strong>PhotoCraft</strong> — Layered PSD &amp; raster studio with full desktop menu bar &amp; Apple Pencil
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -92,7 +130,7 @@ The **[ArtCraft Suite](https://github.com/storytold)** (by `@storytold`) is an o
 | Feature | All-in-One `ArtCraft-iPad.ipa` | Standalone `.ipa` Apps | Safari Home Screen Web App |
 | :--- | :---: | :---: | :---: |
 | **Apple ID App Slots Used** | **1 slot for all 13 apps** (Free ID friendly!) | 1 slot per app (up to 3 on free ID) | **0 slots** (No PC / No sideload) |
-| **Initial `.ipa` Download Size** | **~1.5 MB** (downloads apps on demand) | ~20–75 MB per app | Instant via Safari |
+| **Initial `.ipa` Download Size** | **206 KB** (downloads apps on demand) | ~13–94 MB per app | Instant via Safari |
 | **100% Offline Support** | ✅ After first tap per app | ✅ Immediately out of the box | Needs internet to load chunks |
 | **True `0px` Fullscreen (No Status Bar)** | ✅ Edge-to-edge fullscreen | ✅ Edge-to-edge fullscreen | `18px` safe top offset |
 | **Files App "Open In..." (`.psd`, `.docx`, `.pdf`)** | ✅ Auto-routes to matching app | ✅ Opens directly in app | Open via in-app picker |
