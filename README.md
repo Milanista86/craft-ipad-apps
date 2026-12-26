@@ -49,6 +49,14 @@
   <sub><em>Real unedited captures on iPad Pro (iPadOS) — ArtCraft Studio (all 15 apps in 1 slot), PdfCraft, WordCraft &amp; PhotoCraft running natively fullscreen.</em></sub>
 </p>
 
+### 📸 Real iPad Pro Fullscreen Screenshots
+
+| ArtCraft Studio (All 15 Apps) | PhotoCraft (Live Curves Edit) |
+| :---: | :---: |
+| <img src="screenshots/01-studio-home.png" alt="ArtCraft Studio home screen with all 15 apps on iPad Pro" width="440" /> | <img src="screenshots/02-photocraft.png" alt="PhotoCraft editing a photo with Curves adjustment layer on iPad Pro" width="440" /> |
+| **WordCraft (Full Desktop Ribbon)** | **MaterialCraft (3D PBR Node Studio)** |
+| <img src="screenshots/03-document-app.png" alt="WordCraft open with sample handbook document and Ribbon toolbar on iPad Pro" width="440" /> | <img src="screenshots/04-second-app.png" alt="MaterialCraft 3D PBR node graph and live 3D viewport on iPad Pro" width="440" /> |
+
 ---
 
 ## ✨ NEW: All-in-One `ArtCraft-iPad.ipa` (All 15 Apps in 1 Slot!)
