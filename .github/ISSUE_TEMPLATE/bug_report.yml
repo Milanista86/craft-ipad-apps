@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in any of the 13 iPadOS Web Apps, Native .ipa wrappers, or AltStore/SideStore source
+description: Report a bug in any of the 15 iPadOS Web Apps, Native .ipa wrappers, or AltStore/SideStore source
 labels: ["bug"]
 body:
   - type: dropdown
@@ -7,6 +7,7 @@ body:
     attributes:
       label: Affected Application
       options:
+        - ArtCraft Studio (All-in-One)
         - PhotoCraft
         - VectorCraft
         - DesignCraft
@@ -14,6 +15,8 @@ body:
         - FilmCraft
         - EffectCraft
         - FigCraft
+        - MaterialCraft
+        - TextureCraft
         - WordCraft
         - GridCraft
         - DeckCraft

@@ -2721,7 +2721,7 @@ def generate_hub_index(
       </div>
       <h1>15 Pro Desktop Apps, <span>Native on iPadOS</span></h1>
       <p class="hero-sub">
-        The complete open-source creative, 3D, office, audio &amp; CAD suite by <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">ArtCraft (@storytold)</a> — adapted for edge-to-edge iPadOS with full Magic Keyboard, Mouse, Apple Pencil, and Pro Touch Controls.
+        Unofficial community iPadOS adaptation — apps by <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">ArtCraft (@storytold)</a>, adapted for edge-to-edge iPadOS with full Magic Keyboard, Mouse, Apple Pencil, and Pro Touch Controls.
       </p>
       <div class="hero-actions">
         <a class="hero-cta-primary" href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa">
@@ -2821,7 +2821,7 @@ def generate_hub_index(
       </div>
       <div id="ipadSlideshow" class="slideshow-card">
         <div id="slideshowStage" class="slideshow-stage" title="Click to view full size">
-          <img class="slideshow-slide active" src="./screenshots/artcraft-studio-ipad.png?v={build_stamp}" alt="ArtCraft Studio All-in-One Launcher on iPad Pro" data-title="ArtCraft Studio (All-in-One)" data-sub="All 13 desktop apps inside 1 single sideload slot · 100% offline caching">
+          <img class="slideshow-slide active" src="./screenshots/artcraft-studio-ipad.png?v={build_stamp}" alt="ArtCraft Studio All-in-One Launcher on iPad Pro" data-title="ArtCraft Studio (All-in-One)" data-sub="All 15 desktop apps inside 1 single sideload slot · 100% offline caching">
           <img class="slideshow-slide" src="./screenshots/pdfcraft-ipad.png?v={build_stamp}" alt="PdfCraft desktop PDF workbench on iPad Pro" data-title="PdfCraft — PDF Workbench" data-sub="Direct text editing, OCR, redaction, merge/split &amp; forms running edge-to-edge" loading="lazy">
           <img class="slideshow-slide" src="./screenshots/wordcraft-ipad.png?v={build_stamp}" alt="WordCraft desktop word processor on iPad Pro" data-title="WordCraft — Word Processor" data-sub="Full desktop Ribbon layout with native DOCX / ODT templates &amp; Magic Keyboard shortcuts" loading="lazy">
           <img class="slideshow-slide" src="./screenshots/photocraft-ipad.png?v={build_stamp}" alt="PhotoCraft desktop photo editor on iPad Pro" data-title="PhotoCraft — Layered Photo Editor" data-sub="Full desktop menu bar, PSD support, Apple Pencil double-tap &amp; Save to Files" loading="lazy">
@@ -2831,7 +2831,7 @@ def generate_hub_index(
         <div class="slideshow-footer">
           <div class="slideshow-meta">
             <strong id="slideTitle">ArtCraft Studio (All-in-One)</strong>
-            <span id="slideSub">All 13 desktop apps inside 1 single sideload slot · 100% offline caching</span>
+            <span id="slideSub">All 15 desktop apps inside 1 single sideload slot · 100% offline caching</span>
           </div>
           <div class="slide-dots" aria-label="Slideshow pagination">
             <button type="button" class="slide-dot active" data-slide="0" aria-label="Slide 1"></button>
@@ -2906,7 +2906,7 @@ def generate_hub_index(
         <ul class="info-list">
           <li>
             <span class="step-dot">01</span>
-            <div><strong>All-in-One Native App (Best for Free Apple IDs):</strong> Download <a href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa" style="text-decoration: underline;"><strong>ArtCraft-iPad.ipa</strong></a> (or add our SideStore/AltStore source) to get all 13 apps in <strong>1 App ID slot</strong> with on-demand offline caching.</div>
+            <div><strong>All-in-One Native App (Best for Free Apple IDs):</strong> Download <a href="https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa" style="text-decoration: underline;"><strong>ArtCraft-iPad.ipa</strong></a> (or add our SideStore/AltStore source) to get all 15 apps in <strong>1 App ID slot</strong> with on-demand offline caching.</div>
           </li>
           <li>
             <span class="step-dot">02</span>

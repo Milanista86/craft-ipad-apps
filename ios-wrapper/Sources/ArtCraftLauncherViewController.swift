@@ -1,7 +1,7 @@
 import UIKit
 
 /// Native iPadOS All-in-One Studio Launcher (ArtCraft-iPad.ipa).
-/// Lets users run all 13 desktop ArtCraft apps inside ONE single App ID slot (ideal for free Apple IDs),
+/// Lets users run all 15 desktop ArtCraft apps inside ONE single App ID slot (ideal for free Apple IDs),
 /// downloading and caching each app's verified offline WebAssembly bundle on demand into local storage.
 final class ArtCraftLauncherViewController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UISearchBarDelegate {
     private enum FilterMode: Int {

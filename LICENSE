@@ -1,7 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Milanista86 (iPadOS Wrapper, Touch Helper & Cloud Hub Packaging)
-Copyright (c) storytold (Upstream ArtCraft Suite Applications, WebAssembly Engines & Artwork)
+Copyright (c) 2026 Milanista86
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -20,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Upstream Attribution Notice:
-All 13 desktop applications in the ArtCraft Suite (PhotoCraft, VectorCraft,
-DesignCraft, LightCraft, FilmCraft, EffectCraft, FigCraft, WordCraft,
-GridCraft, DeckCraft, PdfCraft, SoundCraft, and CADCraft) and their official
-icons are created and maintained by @storytold (https://github.com/storytold)
-and are distributed under the MIT OR Apache-2.0 licenses.

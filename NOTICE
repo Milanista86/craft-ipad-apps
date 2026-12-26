@@ -1,0 +1,11 @@
+Upstream Attribution Notice
+
+This repository is an unofficial community iPadOS adaptation maintained by
+@Milanista86 (https://github.com/Milanista86/craft-ipad-apps).
+
+All 15 desktop applications in the ArtCraft Suite (PhotoCraft, VectorCraft,
+DesignCraft, LightCraft, FilmCraft, EffectCraft, FigCraft, MaterialCraft,
+TextureCraft, WordCraft, GridCraft, DeckCraft, PdfCraft, SoundCraft, and
+CADCraft), their WebAssembly engines, and their official icons are created
+and maintained by @storytold (https://github.com/storytold) and are
+distributed under the MIT OR Apache-2.0 licenses.

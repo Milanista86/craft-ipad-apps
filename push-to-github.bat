@@ -1,7 +1,7 @@
 @echo off
 title ArtCraft Suite for iPadOS - GitHub Builder Setup
 echo ========================================================
-echo   ArtCraft Suite for iPadOS (All 13 Desktop Apps)
+echo   ArtCraft Suite for iPadOS (All 15 Desktop Apps)
 echo ========================================================
 echo.
 echo Step 1: Go to https://github.com/new in your browser
@@ -29,7 +29,7 @@ echo ========================================================
 echo Done! Now open your GitHub repository in your browser,
 echo click the "Actions" tab at the top, and wait for both
 echo workflows to finish:
-echo   - Cloud Hub (GitHub Pages): all 13 live iPad Web Apps
-echo   - Native .ipa Suite (Releases): all 13 sideloadable .ipa files
+echo   - Cloud Hub (GitHub Pages): all 15 live iPad Web Apps
+echo   - Native .ipa Suite (Releases): all 15 sideloadable .ipa files
 echo ========================================================
 pause

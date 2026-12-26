@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generates the official AltStore / SideStore / Feather Source v2 catalog (apps.json)
-for the All-in-One ArtCraft Studio .ipa plus all 13 standalone ArtCraft Suite .ipa packages,
+for the All-in-One ArtCraft Studio .ipa plus all 15 standalone ArtCraft Suite .ipa packages,
 and renders the crisp full-bleed ArtCraft Studio app icon from assets/craft-ipad-logo.svg geometry.
 
 Can be imported by build_cloud_hub.py or run standalone after build-ipad-apps.yml
@@ -307,7 +307,7 @@ def build_altstore_source(
 
     apps_list = []
 
-    # 0. Featured #1: All-in-One ArtCraft Studio (all 13 desktop apps in 1 single App ID slot)
+    # 0. Featured #1: All-in-One ArtCraft Studio (all 15 desktop apps in 1 single App ID slot)
     aio_ipa = ALL_IN_ONE_APP["ipa_name"]
     aio_asset = assets_map.get(aio_ipa, {})
     aio_ver = normalize_version(versions_map.get("artcraft") or ALL_IN_ONE_VERSION)
@@ -447,7 +447,7 @@ def validate_altstore_source(source: dict) -> list[str]:
         if not source.get(req):
             errors.append(f"Missing required top-level key: {req}")
     apps = source.get("apps", [])
-    expected_count = len(APP_CATALOG) + 1  # ArtCraft Studio (All-in-One) + 13 standalone apps
+    expected_count = len(APP_CATALOG) + 1  # ArtCraft Studio (All-in-One) + 15 standalone apps
     if len(apps) != expected_count:
         errors.append(f"Expected {expected_count} apps, found {len(apps)}")
     seen_ids = set()

@@ -1,5 +1,7 @@
 # ArtCraft Suite for iPadOS — Complete 15-App Edition
 
+> Unofficial community iPadOS adaptation, apps by [@storytold](https://github.com/storytold).
+
 <p align="center">
   <a href="https://milanista86.github.io/craft-ipad-apps/photocraft/"><img src="https://milanista86.github.io/craft-ipad-apps/photocraft/icon.png" width="58" alt="PhotoCraft" style="border-radius: 13px; margin: 3px;" /></a>
   <a href="https://milanista86.github.io/craft-ipad-apps/vectorcraft/"><img src="https://milanista86.github.io/craft-ipad-apps/vectorcraft/icon.png" width="58" alt="VectorCraft" style="border-radius: 13px; margin: 3px;" /></a>
@@ -44,7 +46,7 @@
     <img src="assets/demo-ipad.gif" width="880" alt="ArtCraft Studio, PdfCraft, WordCraft, and PhotoCraft running natively fullscreen on iPad Pro" style="border-radius: 16px;" />
   </a>
   <br>
-  <sub><em>Real unedited captures on iPad Pro (iPadOS) — ArtCraft Studio (all 13 apps in 1 slot), PdfCraft, WordCraft &amp; PhotoCraft running natively fullscreen.</em></sub>
+  <sub><em>Real unedited captures on iPad Pro (iPadOS) — ArtCraft Studio (all 15 apps in 1 slot), PdfCraft, WordCraft &amp; PhotoCraft running natively fullscreen.</em></sub>
 </p>
 
 ---
@@ -191,6 +193,5 @@ Prefer a separate Home Screen icon for each app (e.g., if you have a paid Apple 
 
 ## Credits & License
 
-* All 15 core applications and official icons are created and maintained by **[storytold (ArtCraft Suite)](https://github.com/storytold)**.
-* iPadOS adaptation, native Swift wrapper, Cloud Hub, and AltStore/SideStore feed maintained by **[@Milanista86](https://github.com/Milanista86/craft-ipad-apps)**.
-* Dual-licensed under the **MIT** or **Apache-2.0** licenses.
+* All 15 core applications and official icons are created and maintained by **[storytold (ArtCraft Suite)](https://github.com/storytold)** (dual-licensed under **MIT** or **Apache-2.0**; see [`NOTICE`](NOTICE)).
+* iPadOS adaptation, native Swift wrapper, Cloud Hub, and AltStore/SideStore feed maintained by **[@Milanista86](https://github.com/Milanista86/craft-ipad-apps)** and licensed under the **[MIT License](LICENSE)**.

@@ -53,12 +53,12 @@ jobs:
           echo "BUILD_NUM=$BUILD_NUM" >> "$GITHUB_ENV"
 
           if ! gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release create v1.0.0 --title "ArtCraft Suite for iPadOS (All-in-One + 13 Apps)" --notes "All-in-One ArtCraft Studio .ipa plus all 13 standalone iPadOS .ipa packages." || true
+            gh release create v1.0.0 --title "ArtCraft Suite for iPadOS (All-in-One + 15 Apps)" --notes "All-in-One ArtCraft Studio .ipa plus all 15 standalone iPadOS .ipa packages." || true
           fi
 
           # ------------------------------------------------------------------
           # 0. Build All-in-One ArtCraft Studio (ArtCraft-iPad.ipa)
-          #    All 13 desktop apps inside 1 single App ID slot (~1.5 MB .ipa)
+          #    All 15 desktop apps inside 1 single App ID slot (~212 KB .ipa)
           # ------------------------------------------------------------------
           if [ "$APPS_FILTER" = "all" ] || [[ ",$APPS_FILTER," == *",artcraft,"* ]]; then
             echo "================================================================"
