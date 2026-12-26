@@ -1,0 +1,448 @@
+{
+  "name": "ArtCraft Suite for iPadOS",
+  "identifier": "com.craftsuite.ipad.source",
+  "subtitle": "All-in-One Studio + 15 Open-Source Desktop Creative, 3D, Office, Audio & CAD Apps",
+  "description": "Unofficial community iPadOS adaptation of all 15 pure-Rust desktop applications by ArtCraft (@storytold), including the new MaterialCraft and TextureCraft 3D studios. Install ArtCraft Studio (all 15 apps in 1 single App ID slot) or individual standalone .ipa apps with automatic weekly updates in SideStore, AltStore, and Feather.",
+  "iconURL": "https://milanista86.github.io/craft-ipad-apps/artcraft-icon.png",
+  "headerURL": "https://milanista86.github.io/craft-ipad-apps/social-preview.png",
+  "website": "https://milanista86.github.io/craft-ipad-apps/",
+  "tintColor": "#2D81FF",
+  "featuredApps": [
+    "com.craftsuite.artcraft",
+    "com.craftsuite.photocraft",
+    "com.craftsuite.wordcraft",
+    "com.craftsuite.pdfcraft",
+    "com.craftsuite.materialcraft",
+    "com.craftsuite.texturecraft"
+  ],
+  "apps": [
+    {
+      "name": "ArtCraft Studio",
+      "bundleIdentifier": "com.craftsuite.artcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "All 15 Desktop Apps in 1 App Slot (Free Apple ID Friendly)",
+      "localizedDescription": "All-in-One native iPadOS studio launcher giving you PhotoCraft, WordCraft, PdfCraft, VectorCraft, DesignCraft, LightCraft, FilmCraft, EffectCraft, FigCraft, MaterialCraft, TextureCraft, GridCraft, DeckCraft, SoundCraft, and CADCraft inside ONE single sideloaded App ID slot.\n\n• Ultra-lightweight ~215 KB installer — downloads & caches only the apps you use for 100% offline work\n• Built-in SHA-256 verified offline OTA updates & storage manager (long-press any app card)\n• Dedicated floating ⌨️ Keyboard Bar + ⌘ Modifier Pad (Shift+Click, Alt+Drag) + 2-finger Pan/Zoom + haptics\n• Smart iPadOS Files app 'Open In...' auto-routing (.psd, .docx, .pdf, .svg, .sbs, .obj, .glb & more)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/artcraft-icon.png",
+      "tintColor": "#2D81FF",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "2.2.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:17:25Z",
+          "localizedDescription": "ArtCraft Studio v2.2.0: Expanded to ALL 15 desktop ArtCraft apps (NEW: MaterialCraft 3D node materials & TextureCraft 3D mesh painting!) inside 1 single App ID slot, plus the floating ⌨️ Keyboard Bar, ⌘ Modifier Pad (Shift+Click & Alt+Drag), 2-finger Pan/Zoom, Pencil-safe Long-Press Right-Click, and native haptics.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa",
+          "size": 217705,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "PhotoCraft",
+      "bundleIdentifier": "com.craftsuite.photocraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Image Editor (Photoshop Alternative)",
+      "localizedDescription": "Layered raster photo editing, PSD/PSB support, adjustment layers, masks, retouching, and custom brushes.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/photocraft/icon.png",
+      "tintColor": "#2F7BF5",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.24.6",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:18:06Z",
+          "localizedDescription": "Synced with upstream PhotoCraft v0.24.6. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/PhotoCraft-iPad.ipa",
+          "size": 37560546,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "VectorCraft",
+      "bundleIdentifier": "com.craftsuite.vectorcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Vector Studio (Illustrator Alternative)",
+      "localizedDescription": "Precision vector illustration, bezier pen workflows, boolean path operations, multi-artboard layouts, and SVG/PDF export.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/vectorcraft/icon.png",
+      "tintColor": "#E8573F",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.27.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:20:11Z",
+          "localizedDescription": "Synced with upstream VectorCraft v0.27.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/VectorCraft-iPad.ipa",
+          "size": 94579786,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "DesignCraft",
+      "bundleIdentifier": "com.craftsuite.designcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Page Layout (InDesign Alternative)",
+      "localizedDescription": "Multi-page desktop publishing, master pages, baseline typography grids, threaded text frames, and print-ready preflight.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/designcraft/icon.png",
+      "tintColor": "#7BB51C",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.23.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:20:54Z",
+          "localizedDescription": "Synced with upstream DesignCraft v0.23.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/DesignCraft-iPad.ipa",
+          "size": 53218281,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "LightCraft",
+      "bundleIdentifier": "com.craftsuite.lightcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "RAW Developer (Lightroom Alternative)",
+      "localizedDescription": "Non-destructive RAW photo development, film-grade color grading, tone curves, local masking, and catalog management.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/lightcraft/icon.png",
+      "tintColor": "#F2A516",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.24.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:21:26Z",
+          "localizedDescription": "Synced with upstream LightCraft v0.24.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/LightCraft-iPad.ipa",
+          "size": 36106108,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "FilmCraft",
+      "bundleIdentifier": "com.craftsuite.filmcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Video NLE (Premiere Pro Alternative)",
+      "localizedDescription": "Nonlinear multi-track video editing, magnetic & ripple timeline trimming, node color grading, and real-time playback.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/filmcraft/icon.png",
+      "tintColor": "#8B5CF6",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.21.1",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:21:54Z",
+          "localizedDescription": "Synced with upstream FilmCraft v0.21.1. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/FilmCraft-iPad.ipa",
+          "size": 25912816,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "EffectCraft",
+      "bundleIdentifier": "com.craftsuite.effectcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Motion & VFX (After Effects Alternative)",
+      "localizedDescription": "Keyframe motion graphics, hybrid layer and node compositing, particle emitters, camera tracking, and procedural VFX.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/effectcraft/icon.png",
+      "tintColor": "#E0368F",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.27.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:22:37Z",
+          "localizedDescription": "Synced with upstream EffectCraft v0.27.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/EffectCraft-iPad.ipa",
+          "size": 35472595,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "FigCraft",
+      "bundleIdentifier": "com.craftsuite.figcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "UI/UX Design (Figma Alternative)",
+      "localizedDescription": "Infinite-canvas interface design, auto-layout frames, variants & design tokens, vector networks, and interactive prototyping.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/figcraft/icon.png",
+      "tintColor": "#02DA96",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.21.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:22:58Z",
+          "localizedDescription": "Synced with upstream FigCraft v0.21.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/FigCraft-iPad.ipa",
+          "size": 17736951,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "MaterialCraft",
+      "bundleIdentifier": "com.craftsuite.materialcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "3D Node Materials (Substance Designer Alt)",
+      "localizedDescription": "Node-based procedural PBR material authoring, real-time 3D viewport preview, noise generators, and SBS/EXR texture export.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/materialcraft/icon.png",
+      "tintColor": "#178A9C",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.5.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:23:22Z",
+          "localizedDescription": "Synced with upstream MaterialCraft v0.5.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/MaterialCraft-iPad.ipa",
+          "size": 32864258,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "TextureCraft",
+      "bundleIdentifier": "com.craftsuite.texturecraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "3D Texture Painting (Substance Painter Alt)",
+      "localizedDescription": "Real-time 3D PBR texture painting directly on meshes, smart masks, multi-channel brush engine, HDRI lighting, and OBJ/GLB support.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/texturecraft/icon.png",
+      "tintColor": "#C2672B",
+      "category": "photo-video",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.7.4",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:23:45Z",
+          "localizedDescription": "Synced with upstream TextureCraft v0.7.4. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/TextureCraft-iPad.ipa",
+          "size": 13653965,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "WordCraft",
+      "bundleIdentifier": "com.craftsuite.wordcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Word Processor (Word Alternative)",
+      "localizedDescription": "Full Ribbon word processor with real-time paginated layout, paragraph styles, track changes, tables, and native DOCX/ODT support.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/wordcraft/icon.png",
+      "tintColor": "#4C6EF5",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.22.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:18:39Z",
+          "localizedDescription": "Synced with upstream WordCraft v0.22.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/WordCraft-iPad.ipa",
+          "size": 46387704,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "GridCraft",
+      "bundleIdentifier": "com.craftsuite.gridcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Spreadsheet (Excel Alternative)",
+      "localizedDescription": "High-speed spreadsheet engine with 400+ formulas, pivot tables, financial models, conditional formatting, and XLSX/CSV support.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/gridcraft/icon.png",
+      "tintColor": "#1F9D55",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.20.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:24:08Z",
+          "localizedDescription": "Synced with upstream GridCraft v0.20.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/GridCraft-iPad.ipa",
+          "size": 14991049,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "DeckCraft",
+      "bundleIdentifier": "com.craftsuite.deckcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Presentations (PowerPoint Alternative)",
+      "localizedDescription": "Slide deck authoring, master slide templates, smart object snapping, keyframe transitions, speaker view, and PPTX support.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/deckcraft/icon.png",
+      "tintColor": "#F26B1D",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.20.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:24:32Z",
+          "localizedDescription": "Synced with upstream DeckCraft v0.20.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/DeckCraft-iPad.ipa",
+          "size": 14465806,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "PdfCraft",
+      "bundleIdentifier": "com.craftsuite.pdfcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "PDF Workbench (Acrobat Pro Alternative)",
+      "localizedDescription": "Direct PDF text reflow, page organizer, merger/splitter, OCR recognition, cryptographic redaction, and interactive forms.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/pdfcraft/icon.png",
+      "tintColor": "#E8204F",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.23.2",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:19:26Z",
+          "localizedDescription": "Synced with upstream PdfCraft v0.23.2. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/PdfCraft-iPad.ipa",
+          "size": 52074993,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "SoundCraft",
+      "bundleIdentifier": "com.craftsuite.soundcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "Digital Audio Workstation (DAW)",
+      "localizedDescription": "Digital audio workstation for multitrack recording, non-destructive clip editing, piano-roll MIDI, mixing, and mastering.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/soundcraft/icon.png",
+      "tintColor": "#14A9C4",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.21.0",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:24:54Z",
+          "localizedDescription": "Synced with upstream SoundCraft v0.21.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/SoundCraft-iPad.ipa",
+          "size": 12618477,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    },
+    {
+      "name": "CADCraft",
+      "bundleIdentifier": "com.craftsuite.cadcraft",
+      "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
+      "subtitle": "2D / 3D CAD (AutoCAD Alternative)",
+      "localizedDescription": "Precision 2D drafting and parametric 3D solid modeling, geometric constraints, associative dimensioning, and STEP/DXF/DWG workflows.\n\nNative iPadOS Desktop Wrapper by @Milanista86 (upstream engine by ArtCraft / @storytold):\n• 100% offline localhost WebAssembly engine with streaming file server\n• Zero-PC in-app OTA updates (tap ⚙️ → 🔄 inside the app)\n• Native Files app integration (Open In & zero-overhead Save to Files)\n• Full Magic Keyboard, trackpad, mouse, Apple Pencil double-tap & Stage Manager support",
+      "iconURL": "https://milanista86.github.io/craft-ipad-apps/cadcraft/icon.png",
+      "tintColor": "#14A3C7",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.22.1",
+          "buildVersion": "2026122608",
+          "date": "2026-12-24T19:25:17Z",
+          "localizedDescription": "Synced with upstream CADCraft v0.22.1. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
+          "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/CADCraft-iPad.ipa",
+          "size": 19642209,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": [
+    {
+      "title": "NEW: 15 Desktop Apps — MaterialCraft & TextureCraft 3D Studios Added!",
+      "identifier": "artcraft-studio-15-apps-v22",
+      "caption": "ArtCraft Studio v2.2.0 now includes all 15 desktop apps (including 3D PBR MaterialCraft & TextureCraft) in 1 single sideload slot, plus Pro Touch Controls and floating Keyboard Bar.",
+      "date": "2026-12-26T08:49:37Z",
+      "tintColor": "#2D81FF",
+      "imageURL": "https://milanista86.github.io/craft-ipad-apps/social-preview.png",
+      "notify": false,
+      "url": "https://milanista86.github.io/craft-ipad-apps/"
+    }
+  ]
+}

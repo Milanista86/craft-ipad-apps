@@ -1,0 +1,108 @@
+{
+  "appId": "filmcraft",
+  "appName": "FilmCraft",
+  "version": "0.21.1",
+  "buildId": "2026-12-26T08:48:43Z",
+  "files": [
+    {
+      "path": "OFL-biz-ud-mincho.txt",
+      "size": 4408,
+      "sha256": "ef0ed524b3bd012f37015e986809eed6f67905456ebfc1ebd7fcc2765282ee01"
+    },
+    {
+      "path": "OFL-biz-ud-pgothic.txt",
+      "size": 4408,
+      "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc"
+    },
+    {
+      "path": "OFL-lxgw-wenkai-lite.txt",
+      "size": 5176,
+      "sha256": "0333a85fe077b6849f8e417acc44e8bd879442ceb681e271acf93e2d57fd4e2e"
+    },
+    {
+      "path": "OFL-nanum-gothic.txt",
+      "size": 4534,
+      "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
+    },
+    {
+      "path": "OFL-noto-sans-arabic.txt",
+      "size": 4382,
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    },
+    {
+      "path": "OFL-noto-sans-cjk-sc.txt",
+      "size": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "OFL-noto-sans-devanagari.txt",
+      "size": 4386,
+      "sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331"
+    },
+    {
+      "path": "OFL-noto-sans-georgian.txt",
+      "size": 4384,
+      "sha256": "8c02263c5d73d40544f9ed91e30c4e947407057a3cc430d7b786189aeceff6df"
+    },
+    {
+      "path": "OFL-noto-sans-hebrew.txt",
+      "size": 4382,
+      "sha256": "9b9fe028b5ba74d231659a1bbaf0ed09b11e759d1ca6a070999e16d151616b47"
+    },
+    {
+      "path": "OFL-noto-sans-symbols-2.txt",
+      "size": 4383,
+      "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0"
+    },
+    {
+      "path": "OFL-noto-sans-symbols.txt",
+      "size": 4383,
+      "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0"
+    },
+    {
+      "path": "OFL-noto-sans-thai.txt",
+      "size": 4380,
+      "sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0"
+    },
+    {
+      "path": "OFL-shippori-mincho.txt",
+      "size": 4399,
+      "sha256": "41fba056279be5f45ff9a99e44b7b53897b42732f5806d8e666e0ab49ac6bd38"
+    },
+    {
+      "path": "audio-worklet.js",
+      "size": 1820,
+      "sha256": "e3d3272a30eafe34505e5676eb3543d7248870835a5569f314f388c89b807524"
+    },
+    {
+      "path": "favicon.png",
+      "size": 17152,
+      "sha256": "7ca8adb57a34d1f4bff8c7e976ac5fe73e69a89b4268d15b3b861c7e51c45a74"
+    },
+    {
+      "path": "filmcraft_web.js",
+      "size": 197234,
+      "sha256": "3a8c0068150403621e72a96066b866f75ea396bc4e51bbe7150f01b3f77f4360"
+    },
+    {
+      "path": "filmcraft_web_bg.wasm.gz.part-00",
+      "size": 18874368,
+      "sha256": "4e02a03f960aa2f8c2ad17cc9a5f4959930ced545173a07dc3df0245b9999095"
+    },
+    {
+      "path": "filmcraft_web_bg.wasm.gz.part-01",
+      "size": 4552253,
+      "sha256": "f53dbdb5e352b605693907f5234ae8a5522f951650df63231b9ae863b8cd8a9e"
+    },
+    {
+      "path": "index.html",
+      "size": 46336,
+      "sha256": "0c9059db08c1a9354ad253b1e0ea8a7f08be140e15b8e3e1969defbc7c7b0cfc"
+    },
+    {
+      "path": "snippets/eframe-d31a8450ea12dfc1/inline0.js",
+      "size": 280,
+      "sha256": "22a98f9d0c5a0532d291bdc9a3050439420b3d11143b4568fcfd3c66fff36995"
+    }
+  ]
+}

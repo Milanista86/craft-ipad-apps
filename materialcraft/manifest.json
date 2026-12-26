@@ -1,0 +1,24 @@
+{
+  "name": "MaterialCraft",
+  "short_name": "MaterialCraft",
+  "description": "Node-based procedural PBR material designer with real-time 3D viewport preview, noise generators, and SBS/EXR texture export.",
+  "start_url": "./?v=20261226",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#178a9c",
+  "theme_color": "#1c1c1e",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png?v=20261226",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon.png?v=20261226",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

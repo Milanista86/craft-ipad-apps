@@ -1,0 +1,58 @@
+{
+  "appId": "texturecraft",
+  "appName": "TextureCraft",
+  "version": "0.7.4",
+  "buildId": "2026-12-26T08:48:43Z",
+  "files": [
+    {
+      "path": ".trunk-lock",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OFL-biz-ud-pgothic.txt",
+      "size": 4408,
+      "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc"
+    },
+    {
+      "path": "OFL-inter.txt",
+      "size": 4380,
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
+      "path": "OFL-noto-sans-cjk-sc.txt",
+      "size": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "Phosphor.ttf",
+      "size": 488636,
+      "sha256": "06b91e022b7ee899a63efced879392a74f0bacbda54e4467e9f663220d173a10"
+    },
+    {
+      "path": "index.html",
+      "size": 42262,
+      "sha256": "85c46499988c9911d2537912753193c7adbf7e56b57db76c90be2e8a87ba7cd1"
+    },
+    {
+      "path": "snippets/eframe-d31a8450ea12dfc1/inline0.js",
+      "size": 280,
+      "sha256": "22a98f9d0c5a0532d291bdc9a3050439420b3d11143b4568fcfd3c66fff36995"
+    },
+    {
+      "path": "studio_small_09_512.hdr",
+      "size": 409867,
+      "sha256": "7c78ad9afae6e9a7b8b0c4cdd8ad0e161780269a8ef9e97688e3259f6f9f17c2"
+    },
+    {
+      "path": "texturecraft-web-152107c46c610643.js",
+      "size": 175703,
+      "sha256": "54dd3d671a1d1f53daaaeb3b2d2ca1a3e46830828cc5a1e21266fda46564f7c3"
+    },
+    {
+      "path": "texturecraft-web-4bbfb9ed13b9ea5f_bg.wasm",
+      "size": 11177009,
+      "sha256": "8c4f8443cb91e19351f0cd93a83b2bb7ba31c4c6352cd6743e88be799b06bc85"
+    }
+  ]
+}

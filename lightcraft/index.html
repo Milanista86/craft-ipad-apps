@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>
+(function() {
+  const CHUNKED_WASM = {"lightcraft_web_bg.wasm": ["./lightcraft_web_bg.wasm.gz.part-00", "./lightcraft_web_bg.wasm.gz.part-01"]};
+  const APP_NAME = "LightCraft";
+  const APP_ID = "lightcraft";
+  const origFetch = window.fetch.bind(window);
+  function setLoadingStatus(text) {
+    const el = document.getElementById(APP_ID + "_loading") || document.getElementById("status") || document.getElementById("loading");
+    if (el && !el.querySelector("img")) el.textContent = text;
+    else if (el && document.getElementById("status")) document.getElementById("status").textContent = text;
+  }
+  window.fetch = function(input, init) {
+    try {
+      const method = (init && init.method) || (input && typeof input === "object" && "method" in input ? input.method : "GET");
+      if (String(method || "GET").toUpperCase() === "GET") {
+        const rawUrl = (typeof input === "string")
+          ? input
+          : (input instanceof URL ? input.href : (input && input.url ? input.url : String(input)));
+        const parsed = new URL(rawUrl, window.location.href);
+        if (parsed.origin === window.location.origin) {
+          const pageDir = window.location.pathname.endsWith("/")
+            ? window.location.pathname
+            : window.location.pathname.replace(/[^/]*$/, "");
+          let relPath = parsed.pathname;
+          if (relPath.startsWith(pageDir)) relPath = relPath.slice(pageDir.length);
+          relPath = relPath.replace(/^\/+/, "");
+          const parts = CHUNKED_WASM[relPath] || CHUNKED_WASM[relPath.split("/").pop()];
+          if (parts && parts.length > 0) {
+            return (async function() {
+              const gzStream = new ReadableStream({
+                async start(controller) {
+                  try {
+                    for (let i = 0; i < parts.length; i++) {
+                      if (parts.length > 1) {
+                        setLoadingStatus("Downloading " + APP_NAME + " (part " + (i + 1) + " of " + parts.length + ")…");
+                      } else {
+                        setLoadingStatus("Downloading " + APP_NAME + "…");
+                      }
+                      const resp = await origFetch(parts[i]);
+                      if (!resp.ok) throw new Error("HTTP " + resp.status + " fetching " + parts[i]);
+                      const reader = resp.body ? resp.body.getReader() : null;
+                      if (reader) {
+                        while (true) {
+                          const chunk = await reader.read();
+                          if (chunk.done) break;
+                          controller.enqueue(chunk.value);
+                        }
+                      } else {
+                        controller.enqueue(new Uint8Array(await resp.arrayBuffer()));
+                      }
+                    }
+                    controller.close();
+                  } catch (err) {
+                    controller.error(err);
+                  }
+                }
+              });
+              setLoadingStatus("Starting " + APP_NAME + "…");
+              const decompressedStream = gzStream.pipeThrough(new DecompressionStream("gzip"));
+              const wasmBytes = await new Response(decompressedStream).arrayBuffer();
+              return new Response(wasmBytes, {
+                status: 200,
+                headers: { "Content-Type": "application/wasm" }
+              });
+            })();
+          }
+        }
+      }
+    } catch (e) {}
+    return origFetch(input, init);
+  };
+})();
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LightCraft</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="LightCraft">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261226">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon.png?v=20261226">
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=20261226">
+  <link rel="manifest" href="./manifest.json?v=20261226">
+  
+  <meta name="description" content="LightCraft: open-source photo library and raw developer, running in your browser (WASM).">
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1c1c1c; }
+    canvas#lightcraft_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #lightcraft_loading {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #b8b8b8; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; pointer-events: none;
+    }
+    #lightcraft_status { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; overflow: hidden; }
+  </style>
+<script>
+(function() {
+  if (window.__craftIpadHelperInstalled) return;
+  window.__craftIpadHelperInstalled = true;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(regs) {
+      for (let reg of regs) { reg.unregister(); }
+    });
+    if (window.caches) {
+      caches.keys().then(function(keys) {
+        for (let k of keys) { caches.delete(k); }
+      });
+    }
+  }
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(function() {});
+  }
+  const isNativeBridgeActive = Boolean(
+    window.__craftNativeBridgeInstalled ||
+    (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.craftSaveFile)
+  );
+  // If running inside the native .ipa wrapper, CraftWebViewController already injects the native
+  // file-save bridge, floating dock, and gesture handlers. Skip installing duplicates here.
+  if (isNativeBridgeActive) {
+    return;
+  }
+  const isIPadDevice = /iPad|Macintosh/i.test(navigator.userAgent) && ('ontouchend' in document);
+  async function shareOrDownloadBlob(blob, filename, fallbackFn) {
+    const safeName = filename || "document";
+    if (isIPadDevice && navigator.canShare && navigator.share) {
+      try {
+        const file = new File([blob], safeName, { type: blob.type || "application/octet-stream" });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: safeName });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    if (fallbackFn) fallbackFn();
+  }
+  const origAnchorClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    const hasDownload = this.hasAttribute("download") || Boolean(this.download);
+    const href = this.href || "";
+    const self = this;
+    const args = arguments;
+    if (isIPadDevice && hasDownload && (href.startsWith("blob:") || href.startsWith("data:"))) {
+      const fname = this.getAttribute("download") || this.download || "export";
+      fetch(href)
+        .then(function(r) { return r.blob(); })
+        .then(function(blob) {
+          shareOrDownloadBlob(blob, fname, function() { origAnchorClick.apply(self, args); });
+        })
+        .catch(function() { origAnchorClick.apply(self, args); });
+      return;
+    }
+    return origAnchorClick.apply(this, arguments);
+  };
+  if (isIPadDevice && !window.showSaveFilePicker) {
+    window.showSaveFilePicker = async function(options) {
+      const suggestedName = (options && options.suggestedName) ? options.suggestedName : "document";
+      return {
+        name: suggestedName,
+        createWritable: async function() {
+          const chunks = [];
+          return {
+            write: async function(data) {
+              chunks.push((data && data.data) ? data.data : data);
+            },
+            close: async function() {
+              const blob = new Blob(chunks);
+              await shareOrDownloadBlob(blob, suggestedName);
+            }
+          };
+        }
+      };
+    };
+  }
+  window.addEventListener("DOMContentLoaded", function() {
+    if (document.getElementById("craft-ipad-helper")) return;
+    const isNativeIpa = window.location.search.indexOf("ipa=1") !== -1;
+    const statusOffset = isNativeIpa ? "0px" : "18px";
+    const style = document.createElement("style");
+    style.textContent = `
+      :root {
+        --ipad-status-offset: ${statusOffset};
+      }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: hidden !important;
+        background: #1c1c1e !important;
+        overscroll-behavior: none !important;
+        -webkit-touch-callout: none !important;
+        -webkit-user-select: none !important;
+        user-select: none !important;
+        touch-action: none !important;
+      }
+      body > canvas, canvas[id] {
+        position: fixed !important;
+        top: var(--ipad-status-offset) !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        height: calc(100% - var(--ipad-status-offset)) !important;
+        display: block !important;
+        touch-action: none !important;
+      }
+      #craft-ipad-helper {
+        position: fixed; right: 12px; bottom: 12px; z-index: 2147483647;
+        display: flex; align-items: center; flex-wrap: nowrap; width: max-content;
+        max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; gap: 5px;
+        background: rgba(24, 24, 28, 0.90);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 999px; padding: 4px 7px;
+        font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #f0f0f5; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+        touch-action: none; user-select: none; -webkit-user-select: none;
+        transition: opacity 0.2s ease;
+      }
+      #craft-ipad-helper::-webkit-scrollbar { display: none; }
+      #craft-ipad-helper.desktop-subtle.collapsed { opacity: 0.24; }
+      #craft-ipad-helper.desktop-subtle.collapsed:hover { opacity: 0.95; }
+      #craft-ipad-helper.collapsed .helper-btn { display: none; }
+      #craft-ipad-helper button {
+        appearance: none; border: none; background: rgba(255, 255, 255, 0.12);
+        color: #f0f0f5; padding: 6px 9px; border-radius: 999px; font: inherit; cursor: pointer;
+        white-space: nowrap;
+      }
+      #craft-ipad-helper button:active { background: rgba(255, 255, 255, 0.24); }
+      #craft-ipad-helper button.active { background: #0a84ff; color: #fff; }
+      #craft-mod-pad {
+        position: fixed; left: 14px; bottom: 64px; max-width: calc(100vw - 16px); z-index: 2147483646;
+        display: none; flex-direction: column; gap: 6px;
+        background: rgba(20, 22, 27, 0.92);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 8px;
+        font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: #f3f4f6;
+        box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+        touch-action: none; user-select: none; -webkit-user-select: none;
+      }
+      #craft-kb-bar {
+        position: fixed; top: calc(var(--ipad-status-offset) + 12px); left: 50%; transform: translateX(-50%);
+        z-index: 2147483647; display: none; align-items: center; gap: 6px; max-width: calc(100vw - 20px);
+        background: rgba(20, 22, 27, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(45, 129, 255, 0.45); border-radius: 14px; padding: 6px 8px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.55); font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      #craft-kb-bar.open { display: flex; }
+      #craft-kb-input {
+        width: min(240px, 42vw); height: 34px; padding: 0 10px; border-radius: 9px;
+        border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff;
+        font-size: 16px !important; outline: none;
+        -webkit-user-select: text !important; user-select: text !important; touch-action: manipulation !important;
+      }
+      #craft-kb-input:focus { border-color: #2d81ff; }
+      #craft-kb-bar button {
+        appearance: none; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.1);
+        color: #f3f4f6; height: 34px; padding: 0 9px; border-radius: 9px;
+        font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; white-space: nowrap;
+      }
+      #craft-kb-bar button.kb-done { background: #2d81ff; border-color: #2d81ff; color: #fff; }
+      #craft-mod-pad.open { display: flex; }
+      #craft-mod-pad .mod-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+      #craft-mod-pad .mod-drag { font-size: 11px; color: rgba(255,255,255,0.48); padding: 4px 6px; cursor: grab; }
+      #craft-mod-pad button {
+        appearance: none; border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.08); color: #f3f4f6; padding: 7px 10px;
+        border-radius: 10px; font: inherit; cursor: pointer; white-space: nowrap;
+      }
+      #craft-mod-pad button.active { background: #0a84ff; border-color: #3b9cff; color: #fff; box-shadow: 0 0 10px rgba(10,132,255,0.45); }
+      #craft-mod-pad button.quick-btn { padding: 6px 8px; font-size: 11px; color: #d1d5db; }
+      #craft-rc-ring {
+        position: fixed; width: 44px; height: 44px; margin-left: -22px; margin-top: -22px;
+        border-radius: 50%; border: 2px solid rgba(45,129,255,0.9); background: rgba(45,129,255,0.16);
+        pointer-events: none; z-index: 2147483647; opacity: 0; transform: scale(0.5);
+        transition: transform 0.18s ease, opacity 0.18s ease;
+      }
+      #craft-rc-ring.pop { opacity: 1; transform: scale(1.15); }
+      #craft-help-modal {
+        position: fixed; inset: 0; z-index: 2147483647; display: none;
+        align-items: center; justify-content: center; padding: 20px;
+        background: rgba(8,10,14,0.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #f3f4f6;
+      }
+      #craft-help-modal.open { display: flex; }
+      #craft-help-card {
+        width: min(460px, 94vw); background: #14161b; border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 18px; padding: 20px 22px; box-shadow: 0 20px 48px rgba(0,0,0,0.55);
+      }
+      #craft-help-card h3 { margin: 0 0 12px 0; font-size: 17px; font-weight: 700; }
+      #craft-help-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px; line-height: 1.45; color: #b4bac6; }
+      #craft-help-card li strong { color: #ffffff; }
+      #craft-help-close { margin-top: 16px; width: 100%; padding: 10px; border: none; border-radius: 10px; background: #2d81ff; color: #fff; font: 600 13.5px -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; }
+      #craft-ipad-toast {
+        position: fixed; top: calc(var(--ipad-status-offset) + 34px); left: 50%;
+        transform: translateX(-50%); z-index: 2147483647;
+        background: rgba(20, 20, 24, 0.88); color: #fff;
+        border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+        padding: 6px 14px; font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+        pointer-events: none; opacity: 0; transition: opacity 0.15s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      }
+      #craft-ipad-toast.show { opacity: 1; }
+    `;
+    document.head.appendChild(style);
+    const toast = document.createElement("div");
+    toast.id = "craft-ipad-toast";
+    document.body.appendChild(toast);
+    let toastTimer = null;
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toast.classList.remove("show"); }, 650);
+    }
+    function sendKeyShortcut(key, code, keyCode, ctrlOrCmd, shift) {
+      const opts = {
+        key: key, code: code, keyCode: keyCode, which: keyCode,
+        ctrlKey: Boolean(ctrlOrCmd), metaKey: Boolean(ctrlOrCmd), shiftKey: Boolean(shift),
+        bubbles: true, cancelable: true
+      };
+      // Dispatch once on canvas (bubbles up to window) or on window if canvas is absent
+      const target = document.querySelector("canvas") || window;
+      target.dispatchEvent(new KeyboardEvent("keydown", opts));
+      setTimeout(function() {
+        target.dispatchEvent(new KeyboardEvent("keyup", opts));
+      }, 20);
+    }
+    let rightClickArmed = false;
+    const bar = document.createElement("div");
+    bar.id = "craft-ipad-helper";
+    bar.className = "collapsed";
+    bar.innerHTML = `
+      <button id="craft-mod-btn" class="helper-btn" title="Toggle Pro Modifier & Shortcut Pad (Shift / Ctrl / Alt / Space)">⌘ Pad</button>
+      <button id="craft-undo-btn" class="helper-btn" title="Undo (Ctrl+Z)">↩️</button>
+      <button id="craft-redo-btn" class="helper-btn" title="Redo (Ctrl+Y)">↪️</button>
+      <button id="craft-del-btn" class="helper-btn" title="Delete Selected">⌫</button>
+      <button id="craft-rc-btn" class="helper-btn" title="Tap then touch canvas to Right-Click">Right-Click</button>
+      <button id="craft-kb-btn" class="helper-btn" title="Open On-Screen Keyboard">⌨️</button>
+      <button id="craft-reload-btn" class="helper-btn" title="Reload / Fetch Latest Update">🔄</button>
+      <button id="craft-help-btn" class="helper-btn" title="iPadOS Touch & Gesture Guide">?</button>
+      <button id="craft-toggle-btn" title="Tap to open tools, or drag to move">⚙️</button>
+    `;
+    document.body.appendChild(bar);
+    const modPad = document.createElement("div");
+    modPad.id = "craft-mod-pad";
+    modPad.innerHTML = `
+      <div class="mod-row">
+        <span id="craft-mod-drag" class="mod-drag" title="Drag Modifier Pad">⠿</span>
+        <button data-mod="shift" title="Tap to lock or Hold while drawing (Shift)">⇧ Shift</button>
+        <button data-mod="ctrl" title="Tap to lock or Hold (Ctrl / Cmd)">⌘ Ctrl</button>
+        <button data-mod="alt" title="Tap to lock or Hold (Alt / Option)">⌥ Alt</button>
+        <button data-mod="space" title="Tap to lock or Hold to Pan (Space)">␣ Pan</button>
+      </div>
+      <div class="mod-row">
+        <button class="quick-btn" data-act="copy" title="Copy (Cmd+C)">Copy</button>
+        <button class="quick-btn" data-act="paste" title="Paste (Cmd+V)">Paste</button>
+        <button class="quick-btn" data-act="save" title="Save (Cmd+S)">Save</button>
+        <button class="quick-btn" data-act="fit" title="Zoom to Fit (Cmd+0)">Fit</button>
+        <button class="quick-btn" data-act="all" title="Select All (Cmd+A)">All</button>
+        <button class="quick-btn" data-act="cmdk" title="Command Palette (Cmd+K)">⌘K</button>
+      </div>
+    `;
+    document.body.appendChild(modPad);
+    const kbBar = document.createElement("div");
+    kbBar.id = "craft-kb-bar";
+    kbBar.innerHTML = `
+      <input id="craft-kb-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type text or key…">
+      <button type="button" data-kbkey="Escape">Esc</button>
+      <button type="button" data-kbkey="Tab">Tab</button>
+      <button type="button" data-kbkey="ArrowLeft">←</button>
+      <button type="button" data-kbkey="ArrowRight">→</button>
+      <button type="button" data-kbkey="Enter">↵</button>
+      <button type="button" id="craft-kb-done" class="kb-done">Done</button>
+    `;
+    document.body.appendChild(kbBar);
+    const rcRing = document.createElement("div");
+    rcRing.id = "craft-rc-ring";
+    document.body.appendChild(rcRing);
+    const helpModal = document.createElement("div");
+    helpModal.id = "craft-help-modal";
+    helpModal.innerHTML = `
+      <div id="craft-help-card">
+        <h3>iPadOS Pro Touch Controls</h3>
+        <ul>
+          <li><strong>2-Finger Tap / 3-Finger Tap:</strong> Instant Undo / Redo</li>
+          <li><strong>2-Finger Drag / Pinch:</strong> Smooth canvas Pan &amp; cursor-centered Zoom</li>
+          <li><strong>Long-Press (1 Finger):</strong> Opens desktop Right-Click menu (Pencil-safe)</li>
+          <li><strong>⌘ Pad (Shift / Ctrl / Alt / Space):</strong> Hold with thumb while drawing or tap to lock (Shift+Click, Alt+Drag), plus Copy, Paste, Save, Fit &amp; ⌘K</li>
+          <li><strong>⌨️ Keyboard Bar:</strong> Stays open reliably for typing text, tool shortcuts, Esc, Tab &amp; Arrows</li>
+          <li><strong>Magic Keyboard &amp; Mouse:</strong> Dock auto-fades out of your way automatically</li>
+        </ul>
+        <button id="craft-help-close" type="button">Got It</button>
+      </div>
+    `;
+    document.body.appendChild(helpModal);
+    const OVERLAY_BLOCKED_EVENTS = [
+      "pointerdown", "pointermove", "pointerup",
+      "mousedown", "mousemove", "mouseup",
+      "touchstart", "touchmove", "touchend",
+      "click", "contextmenu", "wheel"
+    ];
+    [bar, modPad, kbBar, helpModal].forEach(function(panel) {
+      OVERLAY_BLOCKED_EVENTS.forEach(function(evtName) {
+        panel.addEventListener(evtName, function(e) { e.stopPropagation(); });
+      });
+    });
+    function isOverlayTarget(el) {
+      return Boolean(el && (bar.contains(el) || modPad.contains(el) || kbBar.contains(el) || helpModal.contains(el)));
+    }
+    function clampElToViewport(el, minTop) {
+      if (el.style.left && el.style.left !== "auto") {
+        const rect = el.getBoundingClientRect();
+        const maxLeft = Math.max(6, window.innerWidth - rect.width - 6);
+        const maxTop = Math.max(minTop, window.innerHeight - rect.height - 6);
+        el.style.left = Math.min(Math.max(6, parseFloat(el.style.left) || 6), maxLeft) + "px";
+        el.style.top = Math.min(Math.max(minTop, parseFloat(el.style.top) || minTop), maxTop) + "px";
+      }
+    }
+    function clampBarToViewport() {
+      clampElToViewport(bar, 20);
+      clampElToViewport(modPad, 20);
+    }
+    try {
+      const savedPos = JSON.parse(localStorage.getItem("craft_helper_pos") || "null");
+      if (savedPos && typeof savedPos.left === "number" && typeof savedPos.top === "number") {
+        bar.style.left = savedPos.left + "px";
+        bar.style.top = savedPos.top + "px";
+        bar.style.right = "auto";
+        bar.style.bottom = "auto";
+        clampBarToViewport();
+      }
+    } catch (e) {}
+    window.addEventListener("resize", clampBarToViewport);
+    window.addEventListener("orientationchange", function() {
+      setTimeout(clampBarToViewport, 120);
+    });
+    const modBtn = document.getElementById("craft-mod-btn");
+    const undoBtn = document.getElementById("craft-undo-btn");
+    const redoBtn = document.getElementById("craft-redo-btn");
+    const delBtn = document.getElementById("craft-del-btn");
+    const rcBtn = document.getElementById("craft-rc-btn");
+    const kbBtn = document.getElementById("craft-kb-btn");
+    const reloadBtn = document.getElementById("craft-reload-btn");
+    const helpBtn = document.getElementById("craft-help-btn");
+    const toggleBtn = document.getElementById("craft-toggle-btn");
+    const modDrag = document.getElementById("craft-mod-drag");
+    const helpClose = document.getElementById("craft-help-close");
+    const MOD_KEYS = {
+      shift: { key: "Shift", code: "ShiftLeft", keyCode: 16 },
+      ctrl:  { key: "Control", code: "ControlLeft", keyCode: 17 },
+      alt:   { key: "Alt", code: "AltLeft", keyCode: 18 },
+      space: { key: " ", code: "Space", keyCode: 32 }
+    };
+    const modActive = { shift: false, ctrl: false, alt: false, space: false };
+    try {
+      [["shiftKey", "shift"], ["ctrlKey", "ctrl"], ["metaKey", "ctrl"], ["altKey", "alt"]].forEach(function(pair) {
+        const prop = pair[0], modKey = pair[1];
+        const desc = Object.getOwnPropertyDescriptor(MouseEvent.prototype, prop);
+        if (desc && desc.get && desc.configurable) {
+          const origGet = desc.get;
+          Object.defineProperty(MouseEvent.prototype, prop, {
+            configurable: true,
+            enumerable: desc.enumerable,
+            get: function() { return Boolean(origGet.call(this) || modActive[modKey]); }
+          });
+        }
+      });
+    } catch (e) {}
+    function setModifierState(name, active) {
+      const spec = MOD_KEYS[name];
+      if (!spec || modActive[name] === active) return;
+      modActive[name] = active;
+      const btn = modPad.querySelector('button[data-mod="' + name + '"]');
+      if (btn) btn.classList.toggle("active", active);
+      const target = document.querySelector("canvas") || window;
+      const opts = {
+        key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode,
+        shiftKey: modActive.shift, ctrlKey: modActive.ctrl, metaKey: modActive.ctrl, altKey: modActive.alt,
+        bubbles: true, cancelable: true
+      };
+      target.dispatchEvent(new KeyboardEvent(active ? "keydown" : "keyup", opts));
+      if (name === "ctrl") {
+        target.dispatchEvent(new KeyboardEvent(active ? "keydown" : "keyup", { ...opts, key: "Meta", code: "MetaLeft", keyCode: 91, which: 91 }));
+      }
+    }
+    function releaseAllModifiers() {
+      ["shift", "ctrl", "alt", "space"].forEach(function(m) { setModifierState(m, false); });
+    }
+    window.addEventListener("blur", releaseAllModifiers);
+    document.addEventListener("visibilitychange", function() { if (document.hidden) releaseAllModifiers(); });
+    modPad.querySelectorAll("button[data-mod]").forEach(function(btn) {
+      const name = btn.getAttribute("data-mod");
+      let downAt = 0;
+      let wasActiveAtDown = false;
+      btn.addEventListener("pointerdown", function(e) {
+        e.stopPropagation(); e.preventDefault();
+        downAt = Date.now();
+        wasActiveAtDown = modActive[name];
+        if (!wasActiveAtDown) setModifierState(name, true);
+      });
+      btn.addEventListener("pointerup", function(e) {
+        e.stopPropagation(); e.preventDefault();
+        if (wasActiveAtDown) setModifierState(name, false);
+        else if (Date.now() - downAt > 240) setModifierState(name, false);
+      });
+      btn.addEventListener("pointercancel", function() {
+        if (!wasActiveAtDown) setModifierState(name, false);
+      });
+    });
+    modPad.querySelectorAll("button[data-act]").forEach(function(btn) {
+      btn.addEventListener("pointerdown", function(e) {
+        e.stopPropagation(); e.preventDefault();
+        const act = btn.getAttribute("data-act");
+        if (act === "copy") { sendKeyShortcut("c", "KeyC", 67, true, false); showToast("📋 Copy"); }
+        else if (act === "paste") { sendKeyShortcut("v", "KeyV", 86, true, false); showToast("📋 Paste"); }
+        else if (act === "save") { sendKeyShortcut("s", "KeyS", 83, true, false); showToast("💾 Save"); }
+        else if (act === "fit") { sendKeyShortcut("0", "Digit0", 48, true, false); showToast("🔍 Fit View"); }
+        else if (act === "all") { sendKeyShortcut("a", "KeyA", 65, true, false); showToast("☑️ Select All"); }
+        else if (act === "cmdk") { sendKeyShortcut("k", "KeyK", 75, true, false); showToast("⌘K Commands"); }
+      });
+    });
+    let modDragStart = null;
+    modDrag.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      modDrag.setPointerCapture(e.pointerId);
+      const rect = modPad.getBoundingClientRect();
+      modDragStart = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
+    });
+    modDrag.addEventListener("pointermove", function(e) {
+      if (!modDragStart) return;
+      const rect = modPad.getBoundingClientRect();
+      modPad.style.left = Math.min(Math.max(6, modDragStart.left + (e.clientX - modDragStart.x)), window.innerWidth - rect.width - 6) + "px";
+      modPad.style.top = Math.min(Math.max(20, modDragStart.top + (e.clientY - modDragStart.y)), window.innerHeight - rect.height - 6) + "px";
+      modPad.style.bottom = "auto";
+    });
+    modDrag.addEventListener("pointerup", function(e) {
+      if (!modDragStart) return;
+      e.stopPropagation();
+      modDragStart = null;
+    });
+    // Draggable + Tappable toggle button
+    let dragStart = null;
+    let didDragPill = false;
+    toggleBtn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      toggleBtn.setPointerCapture(e.pointerId);
+      const rect = bar.getBoundingClientRect();
+      dragStart = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
+      didDragPill = false;
+    });
+    toggleBtn.addEventListener("pointermove", function(e) {
+      if (!dragStart) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) > 6) {
+        didDragPill = true;
+        const rect = bar.getBoundingClientRect();
+        const newLeft = Math.min(Math.max(6, dragStart.left + dx), window.innerWidth - rect.width - 6);
+        const newTop = Math.min(Math.max(20, dragStart.top + dy), window.innerHeight - rect.height - 6);
+        bar.style.left = newLeft + "px";
+        bar.style.top = newTop + "px";
+        bar.style.right = "auto";
+        bar.style.bottom = "auto";
+      }
+    });
+    toggleBtn.addEventListener("pointerup", function(e) {
+      if (!dragStart) return;
+      e.stopPropagation();
+      if (didDragPill) {
+        try {
+          const rect = bar.getBoundingClientRect();
+          localStorage.setItem("craft_helper_pos", JSON.stringify({ left: rect.left, top: rect.top }));
+        } catch (err) {}
+      } else {
+        bar.classList.toggle("collapsed");
+        clampBarToViewport();
+      }
+      dragStart = null;
+      didDragPill = false;
+    });
+    modBtn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      const isOpen = modPad.classList.toggle("open");
+      modBtn.classList.toggle("active", isOpen);
+      if (!isOpen) releaseAllModifiers();
+      clampElToViewport(modPad, 20);
+    });
+    undoBtn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      sendKeyShortcut("z", "KeyZ", 90, true, false);
+      showToast("↩️ Undo");
+    });
+    redoBtn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      sendKeyShortcut("z", "KeyZ", 90, true, true);
+      showToast("↪️ Redo");
+    });
+    delBtn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      sendKeyShortcut("Backspace", "Backspace", 8, false, false);
+    });
+    rcBtn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      rightClickArmed = !rightClickArmed;
+      rcBtn.classList.toggle("active", rightClickArmed);
+      if (rightClickArmed) showToast("Tap canvas to Right-Click");
+    });
+    const kbInput = document.getElementById("craft-kb-input");
+    const kbDone = document.getElementById("craft-kb-done");
+    function forwardCharToApp(ch) {
+      const target = document.querySelector("canvas") || window;
+      const upper = ch.toUpperCase();
+      const isLetter = upper >= "A" && upper <= "Z";
+      const isDigit = ch >= "0" && ch <= "9";
+      const code = isLetter ? ("Key" + upper) : (isDigit ? ("Digit" + ch) : (ch === " " ? "Space" : ""));
+      const keyCode = ch.charCodeAt(0);
+      const opts = {
+        key: ch, code: code, keyCode: keyCode, which: keyCode,
+        shiftKey: modActive.shift || (ch !== ch.toLowerCase() && ch === upper),
+        ctrlKey: modActive.ctrl, metaKey: modActive.ctrl, altKey: modActive.alt,
+        bubbles: true, cancelable: true
+      };
+      target.dispatchEvent(new KeyboardEvent("keydown", opts));
+      setTimeout(function() { target.dispatchEvent(new KeyboardEvent("keyup", opts)); }, 15);
+    }
+    function closeKeyboardBar() {
+      kbBar.classList.remove("open");
+      kbBtn.classList.remove("active");
+      kbInput.blur();
+    }
+    kbBtn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      if (kbBar.classList.contains("open")) {
+        closeKeyboardBar();
+      } else {
+        kbBar.classList.add("open");
+        kbBtn.classList.add("active");
+        kbInput.value = "";
+        kbInput.focus();
+      }
+    });
+    kbDone.addEventListener("click", function(e) {
+      e.stopPropagation();
+      closeKeyboardBar();
+    });
+    kbBar.querySelectorAll("button[data-kbkey]").forEach(function(btn) {
+      btn.addEventListener("pointerdown", function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        const k = btn.getAttribute("data-kbkey");
+        const map = {
+          Escape: ["Escape", "Escape", 27],
+          Tab: ["Tab", "Tab", 9],
+          ArrowLeft: ["ArrowLeft", "ArrowLeft", 37],
+          ArrowRight: ["ArrowRight", "ArrowRight", 39],
+          Enter: ["Enter", "Enter", 13]
+        };
+        const spec = map[k];
+        if (spec) sendKeyShortcut(spec[0], spec[1], spec[2], false, false);
+      });
+    });
+    kbInput.addEventListener("keydown", function(e) {
+      e.stopPropagation();
+      const specialMap = {
+        Backspace: ["Backspace", "Backspace", 8],
+        Enter: ["Enter", "Enter", 13],
+        Escape: ["Escape", "Escape", 27],
+        Tab: ["Tab", "Tab", 9],
+        ArrowLeft: ["ArrowLeft", "ArrowLeft", 37],
+        ArrowRight: ["ArrowRight", "ArrowRight", 39],
+        ArrowUp: ["ArrowUp", "ArrowUp", 38],
+        ArrowDown: ["ArrowDown", "ArrowDown", 40]
+      };
+      if (specialMap[e.key]) {
+        e.preventDefault();
+        const s = specialMap[e.key];
+        sendKeyShortcut(s[0], s[1], s[2], false, false);
+      }
+    });
+    kbInput.addEventListener("keyup", function(e) { e.stopPropagation(); });
+    function flushKeyboardInput(rawText) {
+      if (!rawText) return;
+      kbInput.value = "";
+      for (let i = 0; i < rawText.length; i++) forwardCharToApp(rawText[i]);
+    }
+    kbInput.addEventListener("input", function(e) {
+      e.stopPropagation();
+      if (e.isComposing) return;
+      flushKeyboardInput(kbInput.value || e.data || "");
+    });
+    kbInput.addEventListener("compositionend", function(e) {
+      e.stopPropagation();
+      flushKeyboardInput(kbInput.value || e.data || "");
+    });
+    reloadBtn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      window.location.replace(window.location.pathname + "?v=" + Date.now());
+    });
+    helpBtn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      helpModal.classList.add("open");
+    });
+    helpClose.addEventListener("click", function(e) {
+      e.stopPropagation();
+      helpModal.classList.remove("open");
+    });
+    helpModal.addEventListener("click", function(e) {
+      if (e.target === helpModal) helpModal.classList.remove("open");
+    });
+    function dispatchRightClickAt(target, clientX, clientY, screenX, screenY) {
+      const canvas = document.querySelector("canvas") || target;
+      const moveOpts = {
+        bubbles: true, cancelable: true,
+        clientX: clientX, clientY: clientY,
+        screenX: screenX || clientX, screenY: screenY || clientY,
+        button: 0, buttons: 0
+      };
+      const downOpts = { ...moveOpts, button: 2, buttons: 2 };
+      canvas.dispatchEvent(new MouseEvent("mousemove", moveOpts));
+      canvas.dispatchEvent(new MouseEvent("mousedown", downOpts));
+      canvas.dispatchEvent(new MouseEvent("contextmenu", downOpts));
+      setTimeout(function() {
+        canvas.dispatchEvent(new MouseEvent("mouseup", { ...moveOpts, button: 2, buttons: 0 }));
+      }, 35);
+    }
+    function flashRightClickRing(x, y) {
+      rcRing.style.left = x + "px";
+      rcRing.style.top = y + "px";
+      rcRing.classList.add("pop");
+      setTimeout(function() { rcRing.classList.remove("pop"); }, 220);
+    }
+    let longPressTimer = null;
+    let longPressOrigin = null;
+    let activeTouchPointers = new Set();
+    function cancelLongPress() {
+      if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+      longPressOrigin = null;
+    }
+    window.addEventListener("pointerdown", function(e) {
+      if (e.pointerType === "mouse") bar.classList.add("desktop-subtle");
+      else if (e.pointerType === "touch" || e.pointerType === "pen") bar.classList.remove("desktop-subtle");
+      if (isOverlayTarget(e.target)) return;
+      if (rightClickArmed) {
+        rightClickArmed = false;
+        rcBtn.classList.remove("active");
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        flashRightClickRing(e.clientX, e.clientY);
+        dispatchRightClickAt(e.target, e.clientX, e.clientY, e.screenX, e.screenY);
+        return;
+      }
+      if (e.pointerType === "touch") {
+        activeTouchPointers.add(e.pointerId);
+        if (activeTouchPointers.size === 1 && !modActive.space) {
+          cancelLongPress();
+          const target = e.target;
+          const cx = e.clientX, cy = e.clientY, sx = e.screenX, sy = e.screenY;
+          longPressOrigin = { id: e.pointerId, x: cx, y: cy };
+          longPressTimer = setTimeout(function() {
+            longPressTimer = null;
+            if (activeTouchPointers.size === 1) {
+              flashRightClickRing(cx, cy);
+              dispatchRightClickAt(target, cx, cy, sx, sy);
+            }
+          }, 520);
+        } else {
+          cancelLongPress();
+        }
+      }
+    }, true);
+    window.addEventListener("pointermove", function(e) {
+      if (longPressOrigin && e.pointerId === longPressOrigin.id) {
+        if (Math.hypot(e.clientX - longPressOrigin.x, e.clientY - longPressOrigin.y) > 10) cancelLongPress();
+      }
+    }, { passive: true });
+    function handleTouchPointerEnd(e) {
+      if (e.pointerType === "touch") {
+        activeTouchPointers.delete(e.pointerId);
+        if (!longPressOrigin || e.pointerId === longPressOrigin.id) cancelLongPress();
+      }
+    }
+    window.addEventListener("pointerup", handleTouchPointerEnd, { passive: true });
+    window.addEventListener("pointercancel", handleTouchPointerEnd, { passive: true });
+    // Passive multi-finger touch gestures (2-finger tap = Undo, 3-finger tap = Redo, 2-finger drag = Pan, 2-finger pinch = Zoom)
+    // Never intercepts mouse, trackpad, keyboard, Apple Pencil, or 1-finger touch events
+    let touchState = null;
+    window.addEventListener("touchstart", function(e) {
+      if (isOverlayTarget(e.target)) return;
+      const count = e.touches.length;
+      if (count >= 2) {
+        cancelLongPress();
+        const pts = [];
+        for (let i = 0; i < count; i++) {
+          pts.push({ x: e.touches[i].clientX, y: e.touches[i].clientY });
+        }
+        const dist = count === 2 ? Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) : 0;
+        const midX = count === 2 ? (pts[0].x + pts[1].x) / 2 : 0;
+        const midY = count === 2 ? (pts[0].y + pts[1].y) / 2 : 0;
+        touchState = {
+          maxFingers: Math.max(touchState ? touchState.maxFingers : 0, count),
+          startTime: touchState ? touchState.startTime : Date.now(),
+          startPts: pts,
+          lastDist: dist,
+          lastMidX: midX,
+          lastMidY: midY,
+          maxMove: touchState ? touchState.maxMove : 0
+        };
+      }
+    }, { passive: true });
+    window.addEventListener("touchmove", function(e) {
+      if (!touchState) return;
+      const count = e.touches.length;
+      if (count >= 2 && touchState.startPts.length >= 2) {
+        const dx0 = e.touches[0].clientX - touchState.startPts[0].x;
+        const dy0 = e.touches[0].clientY - touchState.startPts[0].y;
+        touchState.maxMove = Math.max(touchState.maxMove, Math.hypot(dx0, dy0));
+        if (count === 2) {
+          const x0 = e.touches[0].clientX, y0 = e.touches[0].clientY;
+          const x1 = e.touches[1].clientX, y1 = e.touches[1].clientY;
+          const midX = (x0 + x1) / 2;
+          const midY = (y0 + y1) / 2;
+          const newDist = Math.hypot(x1 - x0, y1 - y0);
+          const deltaDist = touchState.lastDist - newDist;
+          const panDx = midX - touchState.lastMidX;
+          const panDy = midY - touchState.lastMidY;
+          const canvas = document.querySelector("canvas");
+          if (canvas && touchState.maxMove > 10) {
+            if (Math.abs(deltaDist) > 2.5) {
+              canvas.dispatchEvent(new WheelEvent("wheel", {
+                deltaY: deltaDist * 1.45,
+                ctrlKey: true,
+                metaKey: true,
+                clientX: midX,
+                clientY: midY,
+                bubbles: true,
+                cancelable: true
+              }));
+              touchState.lastDist = newDist;
+            }
+            if (Math.abs(panDx) > 1.5 || Math.abs(panDy) > 1.5) {
+              canvas.dispatchEvent(new WheelEvent("wheel", {
+                deltaX: -panDx * 1.3,
+                deltaY: -panDy * 1.3,
+                ctrlKey: false,
+                metaKey: false,
+                clientX: midX,
+                clientY: midY,
+                bubbles: true,
+                cancelable: true
+              }));
+              touchState.lastMidX = midX;
+              touchState.lastMidY = midY;
+            }
+          }
+        }
+      }
+    }, { passive: true });
+    window.addEventListener("touchend", function(e) {
+      if (!touchState) return;
+      if (e.touches.length === 0) {
+        const elapsed = Date.now() - touchState.startTime;
+        if (elapsed < 260 && touchState.maxMove < 14) {
+          if (touchState.maxFingers === 2) {
+            sendKeyShortcut("z", "KeyZ", 90, true, false);
+            showToast("↩️ Undo");
+          } else if (touchState.maxFingers === 3) {
+            sendKeyShortcut("z", "KeyZ", 90, true, true);
+            showToast("↪️ Redo");
+          }
+        }
+        touchState = null;
+      }
+    }, { passive: true });
+    window.addEventListener("touchcancel", function() {
+      touchState = null;
+    }, { passive: true });
+  });
+})();
+</script>
+</head>
+<body>
+  <canvas id="lightcraft_canvas"></canvas>
+  <div id="lightcraft_loading">Loading LightCraft…</div>
+  <div id="lightcraft_status" aria-live="polite"></div>
+  <script type="module">
+    import init, { start, command } from "./lightcraft_web.js";
+    (async () => {
+      // The Chinese font is a separate file: embedding it would exceed the host's WASM size limit.
+      // Font-free development builds can still run, with the same missing-glyph warning as before.
+      const chineseFont = fetch("./lightcraft_zh_hans.otf")
+        .then(async response => response.ok ? new Uint8Array(await response.arrayBuffer()) : new Uint8Array())
+        .catch(() => new Uint8Array());
+      // Compile once; the render workers (worker.js) instantiate the same compiled module.
+      const [module, font] = await Promise.all([
+        WebAssembly.compileStreaming(fetch("./lightcraft_web_bg.wasm")),
+        chineseFont,
+      ]);
+      globalThis.lightcraftModule = module;
+      await init({ module_or_path: module });
+      // automation: `await lightcraft.command("library.info", "{}")` → JSON text
+      globalThis.lightcraft = { command };
+      start(font);
+    })().catch((e) => {
+      console.error(e);
+      const el = document.getElementById("lightcraft_loading");
+      if (el) el.textContent = "LightCraft failed to load: " + e;
+    });
+  </script>
+</body>
+</html>

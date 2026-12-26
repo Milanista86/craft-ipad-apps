@@ -1,0 +1,113 @@
+{
+  "appId": "materialcraft",
+  "appName": "MaterialCraft",
+  "version": "0.5.0",
+  "buildId": "2026-12-26T08:48:43Z",
+  "files": [
+    {
+      "path": ".trunk-lock",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OFL-biz-ud-pgothic.txt",
+      "size": 4408,
+      "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc"
+    },
+    {
+      "path": "OFL-noto-sans-cjk-sc.txt",
+      "size": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "index.html",
+      "size": 42264,
+      "sha256": "a4e5c1c490c62eece54f5ba2785f85cca0b32ce280985546081f9e72d42f8df1"
+    },
+    {
+      "path": "materialcraft-web-6c420e3652511dcc.js",
+      "size": 166958,
+      "sha256": "8dc5d18ce04862c1debd8d667dc25aa3d959225762756b0194d10d887fdef1c1"
+    },
+    {
+      "path": "materialcraft-web-d967092b62b4dbad_bg.wasm",
+      "size": 16392577,
+      "sha256": "f46666ffdbacc90f4032284a07231697ef70cbc37ac8ceb57245617a93429e1e"
+    },
+    {
+      "path": "sbs/resources/GUST-FONT-LICENSE.txt",
+      "size": 1449,
+      "sha256": "e120f067589d589a9fa436db09940bd2e03b477cf29b15443c6f87d3861f734b"
+    },
+    {
+      "path": "sbs/resources/LICENSE_BLUE_NOISE.txt",
+      "size": 7158,
+      "sha256": "51ae4b055abe5525fef9d60ed7a755975f318766d12b6e7ee22f0041e7eb2a7e"
+    },
+    {
+      "path": "sbs/resources/LICENSE_HOSEK_WILKIE.txt",
+      "size": 1563,
+      "sha256": "c9424233d04ff354e0faf33cc446c8ae48f1ae9017d7115c9e6284a2c38a4e36"
+    },
+    {
+      "path": "sbs/resources/LICENSE_NICK_ROSE.txt",
+      "size": 7315,
+      "sha256": "c80433822257c4c58b6f7473f7a34ff682bfe19be691c10fcc9d2e9554064c13"
+    },
+    {
+      "path": "sbs/resources/LPPL-1.3c.txt",
+      "size": 19035,
+      "sha256": "d7bd10db098a03db9e36e41f3e6f67548602d11486904fb4f1d98b3d64ab7258"
+    },
+    {
+      "path": "sbs/resources/bluenoise_256.png",
+      "size": 65917,
+      "sha256": "a127a5e147e36afaf9c6769d6ec77a565b4ec4dbd8ae0cdfc2c285cd270b5482"
+    },
+    {
+      "path": "sbs/resources/bluenoise_256_c.exr",
+      "size": 482603,
+      "sha256": "6b64b5d1be4d832c034ee150203ada5b06b8427fdd1cb0d8ed711d1d12389012"
+    },
+    {
+      "path": "sbs/resources/leather.png",
+      "size": 580694,
+      "sha256": "7e5a16deee4c0c503b9b95854bf86591a9a0bfa4962d23de92e5892b211b9f3f"
+    },
+    {
+      "path": "sbs/resources/moss01_bmp.bmp",
+      "size": 196664,
+      "sha256": "cba8c2703e2dcffbdbfe0ec17244b98b79d9b21ea6d7821aae0ec8d78baaa6c1"
+    },
+    {
+      "path": "sbs/resources/perm.png",
+      "size": 2719,
+      "sha256": "c3e7e9c5903dcc8b8efe53043b0e023559e278cd93fc60f6393b829a855c8fbd"
+    },
+    {
+      "path": "sbs/resources/scratch_damage.png",
+      "size": 6300326,
+      "sha256": "59df947da66eeb230394f0271539b21a63e8f75c4808361b6cd7a4d3081888e6"
+    },
+    {
+      "path": "sbs/resources/scratched_metal.png",
+      "size": 6390984,
+      "sha256": "df26004e76ace0743de2e193ba3d98eb4ef2e7df5538ccbd1de40c7a79ff760a"
+    },
+    {
+      "path": "sbs/resources/shuf4_64_32.exr",
+      "size": 24685,
+      "sha256": "559bc5810b4ec347e5fd2c9bf2df4f000d5b603d97de7a9f22d72cb49aca07a1"
+    },
+    {
+      "path": "sbs/resources/sun.exr",
+      "size": 66981,
+      "sha256": "0c7c4a2cc5c5eb68d72254a3bf7ec4f33dab3c519c88fea491a1c15b3a66a167"
+    },
+    {
+      "path": "snippets/eframe-d31a8450ea12dfc1/inline0.js",
+      "size": 280,
+      "sha256": "22a98f9d0c5a0532d291bdc9a3050439420b3d11143b4568fcfd3c66fff36995"
+    }
+  ]
+}

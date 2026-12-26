@@ -1,0 +1,68 @@
+{
+  "appId": "effectcraft",
+  "appName": "EffectCraft",
+  "version": "0.27.0",
+  "buildId": "2026-12-26T08:48:43Z",
+  "files": [
+    {
+      "path": "audio-worklet.js",
+      "size": 1298,
+      "sha256": "cf18c5c3e927c5160ff336a40b58faa19cc656c6465c97511bc22eaeb3605466"
+    },
+    {
+      "path": "effectcraft_web.js",
+      "size": 200709,
+      "sha256": "b9148174b512d9db8b6b247989bb61971349ec7f8da9eb4e38432f8d8bae338c"
+    },
+    {
+      "path": "effectcraft_web_bg.wasm.gz.part-00",
+      "size": 18874368,
+      "sha256": "dc9e9ccba920f233aa990dc25dd1a7e1353db525d6bb2669efc750bac75f1654"
+    },
+    {
+      "path": "effectcraft_web_bg.wasm.gz.part-01",
+      "size": 13805848,
+      "sha256": "89e5fdb8482ff37c6f42027899bfee4d071755ad4ec1d6cdb67f37ae4348e467"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 350998,
+      "sha256": "6c6cb887bc3b95e897e881ce62eab11cfad8d5f18c98782f3d90713a1c2fcaa5"
+    },
+    {
+      "path": "icon-256.png",
+      "size": 57151,
+      "sha256": "186a1d869a4602ec86cd03f6e5e288ebbd328e0c3d8a17c205329829392f9add"
+    },
+    {
+      "path": "icon-512.png",
+      "size": 150412,
+      "sha256": "1d03baf4f9091d84cd8a48310d6b47fd92dfe31c0a648ea966dbbce28d8fd111"
+    },
+    {
+      "path": "index.html",
+      "size": 46833,
+      "sha256": "ad47b9a6ba7f3d36e0f9d4bc02091e1c804639d796874e141d6887a6ea296284"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "size": 568,
+      "sha256": "e6555207647714c0a449770e39790d11c72b822fbc3e844ef1a440a54a7afee7"
+    },
+    {
+      "path": "snippets/effectcraft-web-211805cb72659440/js/host.js",
+      "size": 29361,
+      "sha256": "9393917a1c6213436bd0dc8bcd820ed19eab721c844bc6f11858b6567ebbef99"
+    },
+    {
+      "path": "snippets/eframe-d31a8450ea12dfc1/inline0.js",
+      "size": 280,
+      "sha256": "22a98f9d0c5a0532d291bdc9a3050439420b3d11143b4568fcfd3c66fff36995"
+    },
+    {
+      "path": "worker.js",
+      "size": 2144,
+      "sha256": "6c59cfbcf420fb0e3f01e03cce34f0a582bafab80dc504456d43a18220a50e15"
+    }
+  ]
+}

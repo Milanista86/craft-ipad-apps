@@ -1,0 +1,103 @@
+{
+  "appId": "wordcraft",
+  "appName": "WordCraft",
+  "version": "0.22.0",
+  "buildId": "2026-12-26T08:48:43Z",
+  "files": [
+    {
+      "path": "OFL-biz-ud-mincho.txt",
+      "size": 4408,
+      "sha256": "ef0ed524b3bd012f37015e986809eed6f67905456ebfc1ebd7fcc2765282ee01"
+    },
+    {
+      "path": "OFL-biz-ud-pgothic.txt",
+      "size": 4408,
+      "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc"
+    },
+    {
+      "path": "OFL-lxgw-wenkai-lite.txt",
+      "size": 5176,
+      "sha256": "0333a85fe077b6849f8e417acc44e8bd879442ceb681e271acf93e2d57fd4e2e"
+    },
+    {
+      "path": "OFL-nanum-gothic.txt",
+      "size": 4534,
+      "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
+    },
+    {
+      "path": "OFL-noto-sans-arabic.txt",
+      "size": 4382,
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    },
+    {
+      "path": "OFL-noto-sans-cjk-sc.txt",
+      "size": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "OFL-noto-sans-devanagari.txt",
+      "size": 4386,
+      "sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331"
+    },
+    {
+      "path": "OFL-noto-sans-georgian.txt",
+      "size": 4384,
+      "sha256": "8c02263c5d73d40544f9ed91e30c4e947407057a3cc430d7b786189aeceff6df"
+    },
+    {
+      "path": "OFL-noto-sans-hebrew.txt",
+      "size": 4382,
+      "sha256": "9b9fe028b5ba74d231659a1bbaf0ed09b11e759d1ca6a070999e16d151616b47"
+    },
+    {
+      "path": "OFL-noto-sans-symbols-2.txt",
+      "size": 4383,
+      "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0"
+    },
+    {
+      "path": "OFL-noto-sans-symbols.txt",
+      "size": 4383,
+      "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0"
+    },
+    {
+      "path": "OFL-noto-sans-thai.txt",
+      "size": 4380,
+      "sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0"
+    },
+    {
+      "path": "OFL-shippori-mincho.txt",
+      "size": 4399,
+      "sha256": "41fba056279be5f45ff9a99e44b7b53897b42732f5806d8e666e0ab49ac6bd38"
+    },
+    {
+      "path": "index.html",
+      "size": 42688,
+      "sha256": "84430fc1abe04bb4061aa6ce2b970466dc8c2b95847b6b8208052156772de7c6"
+    },
+    {
+      "path": "snippets/eframe-d31a8450ea12dfc1/inline0.js",
+      "size": 280,
+      "sha256": "22a98f9d0c5a0532d291bdc9a3050439420b3d11143b4568fcfd3c66fff36995"
+    },
+    {
+      "path": "wordcraft-web-31334cfd0ac1d6f9.js",
+      "size": 194516,
+      "sha256": "d1f5685294ea22238accd839186079c6613ef44382008e0d6f85ea829fbd1bf3"
+    },
+    {
+      "path": "wordcraft-web-31334cfd0ac1d6f9_bg.wasm.gz.part-00",
+      "size": 18874368,
+      "sha256": "84b8176d9429ddf790e25059698005a6caeb85e90ae674d807a8f5cef8e0c0be"
+    },
+    {
+      "path": "wordcraft-web-31334cfd0ac1d6f9_bg.wasm.gz.part-01",
+      "size": 18874368,
+      "sha256": "69ebcc96ce01b54735b268546e74b4cf5bb607883f6fefb73d1ae79bb8833bf3"
+    },
+    {
+      "path": "wordcraft-web-31334cfd0ac1d6f9_bg.wasm.gz.part-02",
+      "size": 8012718,
+      "sha256": "3f320594bf268e750206b4307a7274f8f5c947a86454230ca0531e813cfb20f7"
+    }
+  ]
+}

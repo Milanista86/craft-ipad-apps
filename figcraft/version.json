@@ -1,0 +1,228 @@
+{
+  "appId": "figcraft",
+  "appName": "FigCraft",
+  "version": "0.21.0",
+  "buildId": "2026-12-26T08:48:43Z",
+  "files": [
+    {
+      "path": "OFL-biz-ud-mincho.txt",
+      "size": 4408,
+      "sha256": "ef0ed524b3bd012f37015e986809eed6f67905456ebfc1ebd7fcc2765282ee01"
+    },
+    {
+      "path": "OFL-biz-ud-pgothic.txt",
+      "size": 4408,
+      "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc"
+    },
+    {
+      "path": "OFL-caladea.txt",
+      "size": 4393,
+      "sha256": "ccdab61d371d8c8683a128a92cd7d498dbdb1d37689f7cb21f1bf6b16658d213"
+    },
+    {
+      "path": "OFL-carlito.txt",
+      "size": 4424,
+      "sha256": "58402f82a7c332a700294988fe7554fbb0a63a8d27ccc1ee3bbc640311990a00"
+    },
+    {
+      "path": "OFL-figtree.txt",
+      "size": 4388,
+      "sha256": "140d37233e7f3ce7313798befa9600893bcceaf41a55fa0fa5ad52f7f657a268"
+    },
+    {
+      "path": "OFL-inter.txt",
+      "size": 4380,
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
+      "path": "OFL-lato.txt",
+      "size": 4407,
+      "sha256": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e"
+    },
+    {
+      "path": "OFL-liberation-mono.txt",
+      "size": 4414,
+      "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b"
+    },
+    {
+      "path": "OFL-liberation-sans.txt",
+      "size": 4414,
+      "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b"
+    },
+    {
+      "path": "OFL-liberation-serif.txt",
+      "size": 4414,
+      "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b"
+    },
+    {
+      "path": "OFL-lxgw-wenkai-lite.txt",
+      "size": 5176,
+      "sha256": "0333a85fe077b6849f8e417acc44e8bd879442ceb681e271acf93e2d57fd4e2e"
+    },
+    {
+      "path": "OFL-merriweather.txt",
+      "size": 4437,
+      "sha256": "a7ba785ad99b6eae0444ab89910e512d4af9865937fddbcb5c72c4f59f55d6ad"
+    },
+    {
+      "path": "OFL-montserrat.txt",
+      "size": 4400,
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e"
+    },
+    {
+      "path": "OFL-nanum-gothic.txt",
+      "size": 4534,
+      "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
+    },
+    {
+      "path": "OFL-noto-sans-arabic.txt",
+      "size": 4382,
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    },
+    {
+      "path": "OFL-noto-sans-bengali.txt",
+      "size": 4383,
+      "sha256": "754f0e221aa7d5a915489f3bf1f20fe53ddc35ab2834a4d91656d78f9622de70"
+    },
+    {
+      "path": "OFL-noto-sans-cjk-sc.txt",
+      "size": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "OFL-noto-sans-condensed.txt",
+      "size": 4396,
+      "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+    },
+    {
+      "path": "OFL-noto-sans-devanagari.txt",
+      "size": 4386,
+      "sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331"
+    },
+    {
+      "path": "OFL-noto-sans-georgian.txt",
+      "size": 4384,
+      "sha256": "8c02263c5d73d40544f9ed91e30c4e947407057a3cc430d7b786189aeceff6df"
+    },
+    {
+      "path": "OFL-noto-sans-gujarati.txt",
+      "size": 4384,
+      "sha256": "c0b88977aa18b5e4fd05d646d560da89fde61b6581fa4507cb00dd90bd1bf7d4"
+    },
+    {
+      "path": "OFL-noto-sans-gurmukhi.txt",
+      "size": 4384,
+      "sha256": "3f7451b7e2c8381be0c5712f7b0dd5c2d75fe787ae16a99f18b7fa45627a0fde"
+    },
+    {
+      "path": "OFL-noto-sans-hebrew.txt",
+      "size": 4382,
+      "sha256": "9b9fe028b5ba74d231659a1bbaf0ed09b11e759d1ca6a070999e16d151616b47"
+    },
+    {
+      "path": "OFL-noto-sans-kannada.txt",
+      "size": 4383,
+      "sha256": "9d49a4e56df9b36403b139f48bf07fd87cc5e716cb3203c54b04b674adb16238"
+    },
+    {
+      "path": "OFL-noto-sans-lao.txt",
+      "size": 4378,
+      "sha256": "0b5cc007c576ae54b95b3578ac56e9150ec0e0687063712a58aea642083649d5"
+    },
+    {
+      "path": "OFL-noto-sans-malayalam.txt",
+      "size": 4385,
+      "sha256": "1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2"
+    },
+    {
+      "path": "OFL-noto-sans-oriya.txt",
+      "size": 4381,
+      "sha256": "c90ff15ade263a49148e35af34e9c177c6d56881e81260b29f10123e9e227eca"
+    },
+    {
+      "path": "OFL-noto-sans-symbols-2.txt",
+      "size": 4383,
+      "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0"
+    },
+    {
+      "path": "OFL-noto-sans-symbols.txt",
+      "size": 4383,
+      "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0"
+    },
+    {
+      "path": "OFL-noto-sans-tamil.txt",
+      "size": 4381,
+      "sha256": "f8ff8ce7d0a81bf8d5e121c635ef027250c531f2fd37d5988b8dd6e45f19d7f1"
+    },
+    {
+      "path": "OFL-noto-sans-telugu.txt",
+      "size": 4382,
+      "sha256": "481c72a8f1b4f645a7e6b10326be41b2da2c15cb470ff48a07fab773eed00102"
+    },
+    {
+      "path": "OFL-noto-sans-thai.txt",
+      "size": 4380,
+      "sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0"
+    },
+    {
+      "path": "OFL-nunito-sans.txt",
+      "size": 4393,
+      "sha256": "efbb0c9e864cef973982d9a17567e6be5c3d1759695574586f3f18c7ecca064b"
+    },
+    {
+      "path": "OFL-open-sans.txt",
+      "size": 4389,
+      "sha256": "fbbbcfef55318de350562559b671360de6d597112ecc5c73881b05092db89602"
+    },
+    {
+      "path": "OFL-playfair-display.txt",
+      "size": 4449,
+      "sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e"
+    },
+    {
+      "path": "OFL-poppins.txt",
+      "size": 4385,
+      "sha256": "6be04893d770899a015649c7aa3b582f871b272f8747a92b78b17c3e5c8b2573"
+    },
+    {
+      "path": "OFL-roboto.txt",
+      "size": 4394,
+      "sha256": "061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41"
+    },
+    {
+      "path": "OFL-shippori-mincho.txt",
+      "size": 4399,
+      "sha256": "41fba056279be5f45ff9a99e44b7b53897b42732f5806d8e666e0ab49ac6bd38"
+    },
+    {
+      "path": "OFL-source-sans-3.txt",
+      "size": 4579,
+      "sha256": "89ad2c4f66dd29127527493e729c31e731f111cf10faf5774c3db9275ed0c22c"
+    },
+    {
+      "path": "OFL-source-serif-4.txt",
+      "size": 4492,
+      "sha256": "75784a295293a8992f5a8d99210566e0064a012e6dab6731305e3787f15896c7"
+    },
+    {
+      "path": "figcraft-web-46858eec654a3805.js",
+      "size": 209455,
+      "sha256": "8cd0e6a1bcc988819511b7bbc288c73d404cdcafe1c41a4440fe41da5d1e1c78"
+    },
+    {
+      "path": "figcraft-web-7c2672a1fabf0e32_bg.wasm.bin",
+      "size": 14771078,
+      "sha256": "6a32a6aedec2dfbc4951a11f6b0fe32b9894a48e23800b3deaa42757b1d061b7"
+    },
+    {
+      "path": "index.html",
+      "size": 39929,
+      "sha256": "b2cf805baaddf3d18475993484680d9f1d34b094f668b88d0e8d891bcaee2e10"
+    },
+    {
+      "path": "snippets/eframe-d31a8450ea12dfc1/inline0.js",
+      "size": 280,
+      "sha256": "22a98f9d0c5a0532d291bdc9a3050439420b3d11143b4568fcfd3c66fff36995"
+    }
+  ]
+}
