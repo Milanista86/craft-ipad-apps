@@ -30,10 +30,10 @@
         {
           "version": "2.2.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:17:25Z",
+          "date": "2026-12-26T08:59:36Z",
           "localizedDescription": "ArtCraft Studio v2.2.0: Expanded to ALL 15 desktop ArtCraft apps (NEW: MaterialCraft 3D node materials & TextureCraft 3D mesh painting!) inside 1 single App ID slot, plus the floating ⌨️ Keyboard Bar, ⌘ Modifier Pad (Shift+Click & Alt+Drag), 2-finger Pan/Zoom, Pencil-safe Long-Press Right-Click, and native haptics.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/ArtCraft-iPad.ipa",
-          "size": 217705,
+          "size": 217706,
           "minOSVersion": "15.0"
         }
       ],
@@ -56,10 +56,10 @@
         {
           "version": "0.24.6",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:18:06Z",
+          "date": "2026-12-26T09:00:08Z",
           "localizedDescription": "Synced with upstream PhotoCraft v0.24.6. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/PhotoCraft-iPad.ipa",
-          "size": 37560546,
+          "size": 37560547,
           "minOSVersion": "15.0"
         }
       ],
@@ -82,10 +82,10 @@
         {
           "version": "0.27.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:20:11Z",
+          "date": "2026-12-26T09:02:18Z",
           "localizedDescription": "Synced with upstream VectorCraft v0.27.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/VectorCraft-iPad.ipa",
-          "size": 94579786,
+          "size": 94579787,
           "minOSVersion": "15.0"
         }
       ],
@@ -108,7 +108,7 @@
         {
           "version": "0.23.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:20:54Z",
+          "date": "2026-12-26T09:02:50Z",
           "localizedDescription": "Synced with upstream DesignCraft v0.23.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/DesignCraft-iPad.ipa",
           "size": 53218281,
@@ -134,10 +134,10 @@
         {
           "version": "0.24.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:21:26Z",
+          "date": "2026-12-26T09:03:36Z",
           "localizedDescription": "Synced with upstream LightCraft v0.24.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/LightCraft-iPad.ipa",
-          "size": 36106108,
+          "size": 39713102,
           "minOSVersion": "15.0"
         }
       ],
@@ -160,7 +160,7 @@
         {
           "version": "0.21.1",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:21:54Z",
+          "date": "2026-12-26T09:04:10Z",
           "localizedDescription": "Synced with upstream FilmCraft v0.21.1. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/FilmCraft-iPad.ipa",
           "size": 25912816,
@@ -186,10 +186,10 @@
         {
           "version": "0.27.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:22:37Z",
+          "date": "2026-12-26T09:04:56Z",
           "localizedDescription": "Synced with upstream EffectCraft v0.27.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/EffectCraft-iPad.ipa",
-          "size": 35472595,
+          "size": 35472597,
           "minOSVersion": "15.0"
         }
       ],
@@ -212,7 +212,7 @@
         {
           "version": "0.21.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:22:58Z",
+          "date": "2026-12-26T09:05:17Z",
           "localizedDescription": "Synced with upstream FigCraft v0.21.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/FigCraft-iPad.ipa",
           "size": 17736951,
@@ -238,7 +238,7 @@
         {
           "version": "0.5.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:23:22Z",
+          "date": "2026-12-26T09:05:38Z",
           "localizedDescription": "Synced with upstream MaterialCraft v0.5.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/MaterialCraft-iPad.ipa",
           "size": 32864258,
@@ -264,7 +264,7 @@
         {
           "version": "0.7.4",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:23:45Z",
+          "date": "2026-12-26T09:06:03Z",
           "localizedDescription": "Synced with upstream TextureCraft v0.7.4. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/TextureCraft-iPad.ipa",
           "size": 13653965,
@@ -290,10 +290,10 @@
         {
           "version": "0.22.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:18:39Z",
+          "date": "2026-12-26T09:00:57Z",
           "localizedDescription": "Synced with upstream WordCraft v0.22.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/WordCraft-iPad.ipa",
-          "size": 46387704,
+          "size": 46387706,
           "minOSVersion": "15.0"
         }
       ],
@@ -316,10 +316,10 @@
         {
           "version": "0.20.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:24:08Z",
+          "date": "2026-12-26T09:06:37Z",
           "localizedDescription": "Synced with upstream GridCraft v0.20.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/GridCraft-iPad.ipa",
-          "size": 14991049,
+          "size": 14991052,
           "minOSVersion": "15.0"
         }
       ],
@@ -342,10 +342,10 @@
         {
           "version": "0.20.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:24:32Z",
+          "date": "2026-12-26T09:07:02Z",
           "localizedDescription": "Synced with upstream DeckCraft v0.20.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/DeckCraft-iPad.ipa",
-          "size": 14465806,
+          "size": 14465808,
           "minOSVersion": "15.0"
         }
       ],
@@ -368,10 +368,10 @@
         {
           "version": "0.23.2",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:19:26Z",
+          "date": "2026-12-26T09:01:31Z",
           "localizedDescription": "Synced with upstream PdfCraft v0.23.2. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/PdfCraft-iPad.ipa",
-          "size": 52074993,
+          "size": 52074994,
           "minOSVersion": "15.0"
         }
       ],
@@ -394,10 +394,10 @@
         {
           "version": "0.21.0",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:24:54Z",
+          "date": "2026-12-26T09:07:35Z",
           "localizedDescription": "Synced with upstream SoundCraft v0.21.0. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/SoundCraft-iPad.ipa",
-          "size": 12618477,
+          "size": 12618479,
           "minOSVersion": "15.0"
         }
       ],
@@ -420,10 +420,10 @@
         {
           "version": "0.22.1",
           "buildVersion": "2026122608",
-          "date": "2026-12-24T19:25:17Z",
+          "date": "2026-12-26T09:08:12Z",
           "localizedDescription": "Synced with upstream CADCraft v0.22.1. Includes in-app offline OTA updater, streaming exports, Files app Open-In, Magic Keyboard auto-fade, Apple Pencil double-tap, and Stage Manager multi-window.",
           "downloadURL": "https://github.com/Milanista86/craft-ipad-apps/releases/download/v1.0.0/CADCraft-iPad.ipa",
-          "size": 19642209,
+          "size": 19642210,
           "minOSVersion": "15.0"
         }
       ],
@@ -438,7 +438,7 @@
       "title": "NEW: 15 Desktop Apps — MaterialCraft & TextureCraft 3D Studios Added!",
       "identifier": "artcraft-studio-15-apps-v22",
       "caption": "ArtCraft Studio v2.2.0 now includes all 15 desktop apps (including 3D PBR MaterialCraft & TextureCraft) in 1 single sideload slot, plus Pro Touch Controls and floating Keyboard Bar.",
-      "date": "2026-12-26T08:49:37Z",
+      "date": "2026-12-26T09:08:35Z",
       "tintColor": "#2D81FF",
       "imageURL": "https://milanista86.github.io/craft-ipad-apps/social-preview.png",
       "notify": false,
