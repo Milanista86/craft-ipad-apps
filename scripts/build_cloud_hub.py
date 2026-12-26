@@ -3199,6 +3199,22 @@ def verify_site_output(out_root: Path):
     if errs:
         raise RuntimeError("Smoke test failed: invalid apps.json:\n  - " + "\n  - ".join(errs))
 
+    pages_prefix = altstore_gen.PAGES_BASE.rstrip("/") + "/"
+    for app_entry in source.get("apps", []):
+        shot_urls = list(app_entry.get("screenshotURLs", []))
+        if isinstance(app_entry.get("screenshots"), dict):
+            shot_urls.extend(
+                item["imageURL"]
+                for item in app_entry["screenshots"].get("ipad", [])
+                if isinstance(item, dict) and "imageURL" in item
+            )
+        for u in shot_urls:
+            if u.startswith(pages_prefix):
+                rel_shot = u[len(pages_prefix):]
+                shot_file = out_root / rel_shot
+                if not shot_file.is_file() or shot_file.stat().st_size == 0:
+                    raise RuntimeError(f"Smoke test failed: apps.json references missing screenshot {rel_shot}")
+
     for app in APPS:
         app_id = app["id"]
         app_dir = out_root / app_id
@@ -3249,6 +3265,9 @@ def main():
     shots_src = Path("assets/screenshots")
     if shots_src.is_dir():
         shutil.copytree(shots_src, out_root / "screenshots", dirs_exist_ok=True)
+    root_shots_src = Path("screenshots")
+    if root_shots_src.is_dir():
+        shutil.copytree(root_shots_src, out_root / "screenshots", dirs_exist_ok=True)
     altstore_gen.render_artcraft_icon(out_root / "artcraft-icon.png", size=512)
 
     versions_by_id = {}

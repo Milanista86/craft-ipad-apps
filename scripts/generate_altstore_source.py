@@ -21,6 +21,43 @@ REPO_SLUG = "Milanista86/craft-ipad-apps"
 RELEASE_TAG = "v1.0.0"
 ALL_IN_ONE_VERSION = "2.2.0"
 
+SCREENSHOT_WIDTH = 2732
+SCREENSHOT_HEIGHT = 2048
+
+APP_SCREENSHOTS: dict[str, list[str]] = {
+    "artcraft": [
+        f"{PAGES_BASE}/screenshots/01-studio-home.png",
+        f"{PAGES_BASE}/screenshots/02-photocraft.png",
+        f"{PAGES_BASE}/screenshots/03-document-app.png",
+        f"{PAGES_BASE}/screenshots/04-second-app.png",
+    ],
+    "photocraft": [
+        f"{PAGES_BASE}/screenshots/02-photocraft.png",
+    ],
+    "wordcraft": [
+        f"{PAGES_BASE}/screenshots/03-document-app.png",
+    ],
+    "materialcraft": [
+        f"{PAGES_BASE}/screenshots/04-second-app.png",
+    ],
+}
+
+
+def build_screenshot_fields(app_id: str) -> dict:
+    """Return AltStore/SideStore v2 screenshots and legacy screenshotURLs fields."""
+    urls = APP_SCREENSHOTS.get(app_id, [])
+    if not urls:
+        return {"screenshots": []}
+    return {
+        "screenshots": {
+            "ipad": [
+                {"imageURL": u, "width": SCREENSHOT_WIDTH, "height": SCREENSHOT_HEIGHT}
+                for u in urls
+            ]
+        },
+        "screenshotURLs": list(urls),
+    }
+
 ALL_IN_ONE_APP = {
     "id": "artcraft",
     "name": "ArtCraft Studio",
@@ -315,7 +352,7 @@ def build_altstore_source(
     if aio_size <= 0:
         aio_size = 1_500_000
     aio_updated = aio_asset.get("updatedAt") or now_iso
-    apps_list.append({
+    aio_entry = {
         "name": ALL_IN_ONE_APP["name"],
         "bundleIdentifier": ALL_IN_ONE_APP["bundle_id"],
         "developerName": "ArtCraft (@storytold) · iPadOS by @Milanista86",
@@ -324,7 +361,7 @@ def build_altstore_source(
         "iconURL": f"{PAGES_BASE}/artcraft-icon.png",
         "tintColor": ALL_IN_ONE_APP["color"],
         "category": ALL_IN_ONE_APP["category"],
-        "screenshots": [],
+        **build_screenshot_fields(ALL_IN_ONE_APP["id"]),
         "versions": [
             {
                 "version": aio_ver,
@@ -344,7 +381,8 @@ def build_altstore_source(
             "entitlements": [],
             "privacy": {},
         },
-    })
+    }
+    apps_list.append(aio_entry)
 
     for app in APP_CATALOG:
         app_id = app["id"]
@@ -381,7 +419,7 @@ def build_altstore_source(
             "iconURL": f"{PAGES_BASE}/{app_id}/icon.png",
             "tintColor": app["color"],
             "category": app["category"],
-            "screenshots": [],
+            **build_screenshot_fields(app_id),
             "versions": [
                 {
                     "version": version_str,
@@ -471,6 +509,23 @@ def validate_altstore_source(source: dict) -> list[str]:
             errors.append(f"Invalid downloadURL for {bid}")
         if "appPermissions" not in a:
             errors.append(f"Missing appPermissions for {bid}")
+        if "screenshotURLs" in a:
+            surls = a["screenshotURLs"]
+            if not isinstance(surls, list) or not all(isinstance(u, str) and u.startswith("https://") for u in surls):
+                errors.append(f"Invalid screenshotURLs on {bid}")
+        shots = a.get("screenshots")
+        if isinstance(shots, dict):
+            ipad_shots = shots.get("ipad", [])
+            if not isinstance(ipad_shots, list) or not all(
+                isinstance(item, dict)
+                and str(item.get("imageURL", "")).startswith("https://")
+                and isinstance(item.get("width"), int)
+                and isinstance(item.get("height"), int)
+                for item in ipad_shots
+            ):
+                errors.append(f"Invalid screenshots.ipad on {bid}")
+        elif not isinstance(shots, list):
+            errors.append(f"Invalid screenshots type on {bid}")
     return errors
 
 
