@@ -1,0 +1,33 @@
+{
+  "appId": "deckcraft",
+  "appName": "DeckCraft",
+  "version": "0.21.0",
+  "buildId": "2026-12-28T16:55:50Z",
+  "files": [
+    {
+      "path": "deckcraft-web-198cfe667568c801.js",
+      "size": 177502,
+      "sha256": "6fbe91d2c2791189e91d126287d98136aa12ff76705a8b97a40976f0a25b3f65"
+    },
+    {
+      "path": "deckcraft-web-198cfe667568c801_bg.wasm.gz.part-00",
+      "size": 18874368,
+      "sha256": "84ed39b87f62f121af9054ae4dd482d7d7a526e28897e4704910fd0332df705e"
+    },
+    {
+      "path": "deckcraft-web-198cfe667568c801_bg.wasm.gz.part-01",
+      "size": 7331514,
+      "sha256": "54662c6e7234ec3afc1ff57eb52a79c414dd5183fcd0c2f1ca66a34dc62b575d"
+    },
+    {
+      "path": "index.html",
+      "size": 42636,
+      "sha256": "3d321fbeb38a542fb57391d5e956a166a05e558f9625c33ac852f3262e8a4fd1"
+    },
+    {
+      "path": "snippets/eframe-d31a8450ea12dfc1/inline0.js",
+      "size": 280,
+      "sha256": "22a98f9d0c5a0532d291bdc9a3050439420b3d11143b4568fcfd3c66fff36995"
+    }
+  ]
+}

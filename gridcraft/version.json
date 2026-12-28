@@ -1,0 +1,28 @@
+{
+  "appId": "gridcraft",
+  "appName": "GridCraft",
+  "version": "0.20.0",
+  "buildId": "2026-12-28T16:55:50Z",
+  "files": [
+    {
+      "path": "gridcraft-web-1e8d4f6cb124dea7.js",
+      "size": 177846,
+      "sha256": "7d910f191e96d814acdf2836ef35026e5c0815d78ea6721ccee91994e0f7d1d0"
+    },
+    {
+      "path": "gridcraft-web-1e8d4f6cb124dea7_bg.wasm.gz.part-00",
+      "size": 14361786,
+      "sha256": "bc9d007fafe272e9b7367fe809032e424b04e442de2f8cb0902e0c7a256eb266"
+    },
+    {
+      "path": "index.html",
+      "size": 42560,
+      "sha256": "01d2e85fb2ace1848b09e38811d38fdd2a6c55955b6f527e53feef8d99071b21"
+    },
+    {
+      "path": "snippets/eframe-d31a8450ea12dfc1/inline0.js",
+      "size": 280,
+      "sha256": "22a98f9d0c5a0532d291bdc9a3050439420b3d11143b4568fcfd3c66fff36995"
+    }
+  ]
+}
