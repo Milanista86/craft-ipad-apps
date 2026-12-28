@@ -2959,7 +2959,7 @@ def generate_hub_index(
     <!-- Clean Attribution Footer -->
     <footer class="site-footer">
       <div>
-        Unofficial, non-commercial iPadOS adaptation by <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a>. All 15 core applications &amp; icons are created by <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">ArtCraft (@storytold)</a> (MIT / Apache-2.0).
+        Unofficial, non-commercial iPadOS adaptation by <a href="https://github.com/Milanista86/craft-ipad-apps" target="_blank" rel="noopener noreferrer">@Milanista86</a> (<a href="https://www.faroukmsouty.com/">Farouk Almsouty</a>). All 15 core applications &amp; icons are created by <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">ArtCraft (@storytold)</a> (MIT / Apache-2.0).
       </div>
       <div class="footer-links">
         <a href="https://getartcraft.com" target="_blank" rel="noopener noreferrer">Official ArtCraft Site</a> &middot;

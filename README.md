@@ -202,4 +202,4 @@ Prefer a separate Home Screen icon for each app (e.g., if you have a paid Apple 
 ## Credits & License
 
 * All 15 core applications and official icons are created and maintained by **[storytold (ArtCraft Suite)](https://github.com/storytold)** (dual-licensed under **MIT** or **Apache-2.0**; see [`NOTICE`](NOTICE)).
-* iPadOS adaptation, native Swift wrapper, Cloud Hub, and AltStore/SideStore feed maintained by **[@Milanista86](https://github.com/Milanista86/craft-ipad-apps)** and licensed under the **[MIT License](LICENSE)**.
+* iPadOS adaptation, native Swift wrapper, Cloud Hub, and AltStore/SideStore feed maintained by **[@Milanista86](https://github.com/Milanista86/craft-ipad-apps)** ([Farouk Almsouty](https://www.faroukmsouty.com/)) and licensed under the **[MIT License](LICENSE)**.
